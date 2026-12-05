@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MSBUILDERS — студия Minecraft-построек</title>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050403;--panel:rgba(15,11,8,.8);--acc:#d9a441;--acc2:#c96a3c;--tx:#ece4da;--dim:#8f8276;--line:rgba(255,255,255,.1);--grad:linear-gradient(120deg,#d9a441,#b8693a);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.1;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#spot{position:fixed;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(201,106,60,.06),rgba(217,164,65,.03) 40%,transparent 68%)}
+h1,h2,h3,.logo,.d{font-family:Oswald,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.03em}h1.kin{font-family:"Oxanium",sans-serif;font-weight:800;letter-spacing:.045em;text-shadow:0 0 24px rgba(217,164,65,.18);font-feature-settings:"ss01" on}h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;letter-spacing:.015em;line-height:1.02}h2 em,h2 i{font-weight:600}
+h2{font-size:clamp(30px,5vw,50px);margin-bottom:8px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font-size:19px;margin-bottom:6px;color:#fff}
+p{color:var(--dim);line-height:1.6}
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;padding:10px 16px}
+nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;height:58px;padding:0 10px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 40px rgba(0,0,0,.5)}
+.logo{font-weight:700;font-size:24px;padding:0 14px;text-decoration:none;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(217,164,65,.5))}
+.links{position:relative;flex:1;min-width:0;display:flex;justify-content:center;align-items:center;overflow-x:auto;scrollbar-width:none}.links::-webkit-scrollbar{display:none}
+.links a{position:relative;z-index:1;display:flex;align-items:center;height:38px;padding:0 15px;white-space:nowrap;color:var(--dim);text-decoration:none;font-size:14px;transition:color .25s}
+.links a:hover,.links a.on{color:#fff}
+#ind{position:absolute;left:0;top:50%;height:38px;margin-top:-19px;border-radius:14px;background:rgba(217,164,65,.14);box-shadow:0 0 24px rgba(217,164,65,.45),inset 0 0 0 1px rgba(217,164,65,.55);transition:transform .45s cubic-bezier(.3,1.3,.5,1),width .45s,opacity .3s}
+.tools{display:flex;gap:8px;align-items:center}.lang-wrap select{height:36px;max-width:66px;padding:0 7px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font:600 12px Inter,sans-serif;cursor:pointer;outline:none}.lang-wrap option{background:#100c08;color:#fff}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ib{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--acc);display:grid;place-items:center;cursor:pointer;transition:.25s}.ib:hover{box-shadow:0 0 18px rgba(217,164,65,.6);border-color:var(--acc)}
+.dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+.pop{display:none;position:absolute;right:0;top:calc(100% + 8px);width:min(280px,100%);padding:14px;border-radius:18px;background:rgba(18,11,7,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.6);flex-direction:column;gap:10px;font-size:13px;color:#fff}.pop.on{display:flex}.pop small{display:block;color:var(--dim)}.pop b{color:var(--acc)}
+main{position:relative;z-index:5;max-width:1320px;margin:0 auto;padding:110px 20px 60px}
+.view{display:none}.view.on{display:block;animation:in .6s ease}
+@keyframes in{from{opacity:0;transform:translateY(20px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.btn{--mx:50%;--my:50%;position:relative;overflow:hidden;display:inline-flex;align-items:center;padding:13px 26px;border-radius:14px;border:1px solid rgba(217,164,65,.5);color:#fff3e2;text-decoration:none;font-weight:600;font-size:14px;background:rgba(217,164,65,.07);cursor:pointer;transition:.25s}
+.btn::before{content:"";position:absolute;inset:0;background:radial-gradient(110px circle at var(--mx) var(--my),rgba(255,255,255,.42),transparent 70%);opacity:0;transition:.25s}
+.btn:hover{box-shadow:0 0 30px rgba(217,164,65,.6);transform:translateY(-2px)}.btn:hover::before{opacity:1}.btn>*{position:relative}
+.btn.solid{background:var(--grad);color:#1c0d04;border-color:transparent;font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.tile{--mx:50%;--my:50%;--c:var(--acc);position:relative;display:block;border-radius:22px;padding:20px;color:inherit;text-decoration:none;overflow:hidden;border:1px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,color-mix(in srgb,var(--c) 45%,transparent),rgba(255,255,255,.08)) border-box;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .25s,box-shadow .3s}
+.tile:hover{box-shadow:0 0 40px color-mix(in srgb,var(--c) 10%,transparent)}
+.tile>*{position:relative;z-index:1}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:12px;letter-spacing:.08em;color:var(--dim);margin-bottom:12px}
+.pill u{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.3}}
+/* home bento */
+.bento{display:grid;height:auto;min-height:max(660px,calc(100dvh - 124px));gap:14px;grid-template-columns:1fr 1fr 1fr clamp(220px,22vw,300px);grid-template-rows:minmax(380px,1.3fr) minmax(170px,1fr) minmax(130px,.7fr);grid-template-areas:"hero hero hero hero" "st bd pv nw" "gal gal gal nw"}
+.hero{container-type:inline-size;grid-area:hero;display:flex;align-items:center;padding:28px clamp(22px,3vw,40px) 64px;gap:24px;background:radial-gradient(ellipse at 15% 30%,rgba(217,164,65,.06),transparent 60%),radial-gradient(ellipse at 90% 80%,rgba(201,106,60,.05),transparent 55%),linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,color-mix(in srgb,var(--c) 45%,transparent),rgba(255,255,255,.08)) border-box}
+.hc{position:relative;z-index:2}
+h1.kin{font-size:clamp(30px,min(12cqw,14vh),120px);line-height:1;font-weight:700;margin-bottom:12px;white-space:nowrap}
+.kin b{display:inline-block;font-weight:700;background:var(--grad);background-size:1000% 100%;background-position:calc(var(--i)*11%) 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .8s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*60ms);transition:transform .25s,filter .25s;cursor:default}
+.kin b:hover{transform:translateY(-8px) scale(1.12);filter:drop-shadow(0 0 16px rgba(217,164,65,.9))}
+@keyframes rise{from{opacity:0;transform:translateY(40px) rotate(8deg)}}
+.hc p{margin-bottom:18px;max-width:420px}
+.mq{position:absolute;left:0;right:0;bottom:0;padding:11px 0;overflow:hidden;border-top:1px solid var(--line);-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mq div{display:flex;gap:34px;width:max-content;animation:mq 30s linear infinite;font:500 13px Oswald,sans-serif;letter-spacing:.22em;color:var(--dim)}@keyframes mq{to{transform:translateX(-50%)}}
+.mq span{white-space:nowrap}.mq span::after{content:"✦";margin-left:34px;color:var(--acc)}
+.dir{display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.dir svg{width:34px;height:34px;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px var(--c))}
+.dir p{font-size:13px}.dir h3{margin:6px 0 4px;font-size:clamp(18px,2vw,24px)}
+.go{position:absolute!important;right:16px;bottom:16px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#1c0d04;font-weight:700;transition:.3s}.dir:hover .go{transform:rotate(45deg) scale(1.1)}
+.st{grid-area:st}.bd{grid-area:bd;--c:var(--acc2)}.pv{grid-area:pv;--c:#a08463}.gal{grid-area:gal;display:flex;flex-direction:column;min-height:0}.news{grid-area:nw;display:flex;flex-direction:column;min-height:0}
+.th{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:16px}.th small{font:400 11px Inter,sans-serif;color:var(--dim);text-transform:none;letter-spacing:0}
+.strip{flex:1;min-height:0;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+@media(hover:hover){.strip{overflow-x:hidden}}
+.strip a{flex:0 0 calc((100% - 20px)/3);min-width:140px;border-radius:14px;border:1px solid rgba(217,164,65,.3);display:flex;align-items:flex-end;padding:10px;color:#fff;text-decoration:none;font-size:12px;background:linear-gradient(160deg,rgba(217,164,65,.28),rgba(201,106,60,.08) 60%,rgba(22,13,8,.9));transition:.3s}
+.strip a:nth-child(3n+2){background:linear-gradient(160deg,rgba(201,106,60,.3),rgba(22,13,8,.9))}.strip a:nth-child(3n){background:linear-gradient(160deg,rgba(160,132,99,.3),rgba(22,13,8,.9))}
+.strip a:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 0 22px rgba(217,164,65,.4)}
+.nl{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:6px;overscroll-behavior:contain}
+.nl::-webkit-scrollbar{width:3px}.nl::-webkit-scrollbar-thumb{background:var(--acc);border-radius:3px}.nl::-webkit-scrollbar-track{background:transparent}
+@supports not selector(::-webkit-scrollbar){.nl{scrollbar-width:thin;scrollbar-color:var(--acc) transparent}}
+.ni{flex:none;display:flex;gap:12px;align-items:center;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:#fff}.ni small{display:block;color:var(--dim);margin-top:3px}.ni i{flex:none;width:56px;height:42px;border-radius:10px;background:var(--grad);opacity:.8}
+/* other pages */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:20px}
+section{margin-top:44px}.sub{max-width:720px}
+.ph{aspect-ratio:16/10;border-radius:14px;margin-bottom:12px;display:grid;place-items:center;color:var(--dim);font-size:13px;background:linear-gradient(135deg,rgba(217,164,65,.18),rgba(201,106,60,.08))}
+.av{width:72px;height:72px;border-radius:16px;margin-bottom:12px;display:grid;place-items:center;font:700 30px Oswald,sans-serif;color:#1c0d04;background:var(--grad);box-shadow:0 0 22px rgba(217,164,65,.4)}
+.role{color:var(--acc);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.pf{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:14px;margin-top:20px}.pf .tile{display:flex;align-items:flex-end}.w2{grid-column:span 2}.h2{grid-row:span 2}
+.pf .tile:nth-child(3n+1){background-image:linear-gradient(160deg,rgba(217,164,65,.22),var(--panel) 70%),linear-gradient(135deg,color-mix(in srgb,var(--c) 45%,transparent),rgba(255,255,255,.08))}
+ul.f{list-style:none;padding:0;margin-top:10px}ul.f li{padding:6px 0 6px 24px;position:relative;color:var(--dim)}ul.f li::before{content:"◆";position:absolute;left:0;color:var(--acc)}
+.ip{display:inline-flex;margin-top:14px;padding:11px 16px;border-radius:12px;border:1px solid var(--acc);background:rgba(0,0,0,.4);font-family:Consolas,monospace;color:var(--acc);box-shadow:0 0 18px rgba(217,164,65,.25)}
+footer{position:relative;z-index:5;text-align:center;padding:30px;color:#7a6658;font-size:13px}
+.sec{margin-top:72px}.sec .sub{margin-bottom:6px}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:end;margin-top:22px}
+.pd{text-align:center;padding:24px 16px}.pd .av{margin:0 auto 12px}.pd.p1{padding:34px 16px;--c:#d9b25f}.pd.p2{--c:#cfd6de}.pd.p3{--c:#e0955a}
+.medal{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 16px Oswald,sans-serif;background:var(--c);color:#1c0d04;margin-bottom:10px;box-shadow:0 0 18px var(--c)}
+.pd b.n{display:block;font:700 22px Oswald,sans-serif;text-transform:uppercase}.pts{color:var(--c);font-weight:600;font-size:14px;margin:2px 0}.crown{font-size:28px;filter:drop-shadow(0 0 10px #d9b25f)}
+.lb,.vt{display:flex;flex-direction:column;gap:10px}.lb{margin-top:14px}
+.tile.lr{display:flex;align-items:center;gap:14px;padding:12px 16px}.lr .rk{font:700 20px Oswald,sans-serif;color:var(--acc);width:24px}.lr .nm{flex:1;color:#fff;font-size:14px}.lr .nm small{display:block;color:var(--dim)}
+.lr .bar{flex:2;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.lr .bar i{display:block;height:100%;width:var(--w);background:var(--grad);box-shadow:0 0 10px var(--acc)}.lr .pt{color:var(--dim);font-size:13px;width:60px;text-align:right}
+.feat{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:22px}
+.tile.big{min-height:320px;display:flex;align-items:flex-end}.tile .shot{position:absolute!important;inset:0;z-index:0!important;background:linear-gradient(160deg,rgba(217,164,65,.3),rgba(201,106,60,.12) 55%,rgba(20,12,8,.9)),repeating-conic-gradient(rgba(217,164,65,.07) 0 25%,transparent 0 50%) 0 0/48px 48px}
+.vote{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 16px;border-radius:99px;border:1px solid rgba(217,164,65,.5);background:rgba(217,164,65,.08);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;transition:.25s}.vote b{color:var(--acc2)}.vote:hover{box-shadow:0 0 20px rgba(217,164,65,.5)}.vote.on{background:var(--grad);color:#1c0d04;border-color:transparent}.vote.on b{color:#1c0d04}.lr .vote{margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.stat{text-align:center}.stat b{display:block;font:700 46px Oswald,sans-serif;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hside{margin-left:auto;display:flex;flex-direction:column;gap:12px;width:clamp(190px,18vw,250px);position:relative;z-index:2}.chip{padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.chip small{display:block;color:var(--dim);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}.chip b{font:700 26px Oswald,sans-serif;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:1100px){.hside{display:none}}
+@media(max-width:1000px){.pf{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.bento{grid-template-columns:1fr 1fr;grid-template-rows:minmax(380px,1.5fr) minmax(150px,1fr) minmax(150px,1fr);grid-template-areas:"hero hero" "st bd" "pv gal"}.news{display:none}}
+@media(max-width:700px){.podium,.feat{grid-template-columns:1fr}.lr .bar{display:none}}
+@media(max-width:600px){nav a{padding:0 11px;font-size:13px}.logo{padding:0 8px}.ib{width:34px;height:34px}body.homemode main{padding-top:92px}.bento{grid-template-columns:1fr;grid-template-rows:minmax(400px,1.6fr) repeat(3,minmax(110px,1fr));grid-template-areas:"hero" "st" "bd" "pv"}.gal,.dir p{display:none}.dir{padding:14px 18px}.pf{grid-template-columns:1fr}.w2{grid-column:auto}}
+@media(max-height:640px){.mq,.hc p,.dir p{display:none}.hero{padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="spot"></div>
+<header><nav id="nav">
+<a class="logo" href="#home" aria-label="На главную">MSB</a>
+<div class="links" id="links"><span id="ind"></span>
+<a href="#home" data-v="home">Главная</a>
+<a href="#studio" data-v="studio">Строительная студия</a>
+<a href="#about" data-v="about">О нас</a>
+<a href="#portfolio" data-v="portfolio">Портфолио</a>
+<a href="#build" data-v="build">Билд-сервер</a>
+<a href="#private" data-v="private">Приватный сервер</a>
+</div>
+<div class="tools"><label class="lang-wrap"><span class="sr-only">Language</span><select id="lang" aria-label="Выбрать язык"><option value="ru">RU</option><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option><option value="de">DE</option></select></label>
+<div class="dd"><button class="ib" id="chat" aria-label="Чаты"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg></button>
+<div class="pop" id="p-chat"><b>Чаты</b><div>Общий чат<small>Последнее сообщение…</small></div><div>Заказы<small>Обсуждение проектов</small></div><div>Строители<small>Рабочий чат команды</small></div></div></div>
+<div class="dd"><button class="ib" id="bell" aria-label="Уведомления"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="dot"></i></button>
+<div class="pop" id="p-bell"><b>Уведомления</b><div>Новые постройки в галерее<small>12 ноября</small></div><div>Обновление сервера<small>18 ноября</small></div></div></div>
+<div class="dd"><button class="ib" id="acc" aria-label="Аккаунт"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+<div class="pop" id="p-acc"><b>Аккаунт</b><button class="btn solid"><span>Войти</span></button><button class="btn"><span>Регистрация</span></button></div></div>
+</div></nav></header>
+<main>
+<div class="view" id="home">
+<div class="bento">
+<div class="tile hero">
+<div class="hc"><span class="pill"><u></u>Студия Minecraft-построек</span><h1 class="kin" id="kin">MSBUILDERS</h1><p>Замки, города и целые миры под ключ — от идеи до последнего блока.</p><div class="row"><a class="btn solid" href="#studio"><span>Заказать постройку</span></a></div></div>
+<div class="hside"><div class="chip"><small data-i18n="portfolioCount">Проектов в портфолио</small><b>50+</b></div></div>
+<div class="mq"><div id="mq"><span>ЗАМКИ</span><span>ГОРОДА</span><span>ТЕРРАФОРМИНГ</span><span>ИНТЕРЬЕРЫ</span><span>СЕРВЕРЫ</span><span>ПРОЕКТЫ НА ЗАКАЗ</span></div></div>
+</div>
+<a class="tile dir st" href="#studio" data-tilt><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12L3 7M12 12v10"/></svg><div><h3>Строительная студия</h3><p>Команда строителей, проекты и заказы</p></div><span class="go">↗</span></a>
+<a class="tile dir bd" href="#build" data-tilt><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg><div><h3>Строительный сервер</h3><p>Креатив и стройка для всех</p></div><span class="go">↗</span></a>
+<a class="tile dir pv" href="#private" data-tilt><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h3>Приватный сервер</h3><p>Закрытое сообщество и проекты</p></div><span class="go">↗</span></a>
+<div class="tile gal"><div class="th">Галерея проектов<small>листайте колесом мыши</small></div><div class="strip" id="strip"><a href="#portfolio">Проект 1</a><a href="#portfolio">Проект 2</a><a href="#portfolio">Проект 3</a><a href="#portfolio">Проект 4</a><a href="#portfolio">Проект 5</a><a href="#portfolio">Проект 6</a><a href="#portfolio">Проект 7</a><a href="#portfolio">Проект 8</a></div></div>
+<div class="tile news"><div class="th">Новости</div><div class="nl">
+<div class="ni"><i></i><div>Название новости<small>24 ноября</small></div></div>
+<div class="ni"><i></i><div>Обновление сервера<small>18 ноября</small></div></div>
+<div class="ni"><i></i><div>Новые постройки в галерее<small>12 ноября</small></div></div>
+<div class="ni"><i></i><div>Набор в команду строителей<small>5 ноября</small></div></div>
+<div class="ni"><i></i><div>Конкурс построек<small>29 октября</small></div></div>
+<div class="ni"><i></i><div>Новый приватный сезон<small>20 октября</small></div></div></div></div>
+</div>
+
+
+
+<section class="sec reveal"><h2>Постройка месяца</h2>
+<div class="feat">
+<div class="tile big"><div class="shot"></div><div><div class="role">Победитель голосования</div><h3>Название постройки</h3><p>Автор: Никнейм</p><button class="vote on" data-n="127"><b>♥</b><span>128</span></button></div></div>
+<div class="vt"><div class="th">Лучшее за неделю</div>
+<div class="tile lr"><span class="rk">1</span><span class="nm">Название<small>Никнейм</small></span><button class="vote" data-n="64"><b>♥</b><span>64</span></button></div>
+<div class="tile lr"><span class="rk">2</span><span class="nm">Название<small>Никнейм</small></span><button class="vote" data-n="51"><b>♥</b><span>51</span></button></div>
+<div class="tile lr"><span class="rk">3</span><span class="nm">Название<small>Никнейм</small></span><button class="vote" data-n="37"><b>♥</b><span>37</span></button></div></div></div></section>
+
+<section class="sec reveal"><div class="stats">
+<div class="tile stat"><b data-n="7600" data-s="+">0</b><p>в сообществе</p></div>
+<div class="tile stat"><b data-n="50" data-s="+">0</b><p>проектов</p></div>
+<div class="tile stat"><b data-n="12">0</b><p>строителей</p></div>
+<div class="tile stat"><b>2021</b><p>год основания</p></div></div></section>
+
+<section class="sec reveal"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+<div class="tile"><div class="role">Событие месяца</div><h3>Конкурс построек</h3><p>Тема, сроки и призы. Участвуйте, голосуйте и попадайте в рейтинг строителей.</p><div style="margin-top:14px"><a class="btn solid" href="#"><span>Участвовать</span></a></div></div>
+<div class="tile" style="--c:var(--acc2)"><div class="role">Присоединяйтесь</div><h3>Хотите в команду строителей?</h3><p>Покажите свои работы и станьте частью MSBUILDERS.</p><div style="margin-top:14px"><a class="btn" href="#about"><span>Узнать больше</span></a></div></div></div></section>
+</div>
+
+<div class="view" id="studio">
+<h2>Строительная студия</h2>
+<p class="sub">Создаём постройки под ключ — от одиночных зданий до целых миров, в нужном вам стиле и в срок. <i>(Опишите условия и цены.)</i></p>
+<div class="grid" style="--x:0">
+<div class="tile"><h3>Здания и замки</h3><p>Дома, крепости, башни и базы любой сложности.</p></div>
+<div class="tile" style="--c:var(--acc2)"><h3>Терраформинг</h3><p>Горы, острова, леса и реки.</p></div>
+<div class="tile" style="--c:#a08463"><h3>Города и локации</h3><p>Планировка и строительство целых кварталов.</p></div>
+<div class="tile"><h3>Интерьеры и декор</h3><p>Детали, свет и атмосфера внутри.</p></div></div>
+<section><h2>Как заказать</h2><div class="grid">
+<div class="tile"><div class="role">Шаг 1</div><h3>Заявка</h3><p>Опишите идею и приложите референсы.</p></div>
+<div class="tile"><div class="role">Шаг 2</div><h3>Эскиз и смета</h3><p>Согласуем стиль, сроки и стоимость.</p></div>
+<div class="tile"><div class="role">Шаг 3</div><h3>Строительство</h3><p>Показываем промежуточные результаты.</p></div>
+<div class="tile"><div class="role">Шаг 4</div><h3>Сдача</h3><p>Передаём мир или схематику вам.</p></div></div>
+<div class="row" style="margin-top:24px"><a class="btn solid" href="#"><span>Заказать постройку</span></a></div></section>
+</div>
+
+<div class="view" id="about">
+<h2>О нас</h2>
+<p class="sub">MSBUILDERS — команда строителей, влюблённых в Minecraft. Мы работаем над проектами любого масштаба, уделяем внимание деталям и всегда на связи с заказчиком. <i>(Здесь можно написать вашу историю.)</i></p>
+<section><h2>Наша команда</h2><div class="grid">
+<div class="tile"><div class="av">A</div><div class="role">Основатель · Главный строитель</div><h3>Никнейм</h3><p>Специализация, любимые стили, достижения.</p></div>
+<div class="tile" style="--c:var(--acc2)"><div class="av">B</div><div class="role">Архитектор</div><h3>Никнейм</h3><p>Специализация, любимые стили, достижения.</p></div>
+<div class="tile" style="--c:#a08463"><div class="av">C</div><div class="role">Терраформер</div><h3>Никнейм</h3><p>Специализация, любимые стили, достижения.</p></div>
+<div class="tile"><div class="av">D</div><div class="role">Декоратор</div><h3>Никнейм</h3><p>Специализация, любимые стили, достижения.</p></div></div>
+<div class="row" style="margin-top:24px"><a class="btn" href="#portfolio"><span>Смотреть портфолио →</span></a></div></section>
+</div>
+
+<div class="view" id="portfolio">
+<h2>Портфолио</h2><p>Наши лучшие проекты. Замените заглушки своими скриншотами.</p>
+<div class="pf">
+<div class="tile w2 h2"><h3>Средневековый замок</h3></div>
+<div class="tile" style="--c:var(--acc2)"><h3>Фэнтезийный город</h3></div>
+<div class="tile" style="--c:#a08463"><h3>Современный особняк</h3></div>
+<div class="tile w2"><h3>Остров с терраформингом</h3></div>
+<div class="tile"><h3>Космическая станция</h3></div>
+<div class="tile" style="--c:var(--acc2)"><h3>Деревня на дереве</h3></div>
+<div class="tile w2"><h3>Подводный город</h3></div></div></div>
+
+<div class="view" id="build">
+<h2>Наш строительный сервер</h2>
+<p class="sub">Открытая площадка, где строители студии работают над проектами, делятся идеями и принимают новых участников.</p>
+<div class="grid">
+<div class="tile"><h3>Что здесь есть</h3><ul class="f"><li>Креативный режим без ограничений</li><li>WorldEdit и инструменты строителя</li><li>Участки для каждого игрока</li><li>Конкурсы и совместные стройки</li></ul></div>
+<div class="tile" style="--c:var(--acc2)"><h3>Как присоединиться</h3><ul class="f"><li>Версия: 1.20.x</li><li>Зайдите по адресу ниже</li><li>Напишите в Discord</li></ul><div class="ip">play.msbuilders.example</div></div></div>
+<div class="row" style="margin-top:24px"><a class="btn solid" href="#"><span>Наш Discord</span></a></div></div>
+
+<div class="view" id="private">
+<h2>Приватный сервер</h2>
+<p class="sub">Закрытый сервер для команды и проверенных участников: здесь рождаются крупные проекты студии.</p>
+<div class="grid">
+<div class="tile" style="--c:#a08463"><h3>Для кого</h3><p>Только для строителей студии и приглашённых игроков. Доступ — по заявке или приглашению.</p></div>
+<div class="tile" style="--c:#a08463"><h3>Особенности</h3><ul class="f"><li>Закрытые проекты и заказы</li><li>Вайтлист</li><li>Общие ресурспаки и схематики</li></ul></div>
+<div class="tile" style="--c:#a08463"><h3>Хотите к нам?</h3><p>Отправьте заявку с примерами своих работ.</p><div class="row" style="margin-top:14px"><a class="btn solid" href="#"><span>Подать заявку</span></a></div></div></div></div>
+</main>
+<footer>© MSBUILDERS · Все права защищены</footer>
+
+<script>
+var i18n={"Главная":["Home","Accueil","Inicio","Startseite"],"Строительная студия":["Building Studio","Studio de construction","Estudio de construcción","Bau-Studio"],"О нас":["About us","À propos","Sobre nosotros","Über uns"],"Портфолио":["Portfolio","Portfolio","Portafolio","Portfolio"],"Билд-сервер":["Build Server","Serveur de construction","Servidor de construcción","Bau-Server"],"Приватный сервер":["Private Server","Serveur privé","Servidor privado","Privater Server"],"Чаты":["Chats","Discussions","Chats","Chats"],"Общий чат":["General chat","Chat général","Chat general","Allgemeiner Chat"],"Последнее сообщение…":["Latest message…","Dernier message…","Último mensaje…","Letzte Nachricht…"],"Заказы":["Orders","Commandes","Pedidos","Aufträge"],"Обсуждение проектов":["Project discussion","Discussion des projets","Debate de proyectos","Projektbesprechung"],"Строители":["Builders","Bâtisseurs","Constructores","Baumeister"],"Рабочий чат команды":["Team work chat","Chat de travail de l’équipe","Chat de trabajo del equipo","Team-Arbeitschat"],"Уведомления":["Notifications","Notifications","Notificaciones","Benachrichtigungen"],"Новые постройки в галерее":["New builds in the gallery","Nouvelles constructions dans la galerie","Nuevas construcciones en la galería","Neue Bauwerke in der Galerie"],"Обновление сервера":["Server update","Mise à jour du serveur","Actualización del servidor","Server-Update"],"Аккаунт":["Account","Compte","Cuenta","Konto"],"Войти":["Log in","Se connecter","Iniciar sesión","Anmelden"],"Регистрация":["Sign up","S’inscrire","Registrarse","Registrieren"],"Студия Minecraft-построек":["Minecraft Building Studio","Studio de constructions Minecraft","Estudio de construcciones de Minecraft","Minecraft-Baustudio"],"Замки, города и целые миры под ключ — от идеи до последнего блока.":["Castles, cities, and entire worlds built to order — from the first idea to the final block.","Châteaux, villes et mondes entiers sur commande — de l’idée au dernier bloc.","Castillos, ciudades y mundos enteros a medida: de la idea al último bloque.","Burgen, Städte und ganze Welten nach Maß – von der Idee bis zum letzten Block."],"Заказать постройку":["Order a build","Commander une construction","Encargar una construcción","Bauwerk bestellen"],"Проектов в портфолио":["Portfolio projects","Projets au portfolio","Proyectos en el portafolio","Projekte im Portfolio"],"ЗАМКИ":["CASTLES","CHÂTEAUX","CASTILLOS","BURGEN"],"ГОРОДА":["CITIES","VILLES","CIUDADES","STÄDTE"],"ТЕРРАФОРМИНГ":["TERRAFORMING","TERRAFORMAGE","TERRAFORMACIÓN","TERRAFORMING"],"ИНТЕРЬЕРЫ":["INTERIORS","INTÉRIEURS","INTERIORES","INNENRÄUME"],"СЕРВЕРЫ":["SERVERS","SERVEURS","SERVIDORES","SERVER"],"ПРОЕКТЫ НА ЗАКАЗ":["CUSTOM BUILDS","PROJETS SUR COMMANDE","PROYECTOS POR ENCARGO","AUFTRAGSBAUTEN"],"Команда строителей, проекты и заказы":["A team of builders, projects and commissions","Une équipe de bâtisseurs, des projets et des commandes","Un equipo de constructores, proyectos y encargos","Ein Bauteam, Projekte und Aufträge"],"Строительный сервер":["Build Server","Serveur de construction","Servidor de construcción","Bau-Server"],"Креатив и стройка для всех":["Creative mode and building for everyone","Créatif et construction pour tous","Creativo y construcción para todos","Kreativmodus und Bauen für alle"],"Закрытое сообщество и проекты":["Private community and projects","Communauté privée et projets","Comunidad privada y proyectos","Private Community und Projekte"],"Галерея проектов":["Project Gallery","Galerie de projets","Galería de proyectos","Projektgalerie"],"листайте колесом мыши":["scroll with your mouse wheel","faites défiler avec la molette","desliza con la rueda del ratón","mit dem Mausrad scrollen"],"Новости":["News","Actualités","Noticias","Neuigkeiten"],"Название новости":["News headline","Titre de l’actualité","Titular de la noticia","Nachrichtenüberschrift"],"Набор в команду строителей":["Builder recruitment","Recrutement de bâtisseurs","Reclutamiento de constructores","Baumeister gesucht"],"Конкурс построек":["Build contest","Concours de constructions","Concurso de construcciones","Bauwettbewerb"],"Новый приватный сезон":["New private season","Nouvelle saison privée","Nueva temporada privada","Neue private Saison"],"Постройка месяца":["Build of the month","Construction du mois","Construcción del mes","Bauwerk des Monats"],"Победитель голосования":["Community vote winner","Gagnant du vote","Ganador de la votación","Sieger der Abstimmung"],"Название постройки":["Build name","Nom de la construction","Nombre de la construcción","Name des Bauwerks"],"Автор: Никнейм":["By: Username","Auteur : Pseudo","Autor: Usuario","Von: Benutzername"],"Лучшее за неделю":["Best of the week","Le meilleur de la semaine","Lo mejor de la semana","Das Beste der Woche"],"в сообществе":["in the community","dans la communauté","en la comunidad","in der Community"],"проектов":["projects","projets","proyectos","Projekte"],"строителей":["builders","bâtisseurs","constructores","Baumeister"],"год основания":["founded","fondée en","fundado en","gegründet"],"Событие месяца":["Event of the month","Événement du mois","Evento del mes","Event des Monats"],"Тема, сроки и призы. Участвуйте, голосуйте и попадайте в рейтинг строителей.":["Theme, deadlines and prizes. Participate, vote, and make it onto the builders leaderboard.","Thème, délais et prix. Participez, votez et entrez au classement des bâtisseurs.","Tema, plazos y premios. Participa, vota y entra en la clasificación de constructores.","Thema, Fristen und Preise. Nimm teil, stimme ab und schaffe es ins Baumeister-Ranking."],"Участвовать":["Participate","Participer","Participar","Teilnehmen"],"Присоединяйтесь":["Join us","Rejoignez-nous","Únete","Mach mit"],"Хотите в команду строителей?":["Want to join the building team?","Envie de rejoindre l’équipe de construction ?","¿Quieres unirte al equipo de construcción?","Möchtest du dem Bauteam beitreten?"],"Покажите свои работы и станьте частью MSBUILDERS.":["Show your work and become part of MSBUILDERS.","Montrez vos créations et rejoignez MSBUILDERS.","Muestra tus trabajos y forma parte de MSBUILDERS.","Zeig deine Werke und werde Teil von MSBUILDERS."],"Узнать больше":["Learn more","En savoir plus","Más información","Mehr erfahren"],"Создаём постройки под ключ — от одиночных зданий до целых миров, в нужном вам стиле и в срок.":["We create custom builds, from single buildings to entire worlds, in your style and on schedule.","Nous créons des constructions sur mesure, du bâtiment unique aux mondes entiers, dans votre style et dans les délais.","Creamos construcciones a medida, desde edificios individuales hasta mundos enteros, con tu estilo y a tiempo.","Wir bauen nach Maß – von einzelnen Gebäuden bis zu ganzen Welten, in deinem Stil und termingerecht."],"(Опишите условия и цены.)":["(Add your terms and prices.)","(Ajoutez vos conditions et tarifs.)","(Añade tus condiciones y precios.)","(Bedingungen und Preise ergänzen.)"],"Здания и замки":["Buildings and castles","Bâtiments et châteaux","Edificios y castillos","Gebäude und Burgen"],"Дома, крепости, башни и базы любой сложности.":["Houses, fortresses, towers, and bases of any complexity.","Maisons, forteresses, tours et bases de toute complexité.","Casas, fortalezas, torres y bases de cualquier complejidad.","Häuser, Festungen, Türme und Basen jeder Komplexität."],"Терраформинг":["Terraforming","Terraformage","Terraformación","Terraforming"],"Горы, острова, леса и реки.":["Mountains, islands, forests, and rivers.","Montagnes, îles, forêts et rivières.","Montañas, islas, bosques y ríos.","Berge, Inseln, Wälder und Flüsse."],"Города и локации":["Cities and locations","Villes et lieux","Ciudades y ubicaciones","Städte und Orte"],"Планировка и строительство целых кварталов.":["Planning and building entire districts.","Planification et construction de quartiers entiers.","Planificación y construcción de barrios enteros.","Planung und Bau ganzer Stadtviertel."],"Интерьеры и декор":["Interiors and decor","Intérieurs et décoration","Interiores y decoración","Innenräume und Dekor"],"Детали, свет и атмосфера внутри.":["Details, lighting, and atmosphere indoors.","Détails, éclairage et ambiance intérieure.","Detalles, iluminación y ambiente interior.","Details, Beleuchtung und Atmosphäre im Innenraum."],"Как заказать":["How to order","Comment commander","Cómo hacer un pedido","So bestellst du"],"Заявка":["Request","Demande","Solicitud","Anfrage"],"Опишите идею и приложите референсы.":["Describe your idea and attach references.","Décrivez votre idée et joignez des références.","Describe tu idea y adjunta referencias.","Beschreibe deine Idee und füge Referenzen hinzu."],"Эскиз и смета":["Draft and estimate","Esquisse et devis","Boceto y presupuesto","Entwurf und Kostenvoranschlag"],"Согласуем стиль, сроки и стоимость.":["We’ll agree on style, timeline, and price.","Nous définirons le style, les délais et le prix.","Acordaremos el estilo, los plazos y el precio.","Wir stimmen Stil, Zeitplan und Preis ab."],"Строительство":["Building","Construction","Construcción","Bau"],"Показываем промежуточные результаты.":["We share progress updates.","Nous partageons les avancées.","Mostramos los avances.","Wir zeigen Zwischenstände."],"Сдача":["Delivery","Livraison","Entrega","Übergabe"],"Передаём мир или схематику вам.":["We deliver the world or schematic to you.","Nous vous remettons le monde ou le schéma.","Te entregamos el mundo o el esquema.","Wir übergeben dir die Welt oder das Schema."],"MSBUILDERS — команда строителей, влюблённых в Minecraft. Мы работаем над проектами любого масштаба, уделяем внимание деталям и всегда на связи с заказчиком.":["MSBUILDERS is a team of builders who love Minecraft. We work on projects of any scale, focus on details, and stay in touch with clients.","MSBUILDERS est une équipe de bâtisseurs passionnés par Minecraft. Nous réalisons des projets de toute envergure, soignons les détails et restons en contact avec nos clients.","MSBUILDERS es un equipo de constructores apasionados por Minecraft. Trabajamos en proyectos de cualquier escala, cuidamos los detalles y mantenemos el contacto con los clientes.","MSBUILDERS ist ein Team von Minecraft-begeisterten Baumeistern. Wir arbeiten an Projekten jeder Größe, achten auf Details und bleiben mit unseren Kunden in Kontakt."],"Наша команда":["Our team","Notre équipe","Nuestro equipo","Unser Team"],"Основатель · Главный строитель":["Founder · Lead Builder","Fondateur · Bâtisseur en chef","Fundador · Constructor principal","Gründer · Chefbaumeister"],"Архитектор":["Architect","Architecte","Arquitecto","Architekt"],"Терраформер":["Terraformer","Spécialiste du terraforming","Terraformador","Terraformer"],"Декоратор":["Decorator","Décorateur","Decorador","Dekorateur"],"Специализация, любимые стили, достижения.":["Specialty, favorite styles, and achievements.","Spécialité, styles préférés et réalisations.","Especialidad, estilos favoritos y logros.","Spezialisierung, Lieblingsstile und Erfolge."],"Смотреть портфолио →":["View portfolio →","Voir le portfolio →","Ver portafolio →","Portfolio ansehen →"],"Наши лучшие проекты. Замените заглушки своими скриншотами.":["Our best projects. Replace placeholders with your screenshots.","Nos meilleurs projets. Remplacez les espaces réservés par vos captures d’écran.","Nuestros mejores proyectos. Sustituye los marcadores por tus capturas de pantalla.","Unsere besten Projekte. Ersetze Platzhalter durch deine Screenshots."],"Средневековый замок":["Medieval castle","Château médiéval","Castillo medieval","Mittelalterliche Burg"],"Фэнтезийный город":["Fantasy city","Ville fantastique","Ciudad fantástica","Fantasy-Stadt"],"Современный особняк":["Modern mansion","Manoir moderne","Mansión moderna","Modernes Anwesen"],"Остров с терраформингом":["Terraformed island","Île terraformée","Isla terraformada","Terraformierte Insel"],"Космическая станция":["Space station","Station spatiale","Estación espacial","Raumstation"],"Деревня на дереве":["Tree village","Village dans les arbres","Aldea arbórea","Baumdorf"],"Подводный город":["Underwater city","Ville sous-marine","Ciudad submarina","Unterwasserstadt"],"Наш строительный сервер":["Our Build Server","Notre serveur de construction","Nuestro servidor de construcción","Unser Bau-Server"],"Открытая площадка, где строители студии работают над проектами, делятся идеями и принимают новых участников.":["An open space where studio builders work on projects, share ideas, and welcome new members.","Un espace ouvert où les bâtisseurs travaillent sur des projets, partagent des idées et accueillent de nouveaux membres.","Un espacio abierto donde los constructores trabajan en proyectos, comparten ideas y reciben nuevos miembros.","Ein offener Bereich, in dem Baumeister an Projekten arbeiten, Ideen teilen und neue Mitglieder aufnehmen."],"Что здесь есть":["What’s here","Ce qui vous attend","Qué encontrarás","Was es hier gibt"],"Креативный режим без ограничений":["Unlimited creative mode","Mode créatif sans limites","Modo creativo sin límites","Kreativmodus ohne Einschränkungen"],"WorldEdit и инструменты строителя":["WorldEdit and builder tools","WorldEdit et outils de construction","WorldEdit y herramientas de construcción","WorldEdit und Bauwerkzeuge"],"Участки для каждого игрока":["Plots for every player","Des parcelles pour chaque joueur","Parcelas para cada jugador","Grundstücke für jeden Spieler"],"Конкурсы и совместные стройки":["Contests and collaborative builds","Concours et constructions collaboratives","Concursos y construcciones colaborativas","Wettbewerbe und gemeinsames Bauen"],"Как присоединиться":["How to join","Comment rejoindre","Cómo unirse","So trittst du bei"],"Версия: 1.20.x":["Version: 1.20.x","Version : 1.20.x","Versión: 1.20.x","Version: 1.20.x"],"Зайдите по адресу ниже":["Connect using the address below","Connectez-vous à l’adresse ci-dessous","Conéctate con la dirección de abajo","Verbinde dich über die Adresse unten"],"Напишите в Discord":["Message us on Discord","Écrivez-nous sur Discord","Escríbenos por Discord","Schreib uns auf Discord"],"Наш Discord":["Our Discord","Notre Discord","Nuestro Discord","Unser Discord"],"Закрытый сервер для команды и проверенных участников: здесь рождаются крупные проекты студии.":["A private server for the team and approved members, where the studio’s major projects take shape.","Un serveur privé pour l’équipe et les membres approuvés, où naissent les grands projets du studio.","Un servidor privado para el equipo y miembros aprobados, donde nacen los grandes proyectos del estudio.","Ein privater Server für das Team und geprüfte Mitglieder – hier entstehen die großen Studio-Projekte."],"Для кого":["Who it’s for","Pour qui","Para quién","Für wen"],"Только для строителей студии и приглашённых игроков. Доступ — по заявке или приглашению.":["For studio builders and invited players only. Access by application or invitation.","Réservé aux bâtisseurs du studio et aux joueurs invités. Accès sur demande ou invitation.","Solo para constructores del estudio y jugadores invitados. Acceso mediante solicitud o invitación.","Nur für Studio-Baumeister und eingeladene Spieler. Zugang per Bewerbung oder Einladung."],"Особенности":["Features","Fonctionnalités","Características","Funktionen"],"Закрытые проекты и заказы":["Private projects and commissions","Projets privés et commandes","Proyectos privados y encargos","Private Projekte und Aufträge"],"Вайтлист":["Whitelist","Liste blanche","Lista blanca","Whitelist"],"Общие ресурспаки и схематики":["Shared resource packs and schematics","Packs de ressources et schémas partagés","Paquetes de recursos y esquemas compartidos","Gemeinsame Ressourcenpakete und Schemata"],"Хотите к нам?":["Want to join us?","Envie de nous rejoindre ?","¿Quieres unirte?","Möchtest du mitmachen?"],"Отправьте заявку с примерами своих работ.":["Send an application with examples of your work.","Envoyez une candidature avec des exemples de vos créations.","Envía una solicitud con ejemplos de tus trabajos.","Sende eine Bewerbung mit Beispielen deiner Arbeit."],"Подать заявку":["Apply","Envoyer une candidature","Enviar solicitud","Bewerben"],"© MSBUILDERS · Все права защищены":["© MSBUILDERS · All rights reserved","© MSBUILDERS · Tous droits réservés","© MSBUILDERS · Todos los derechos reservados","© MSBUILDERS · Alle Rechte vorbehalten"]};
+var langNames={ru:0,en:0,fr:1,es:2,de:3};
+var originalText=new WeakMap();
+function applyLang(lang){
+ var idx=({ru:-1,en:0,fr:1,es:2,de:3})[lang]; if(idx===undefined)idx=-1;
+ document.documentElement.lang=lang;
+ var navLabels={home:"Главная",studio:"Строительная студия",about:"О нас",portfolio:"Портфолио",build:"Билд-сервер",private:"Приватный сервер"};
+ document.querySelectorAll("[data-v]").forEach(function(a){var k=navLabels[a.getAttribute("data-v")];if(k)a.textContent=lang==="ru"?k:(i18n[k]&&i18n[k][idx]||k)});
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[],n;
+ while(n=walker.nextNode()){if(n.parentElement&&n.parentElement.closest("[data-v]"))continue;if(n.nodeValue.trim())nodes.push(n)}
+ nodes.forEach(function(node){if(!originalText.has(node))originalText.set(node,node.nodeValue);var raw=originalText.get(node),trim=raw.trim();if(i18n[trim]){var value=lang==="ru"?trim:(i18n[trim][idx]||trim);node.nodeValue=raw.replace(trim,value)}else{node.nodeValue=raw}});
+ var labels={"ru":"Выбрать язык","en":"Choose language","fr":"Choisir la langue","es":"Elegir idioma","de":"Sprache wählen"};
+ document.getElementById("lang").setAttribute("aria-label",labels[lang]||labels.ru);
+ try{localStorage.setItem("msb-lang",lang)}catch(e){}
+}
+var langSelect=document.getElementById("lang");
+langSelect.addEventListener("change",function(){applyLang(this.value)});
+var savedLang="ru";try{savedLang=localStorage.getItem("msb-lang")||"ru"}catch(e){}
+langSelect.value=savedLang;applyLang(savedLang);
+
+(function(){
+var views=["home","studio","about","portfolio","build","private"];
+function ind(){var a=document.querySelector(".links a.on"),i=document.getElementById("ind");if(!a){i.style.opacity=0;return}i.style.opacity=1;i.style.width=a.offsetWidth+"px";i.style.transform="translateX("+a.offsetLeft+"px)"}
+function route(){
+ var h=(location.hash||"#home").slice(1);if(views.indexOf(h)<0)h="home";
+ views.forEach(function(v){document.getElementById(v).classList.toggle("on",v===h)});
+ document.querySelectorAll(".links a").forEach(function(a){a.classList.toggle("on",a.dataset.v===h)});
+ document.body.classList.toggle("homemode",h==="home");window.scrollTo(0,0);ind();
+}
+window.addEventListener("hashchange",route);addEventListener("resize",ind);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ind);
+
+var k=document.getElementById("kin"),t0=k.textContent;k.innerHTML="";
+t0.split("").forEach(function(ch,i){var b=document.createElement("b");b.textContent=ch;b.style.setProperty("--i",i);k.appendChild(b)});
+var mq=document.getElementById("mq");mq.innerHTML+=mq.innerHTML;
+
+var mx=innerWidth/2,my=innerHeight/2,spot=document.getElementById("spot");
+function mv(x,y){mx=x;my=y;spot.style.left=x+"px";spot.style.top=y+"px"}
+document.addEventListener("mousemove",function(e){
+ mv(e.clientX,e.clientY);
+ var t=e.target.closest&&e.target.closest(".btn,.tile");
+ if(t){var r=t.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;t.style.setProperty("--mx",px+"px");t.style.setProperty("--my",py+"px");
+  if(t.dataset.tilt!==undefined)t.style.transform="perspective(900px) rotateX("+((py/r.height-.5)*-7)+"deg) rotateY("+((px/r.width-.5)*7)+"deg)"}
+});
+document.addEventListener("mouseout",function(e){var t=e.target.closest&&e.target.closest("[data-tilt]");if(t&&!t.contains(e.relatedTarget))t.style.transform=""});
+document.addEventListener("touchmove",function(e){mv(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+
+var st=document.getElementById("strip"),tx=0,raf=0;
+function sm(){var d=tx-st.scrollLeft;if(Math.abs(d)<.5){st.scrollLeft=tx;raf=0;return}st.scrollLeft+=d*.1;raf=requestAnimationFrame(sm)}
+st.addEventListener("wheel",function(e){var m=st.scrollWidth-st.clientWidth,cur=raf?tx:st.scrollLeft,d=e.deltaY+e.deltaX;if((d<0&&cur<=0)||(d>0&&cur>=m-1))return;e.preventDefault();tx=Math.max(0,Math.min(m,cur+d));if(!raf)raf=requestAnimationFrame(sm)},{passive:false});
+
+var pops=document.querySelectorAll(".pop");
+[["chat","p-chat"],["bell","p-bell"],["acc","p-acc"]].forEach(function(a){document.getElementById(a[0]).addEventListener("click",function(e){e.stopPropagation();var p=document.getElementById(a[1]),o=p.classList.contains("on");pops.forEach(function(q){q.classList.remove("on")});if(!o)p.classList.add("on");if(a[0]==="bell"){var d=document.querySelector("#bell .dot");if(d)d.style.display="none"}})});
+document.addEventListener("click",function(e){if(!e.target.closest(".pop"))pops.forEach(function(q){q.classList.remove("on")})});
+
+var c=document.getElementById("bg"),x=c.getContext("2d"),W,H,P=[];
+var O=[{x:.18,y:.3,r:.55,h:36,p:0},{x:.82,y:.7,r:.6,h:14,p:2},{x:.5,y:.05,r:.45,h:350,p:4}];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;P=[];var n=Math.min(95,Math.floor(W*H/15000));for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*6+3,vx:0,vy:-(Math.random()*.35+.1),h:Math.random()<.5?38:16,a:Math.random()*6.28})}
+size();addEventListener("resize",size);
+function frame(t){
+ x.clearRect(0,0,W,H);x.globalCompositeOperation="lighter";
+ O.forEach(function(o,i){var cx=(o.x+Math.sin(t/4500+o.p)*.07)*W+(mx-W/2)*.07*(i+1),cy=(o.y+Math.cos(t/5200+o.p)*.07)*H+(my-H/2)*.07*(i+1),R=o.r*Math.max(W,H),g=x.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,"hsla("+o.h+",45%,40%,.07)");g.addColorStop(1,"hsla("+o.h+",45%,40%,0)");x.fillStyle=g;x.fillRect(0,0,W,H)});
+ x.globalCompositeOperation="source-over";
+ P.forEach(function(p){var dx=p.x-mx,dy=p.y-my,d=Math.sqrt(dx*dx+dy*dy)||1,near=d<170;
+  if(near){var f=(170-d)/170;p.vx+=dx/d*f*.6;p.vy+=dy/d*f*.6}
+  p.vx*=.96;p.vy=p.vy*.97-.01;p.x+=p.vx;p.y+=p.vy;p.a+=.02;
+  if(p.y<-12){p.y=H+12;p.x=Math.random()*W}if(p.x<-12)p.x=W+12;if(p.x>W+12)p.x=-12;
+  var al=.16+Math.sin(p.a)*.09+(near?.3:0),s=p.s*(near?1.5:1);
+  x.shadowColor="hsl("+p.h+",45%,55%)";x.shadowBlur=near?10:4;x.fillStyle="hsla("+p.h+",45%,55%,"+al+")";x.fillRect(p.x,p.y,s,s)});
+ x.shadowBlur=0;
+ requestAnimationFrame(frame);
+}
+function cnt(el){var t=+el.dataset.n,i=0,q=setInterval(function(){i+=Math.max(1,t/50);if(i>=t){i=t;clearInterval(q)}el.textContent=Math.round(i).toLocaleString("ru-RU")+(el.dataset.s||"")},25)}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add("in");e.target.querySelectorAll("[data-n]").forEach(cnt);io.unobserve(e.target)})},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(function(r){io.observe(r)});
+document.querySelectorAll(".vote").forEach(function(b){b.addEventListener("click",function(){var on=b.classList.toggle("on"),n=+b.dataset.n;b.querySelector("span").textContent=n+(on?1:0)})});
+requestAnimationFrame(frame);route();
+})();
+</script>
+</body>
+</html>
