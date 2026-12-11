@@ -5,5 +5,5 @@
  */
 window.MSB_SUPABASE = {
   url: "https://gabbwwgvepmiyoktlzzb.supabase.co",
-  anonKey: "sb_secret_ID51-nzQP_5ohc6lHICQuQ_C0T69L1J"
+  anonKey: "sb_publishable_OerQDSuRavYhYfuMja8ocQ_5jl75szx"
 };
