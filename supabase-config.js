@@ -4,6 +4,6 @@
  * НИКОГДА не размещайте здесь service_role key или SMTP/Resend API key.
  */
 window.MSB_SUPABASE = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
-  anonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+  url: "https://gabbwwgvepmiyoktlzzb.supabase.co",
+  anonKey: "sb_secret_ID51-nzQP_5ohc6lHICQuQ_C0T69L1J"
 };
