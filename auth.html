@@ -164,6 +164,8 @@
       if (params.get("mode") === "reset") {
         setMode("new-password");
         showNotice("Введите новый пароль.", "success");
+      } else if (params.get("mode") === "signup") {
+        setMode("signup");
       } else if (params.get("verified") === "1") {
         showNotice("Почта подтверждена. Теперь можно войти в аккаунт.", "success");
       }

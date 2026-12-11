@@ -4,58 +4,56 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050403">
-  <title>Аккаунт — MS Builders</title>
+  <title>Личный кабинет — MS Builders</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:dark;--bg:#050403;--gold:#d9a441;--gold2:#c96a3c;--text:#ece4da;--muted:#9b8d80;--line:rgba(255,255,255,.11);--grad:linear-gradient(120deg,#d9a441,#b8693a)}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 15%,rgba(217,164,65,.1),transparent 42%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
-    .card{width:min(100%,560px);padding:34px;border:1px solid var(--line);border-radius:24px;background:rgba(15,11,8,.9);box-shadow:0 24px 80px #0008}
-    .brand{font:800 19px Oxanium,sans-serif;letter-spacing:.07em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-    h1{font:700 38px "Cormorant Garamond",serif;margin:22px 0 8px}p{color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
-    .email{color:var(--gold);font-weight:600}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
-    a,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;text-decoration:none;font:600 13px Inter;cursor:pointer}
-    .primary{border:0;background:var(--grad);color:#211307}.secondary{border:1px solid var(--line);background:#ffffff08;color:var(--text)}
-    #error{color:#ffb3a6}
+    :root{color-scheme:dark;--bg:#050403;--panel:rgba(15,11,8,.9);--gold:#d9a441;--gold2:#c96a3c;--text:#ece4da;--muted:#9b8d80;--line:rgba(255,255,255,.11);--gradient:linear-gradient(120deg,#d9a441,#b8693a)}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;color:var(--text);background:radial-gradient(ellipse at 15% 15%,rgba(217,164,65,.1),transparent 42%),radial-gradient(ellipse at 85% 85%,rgba(201,106,60,.08),transparent 40%),var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif}
+    .wrap{width:min(100%,560px)}.brand{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:24px;text-decoration:none}.mark{width:42px;height:42px;border:1px solid rgba(217,164,65,.5);border-radius:13px;display:grid;place-items:center;color:var(--gold);font:800 17px Oxanium}.brand-name{font:700 23px Oxanium;letter-spacing:.06em;background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .card{padding:clamp(24px,6vw,38px);border:1px solid var(--line);border-radius:25px;background:var(--panel);backdrop-filter:blur(18px);box-shadow:0 24px 80px #0007}h1{margin:0 0 8px;text-align:center;font:700 34px "Cormorant Garamond",Georgia,serif;background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 26px}.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}.email{margin-top:7px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;overflow-wrap:anywhere}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(217,164,65,.5);color:#fff3e2;text-decoration:none;font:600 13px Inter;background:#d9a44112;cursor:pointer}.btn.primary{background:var(--gradient);color:#211307;border-color:transparent}.notice{padding:12px;border:1px solid rgba(220,90,70,.3);border-radius:12px;color:#ffb3a6;background:#aa36231a;font-size:12px;line-height:1.5}.center{text-align:center;margin-top:18px}.center a{color:var(--gold);font-size:12px;text-decoration:none}
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="brand">MS BUILDERS</div>
-    <h1>Личный кабинет</h1>
-    <p id="status">Проверяем авторизацию…</p>
-    <p id="email" class="email"></p>
-    <div class="actions" id="actions" hidden>
-      <a class="primary" href="index.html">На главную</a>
-      <button class="secondary" id="logout" type="button">Выйти</button>
-    </div>
-    <p id="error"></p>
+  <main class="wrap">
+    <a class="brand" href="index.html"><span class="mark">MS</span><span class="brand-name">MS BUILDERS</span></a>
+    <section class="card">
+      <h1>Личный кабинет</h1>
+      <p class="sub">Единый аккаунт для проектов и сообщества MS Builders</p>
+      <div id="content"><p class="sub">Проверяем авторизацию…</p></div>
+      <div class="center"><a href="index.html">← Вернуться на главную</a></div>
+    </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
     (async () => {
-      const status = document.getElementById("status");
-      const email = document.getElementById("email");
-      const actions = document.getElementById("actions");
-      if (!window.MSB_SUPABASE || !MSB_SUPABASE.url || !MSB_SUPABASE.anonKey ||
-          MSB_SUPABASE.url.includes("YOUR_") || MSB_SUPABASE.anonKey.includes("YOUR_")) {
-        status.textContent = "Supabase ещё не подключён. Заполните supabase-config.js.";
+      const content = document.getElementById("content");
+      if (!window.MSB_SUPABASE?.url || !window.MSB_SUPABASE?.anonKey || !window.supabase?.createClient) {
+        content.innerHTML = '<div class="notice">Не удалось подключить Supabase. Проверьте файл supabase-config.js и загрузку библиотеки.</div>';
         return;
       }
       const client = window.supabase.createClient(MSB_SUPABASE.url, MSB_SUPABASE.anonKey);
-      const { data, error } = await client.auth.getUser();
-      if (error || !data.user) {
+      const { data, error } = await client.auth.getSession();
+      if (error || !data.session) {
         window.location.replace("auth.html");
         return;
       }
-      status.textContent = "Вы вошли в MS Builders. Это временная версия кабинета — профиль и настройки добавим следующим этапом.";
-      email.textContent = data.user.email || "";
-      actions.hidden = false;
+      const email = data.session.user.email || "Email не указан";
+      content.innerHTML = '<div class="label">Вы вошли как</div><div class="email" id="userEmail"></div><div class="actions"><a class="btn primary" href="index.html">На главную</a><button class="btn" id="logout" type="button">Выйти</button></div>';
+      document.getElementById("userEmail").textContent = email;
       document.getElementById("logout").addEventListener("click", async () => {
+        const button = document.getElementById("logout");
+        button.disabled = true;
         const { error: signOutError } = await client.auth.signOut();
         if (signOutError) {
-          document.getElementById("error").textContent = signOutError.message;
+          button.disabled = false;
+          const note = document.createElement("div");
+          note.className = "notice";
+          note.style.marginTop = "14px";
+          note.textContent = signOutError.message || "Не удалось выйти из аккаунта.";
+          content.appendChild(note);
           return;
         }
         window.location.replace("auth.html");
