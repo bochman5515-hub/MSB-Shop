@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050403">
+  <title>Вход и регистрация — MS Builders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#050403; --panel:rgba(15,11,8,.88); --gold:#d9a441;
+      --gold2:#c96a3c; --text:#ece4da; --muted:#9b8d80;
+      --line:rgba(255,255,255,.11);
+      --gradient:linear-gradient(120deg,#d9a441,#b8693a);
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; display:grid; place-items:center; padding:28px 16px;
+      color:var(--text); background:
+        radial-gradient(ellipse at 15% 15%,rgba(217,164,65,.10),transparent 42%),
+        radial-gradient(ellipse at 85% 85%,rgba(201,106,60,.08),transparent 40%),var(--bg);
+      font-family:Inter,"Segoe UI",Arial,sans-serif;
+    }
+    body::before {
+      content:""; position:fixed; inset:0; pointer-events:none; opacity:.10;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .wrap { width:min(100%,460px); position:relative; z-index:1; }
+    .brand { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:26px; text-decoration:none; }
+    .brand-mark { width:42px;height:42px;border:1px solid rgba(217,164,65,.5);border-radius:13px;display:grid;place-items:center;color:var(--gold);font:800 17px Oxanium,sans-serif;box-shadow:0 0 24px rgba(217,164,65,.12); }
+    .brand-name { font:700 23px Oxanium,sans-serif;letter-spacing:.06em;background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent; }
+    .card { padding:clamp(24px,6vw,38px); border:1px solid var(--line); border-radius:25px; background:var(--panel); backdrop-filter:blur(18px); box-shadow:0 24px 80px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.04); }
+    h1 { margin:0 0 8px; font:700 34px "Cormorant Garamond",Georgia,serif; text-align:center; background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent; }
+    .subtitle { margin:0 0 25px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6; }
+    .tabs { display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);margin-bottom:23px; }
+    .tab { border:0;border-radius:10px;padding:11px 8px;color:var(--muted);background:transparent;font:600 13px Inter;cursor:pointer; }
+    .tab.active { color:#211307;background:var(--gradient); }
+    .field { margin-bottom:15px; }
+    label { display:block;margin:0 0 8px;color:#d9cfc4;font-size:12px;font-weight:600; }
+    input { width:100%;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.045);color:var(--text);font:14px Inter;outline:none;transition:.2s; }
+    input:focus { border-color:rgba(217,164,65,.75);box-shadow:0 0 0 3px rgba(217,164,65,.10); }
+    input::placeholder { color:#6f655c; }
+    .submit { width:100%;min-height:49px;margin-top:7px;border:0;border-radius:13px;background:var(--gradient);color:#211307;font:700 14px Inter;cursor:pointer;transition:.2s; }
+    .submit:hover { transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 8px 28px rgba(217,164,65,.18); }
+    .submit:disabled { opacity:.55;cursor:wait;transform:none; }
+    .minor { display:flex;justify-content:center;margin-top:17px; }
+    .link { border:0;padding:4px;background:none;color:var(--gold);font:500 12px Inter;text-decoration:none;cursor:pointer; }
+    .link:hover { text-decoration:underline; }
+    .notice { display:none;margin:0 0 17px;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.55; }
+    .notice.show { display:block; }
+    .notice.error { color:#ffb3a6;background:rgba(170,54,35,.10);border-color:rgba(220,90,70,.25); }
+    .notice.success { color:#bde5c5;background:rgba(55,130,75,.10);border-color:rgba(90,180,110,.25); }
+    .back { display:block;text-align:center;margin-top:22px;color:var(--muted);font-size:12px;text-decoration:none; }
+    .back:hover { color:var(--gold); }
+    .fine { margin:20px 0 0;text-align:center;color:#6f655c;font-size:10px;line-height:1.6; }
+    [hidden] { display:none !important; }
+    @media(max-width:420px) { h1{font-size:30px}.card{border-radius:20px} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="brand" href="index.html" aria-label="MS Builders — главная">
+      <span class="brand-mark">MS</span><span class="brand-name">MS BUILDERS</span>
+    </a>
+    <section class="card">
+      <h1 id="title">Вход в аккаунт</h1>
+      <p class="subtitle" id="subtitle">Единый аккаунт для проектов и сообщества MS Builders</p>
+
+      <div class="tabs" id="tabs">
+        <button class="tab active" id="loginTab" type="button">Войти</button>
+        <button class="tab" id="signupTab" type="button">Регистрация</button>
+      </div>
+
+      <div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+      <form id="authForm">
+        <div class="field">
+          <label for="email">Электронная почта</label>
+          <input id="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+        </div>
+        <div class="field">
+          <label for="password">Пароль</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Не менее 8 символов" minlength="8" required>
+        </div>
+        <div class="field" id="confirmField" hidden>
+          <label for="confirmPassword">Повторите пароль</label>
+          <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Повторите пароль" minlength="8">
+        </div>
+        <button class="submit" id="submitButton" type="submit">Войти</button>
+      </form>
+
+      <div class="minor" id="forgotWrap">
+        <button class="link" id="forgotButton" type="button">Забыли пароль?</button>
+      </div>
+      <a class="back" href="index.html">← Вернуться на главную</a>
+      <p class="fine">Регистрируясь, вы создаёте аккаунт MS Builders. Не передавайте пароль третьим лицам.</p>
+    </section>
+  </main>
+
+  <!-- Supabase JS v2 is loaded from the official CDN. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const notice = $("notice");
+      const form = $("authForm");
+      const submit = $("submitButton");
+      let mode = "login";
+
+      function showNotice(message, type = "success") {
+        notice.textContent = message;
+        notice.className = `notice show ${type}`;
+      }
+      function clearNotice() { notice.className = "notice"; notice.textContent = ""; }
+
+      if (!window.MSB_SUPABASE || !MSB_SUPABASE.url || !MSB_SUPABASE.anonKey ||
+          MSB_SUPABASE.url.includes("YOUR_") || MSB_SUPABASE.anonKey.includes("YOUR_")) {
+        showNotice("Страница создана, но ещё не подключена к Supabase. Заполните URL проекта и публичный anon key в файле supabase-config.js.", "error");
+        submit.disabled = true;
+        return;
+      }
+      if (!window.supabase?.createClient) {
+        showNotice("Не удалось загрузить библиотеку авторизации. Обновите страницу или попробуйте позже.", "error");
+        submit.disabled = true;
+        return;
+      }
+
+      const client = window.supabase.createClient(MSB_SUPABASE.url, MSB_SUPABASE.anonKey);
+      const siteRoot = window.location.origin;
+      const authUrl = `${siteRoot}/auth.html`;
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        clearNotice();
+        $("tabs").hidden = nextMode === "recovery";
+        $("confirmField").hidden = nextMode !== "signup";
+        $("confirmPassword").required = nextMode === "signup";
+        $("forgotWrap").hidden = nextMode !== "login";
+        $("title").textContent = nextMode === "login" ? "Вход в аккаунт" :
+          nextMode === "signup" ? "Создание аккаунта" :
+          nextMode === "recovery" ? "Восстановление пароля" : "Новый пароль";
+        $("subtitle").textContent = nextMode === "signup" ? "Создайте единый аккаунт MS Builders" :
+          nextMode === "recovery" ? "Отправим ссылку для сброса пароля на вашу почту" :
+          nextMode === "new-password" ? "Установите новый пароль для аккаунта" :
+          "Единый аккаунт для проектов и сообщества MS Builders";
+        submit.textContent = nextMode === "login" ? "Войти" :
+          nextMode === "signup" ? "Зарегистрироваться" :
+          nextMode === "recovery" ? "Отправить ссылку" : "Сохранить пароль";
+        $("password").autocomplete = nextMode === "login" ? "current-password" : "new-password";
+        $("password").placeholder = nextMode === "login" ? "Введите пароль" : "Не менее 8 символов";
+        $("loginTab").classList.toggle("active", nextMode === "login");
+        $("signupTab").classList.toggle("active", nextMode === "signup");
+      }
+
+      $("loginTab").addEventListener("click", () => setMode("login"));
+      $("signupTab").addEventListener("click", () => setMode("signup"));
+      $("forgotButton").addEventListener("click", () => setMode("recovery"));
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mode") === "reset") {
+        setMode("new-password");
+        showNotice("Введите новый пароль.", "success");
+      } else if (params.get("verified") === "1") {
+        showNotice("Почта подтверждена. Теперь можно войти в аккаунт.", "success");
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearNotice();
+        const email = $("email").value.trim();
+        const password = $("password").value;
+        const confirmPassword = $("confirmPassword").value;
+        submit.disabled = true;
+
+        try {
+          if (mode === "signup") {
+            if (password !== confirmPassword) throw new Error("Пароли не совпадают.");
+            const { data, error } = await client.auth.signUp({
+              email, password,
+              options: { emailRedirectTo: `${authUrl}?verified=1` }
+            });
+            if (error) throw error;
+            if (data.session) {
+              showNotice("Аккаунт создан. Перенаправляем в личный кабинет…");
+              window.location.href = "account.html";
+            } else {
+              showNotice("Аккаунт создан. Проверьте почту и перейдите по ссылке подтверждения, чтобы завершить регистрацию.");
+              setMode("login");
+            }
+          } else if (mode === "login") {
+            const { data, error } = await client.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            if (data.session) window.location.href = "account.html";
+          } else if (mode === "recovery") {
+            const { error } = await client.auth.resetPasswordForEmail(email, {
+              redirectTo: `${authUrl}?mode=reset`
+            });
+            if (error) throw error;
+            showNotice("Если для этого адреса существует аккаунт, письмо для восстановления будет отправлено.", "success");
+          } else if (mode === "new-password") {
+            const { error } = await client.auth.updateUser({ password });
+            if (error) throw error;
+            setMode("login");
+            showNotice("Пароль изменён. Теперь войдите с новым паролем.", "success");
+          }
+        } catch (error) {
+          showNotice(error.message || "Не удалось выполнить операцию. Попробуйте ещё раз.", "error");
+        } finally {
+          submit.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
