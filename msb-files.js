@@ -1,6 +1,6 @@
 /* MS Builders file service. Set workerBase after deploying the Worker. */
 (() => {
-  const workerBase = "https://REPLACE-WITH-WORKER-SUBDOMAIN.workers.dev";
+  const workerBase = "https://msbuilders-files.bochman5515.workers.dev";
   const base = workerBase.replace(/\/+$/, "");
   async function token() {
     const { data, error } = await window.msbSupabase.auth.getSession();
