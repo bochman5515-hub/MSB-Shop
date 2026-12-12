@@ -14,10 +14,12 @@
 <section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b id="chatTitle">Выберите обращение</b><div class="muted" id="chatMeta">Доступные вашей роли диалоги.</div></div><button class="btn" id="reload">Обновить</button></div>
 <div class="messages" id="messages"></div><form class="composer hidden" id="composer"><textarea id="body" maxlength="4000" placeholder="Ответить игроку…" required></textarea><button class="btn primary" id="send">Ответить</button></form>
 </section></div><div class="foot"><a href="index.html">MS Builders — главная</a></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
+<script src="msb-files.js"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id),db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
+window.msbSupabase=db;
 function note(s){$("notice").textContent=s}
 if(!db){note("Supabase не подключён.");return}
 const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
@@ -37,7 +39,7 @@ async function loadList(){
  const {data:ps}=ids.length?await db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):{data:[]};
  const pm=new Map((ps||[]).map(p=>[p.id,p]));
  $("list").innerHTML="";
- (data||[]).forEach(c=>{const p=pm.get(c.user_id)||{},b=document.createElement("button");b.className="item"+(active?.id===c.id?" active":"");const title=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");b.innerHTML=`<div class="person"><img class="ava" alt=""><div><b></b><small>${c.status==="open"?"Открыто":"Закрыто"} · ${new Date(c.updated_at).toLocaleString("ru-RU")}</small></div></div>`;b.querySelector("b").textContent=title;const av=b.querySelector("img");if(p.avatar_path)av.src=db.storage.from("profile-avatars").getPublicUrl(p.avatar_path).data.publicUrl;else av.src="";b.onclick=()=>open(c,p);$("list").append(b)});
+ (data||[]).forEach(c=>{const p=pm.get(c.user_id)||{},b=document.createElement("button");b.className="item"+(active?.id===c.id?" active":"");const title=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");b.innerHTML=`<div class="person"><img class="ava" alt=""><div><b></b><small>${c.status==="open"?"Открыто":"Закрыто"} · ${new Date(c.updated_at).toLocaleString("ru-RU")}</small></div></div>`;b.querySelector("b").textContent=title;const av=b.querySelector("img");if(p.avatar_path)av.src=window.MSBFiles.url(p.avatar_path);else av.src="";b.onclick=()=>open(c,p);$("list").append(b)});
 }
 async function open(c,p){
  active=c;$("chatTitle").textContent=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");$("chatMeta").textContent=catNames[c.category]+" · "+c.status;$("composer").classList.toggle("hidden",c.status!=="open");await loadMessages();
@@ -47,7 +49,7 @@ async function loadMessages(){
  if(error){note(error.message);return}
  const ids=[...new Set((data||[]).map(m=>m.sender_id))],{data:ps}=ids.length?await db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):{data:[]},pm=new Map((ps||[]).map(p=>[p.id,p]));
  $("messages").innerHTML="";
- (data||[]).forEach(m=>{const p=pm.get(m.sender_id)||{},row=document.createElement("div");row.className="msgrow"+(m.sender_id===uid?" mine":"");const av=document.createElement("img");av.className="ava";av.alt="";if(p.avatar_path)av.src=db.storage.from("profile-avatars").getPublicUrl(p.avatar_path).data.publicUrl;const el=document.createElement("div");el.className="msg"+(m.sender_id===uid?" mine":"");const h=document.createElement("div");h.className="msghead";h.textContent=(p.display_name||"Участник")+(p.username?" · @"+p.username:"")+(m.sender_id===uid?" · Вы":"");const b=document.createElement("div");b.className="msgbody";b.textContent=m.body;const t=document.createElement("div");t.className="msgtime";t.textContent=new Date(m.created_at).toLocaleString("ru-RU");el.append(h,b,t);if(m.sender_id===uid)row.append(el,av);else row.append(av,el);$("messages").append(row)});
+ (data||[]).forEach(m=>{const p=pm.get(m.sender_id)||{},row=document.createElement("div");row.className="msgrow"+(m.sender_id===uid?" mine":"");const av=document.createElement("img");av.className="ava";av.alt="";if(p.avatar_path)av.src=window.MSBFiles.url(p.avatar_path);const el=document.createElement("div");el.className="msg"+(m.sender_id===uid?" mine":"");const h=document.createElement("div");h.className="msghead";h.textContent=(p.display_name||"Участник")+(p.username?" · @"+p.username:"")+(m.sender_id===uid?" · Вы":"");const b=document.createElement("div");b.className="msgbody";b.textContent=m.body;const t=document.createElement("div");t.className="msgtime";t.textContent=new Date(m.created_at).toLocaleString("ru-RU");el.append(h,b,t);if(m.sender_id===uid)row.append(el,av);else row.append(av,el);$("messages").append(row)});
  $("messages").scrollTop=$("messages").scrollHeight;
  await db.from("chat_read_states").upsert({conversation_id:active.id,user_id:uid,last_read_at:new Date().toISOString()});
 }

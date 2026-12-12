@@ -32,13 +32,15 @@
 </form>
 </div></section><div class="foot"><a href="index.html">← Вернуться на главную</a></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
+<script src="msb-files.js"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id), notice=$("notice"), loading=$("loading"), app=$("app");
 function message(s,type="success"){notice.textContent=s;notice.className="notice show "+type}
 if(!window.MSB_SUPABASE?.url||!window.MSB_SUPABASE?.anonKey||!window.supabase?.createClient){loading.hidden=true;message("Не удалось подключить Supabase. Проверьте supabase-config.js и загрузку библиотеки.","error");return}
 const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
+window.msbSupabase=db;
 const {data:sessionData,error:sessionError}=await db.auth.getSession();
 if(sessionError||!sessionData.session){location.replace("auth.html");return}
 const user=sessionData.session.user;
@@ -57,7 +59,7 @@ async function compressAvatar(file){
   }
   return await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.35));
 }
-function avatar(path){if(!path){$("avatarPreview").textContent="MS";return}const {data}=db.storage.from("profile-avatars").getPublicUrl(path);$("avatarPreview").innerHTML="";const img=document.createElement("img");img.src=data.publicUrl;img.alt="Аватар";img.style.cssText="width:100%;height:100%;object-fit:cover";$("avatarPreview").appendChild(img)}
+function avatar(path){if(!path){$("avatarPreview").textContent="MS";return}const {data}=({data:{publicUrl:window.MSBFiles.url(path)}});$("avatarPreview").innerHTML="";const img=document.createElement("img");img.src=data.publicUrl;img.alt="Аватар";img.style.cssText="width:100%;height:100%;object-fit:cover";$("avatarPreview").appendChild(img)}
 let profile;
 async function loadProfile(){
 const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
@@ -77,9 +79,10 @@ if(!["image/png","image/jpeg","image/webp"].includes(file.type)){message("Под
 const compressed = await compressAvatar(file);
 if(compressed.size > 512*1024){message("Не удалось сжать изображение до 0,5 МБ. Выберите другое фото.","error");return}
 const ext="webp";
-const path=`${user.id}/avatar.${ext}`;
-const {error}=await db.storage.from("profile-avatars").upload(path,compressed,{upsert:true,contentType:"image/webp",cacheControl:"3600"});
-if(error){message("Не удалось загрузить аватар: "+error.message,"error");return}
+let uploaded;
+try { uploaded = await window.MSBFiles.upload(new File([compressed], "avatar.webp", {type:"image/webp"}), "avatar"); }
+catch(error){message("Не удалось загрузить аватар: "+error.message,"error");return}
+const path=uploaded.key;
 $("avatarFile").dataset.path=path;avatar(path);message("Аватар загружен. Нажмите «Сохранить профиль», чтобы применить его.","success");
 });
 $("profileForm").addEventListener("submit",async e=>{
@@ -91,7 +94,7 @@ const {error}=await db.from("profiles").update(payload).eq("id",user.id);
 button.disabled=false;
 if(error){message(error.code==="23505"?"Этот адрес профиля уже занят. Выберите другой.":error.message,"error");return}
 if(payload.avatar_path && profile.avatar_path && profile.avatar_path!==payload.avatar_path){
-  await db.storage.from("profile-avatars").remove([profile.avatar_path]);
+  try { await window.MSBFiles.remove(profile.avatar_path); } catch(error) { console.warn("Старый аватар не удалён:", error); }
 }
 message("Профиль сохранён.","success");await loadProfile();
 });

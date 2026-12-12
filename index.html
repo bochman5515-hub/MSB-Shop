@@ -299,15 +299,17 @@ document.querySelectorAll(".vote").forEach(function(b){b.addEventListener("click
 requestAnimationFrame(frame);route();
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
+<script src="msb-files.js"></script>
 <script>
 (async()=>{
  if(!window.supabase?.createClient||!window.MSB_SUPABASE?.url)return;
  const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
+  window.msbSupabase=db;
  const {data:{session}}=await db.auth.getSession();if(!session)return;
  const {data:p}=await db.from("profiles").select("username,display_name,avatar_path").eq("id",session.user.id).maybeSingle();
  const acc=document.getElementById("acc"),menu=document.getElementById("p-acc");
- if(p?.avatar_path){const url=db.storage.from("profile-avatars").getPublicUrl(p.avatar_path).data.publicUrl;acc.innerHTML='<img alt="Аватар" style="width:30px;height:30px;border-radius:50%;object-fit:cover" src="'+url+'">';}
+ if(p?.avatar_path){const url=window.MSBFiles.url(p.avatar_path);acc.innerHTML='<img alt="Аватар" style="width:30px;height:30px;border-radius:50%;object-fit:cover" src="'+url+'">';}
  menu.innerHTML='<b>'+(p?.display_name||"Аккаунт")+'</b>'+(p?.username?'<small>@'+p.username+'</small>':'')+'<a href="account.html">Личный кабинет</a><a href="player.html?'+(p?.username?'username='+encodeURIComponent(p.username):'id='+session.user.id)+'">Публичный профиль</a><a href="chat.html">Мои обращения</a><a href="#" id="signOutLink">Выйти</a>';
  document.getElementById("signOutLink").onclick=async e=>{e.preventDefault();await db.auth.signOut();location.reload()};
 })();

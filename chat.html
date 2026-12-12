@@ -19,10 +19,12 @@
 <div id="notice" class="notice">Загружаем аккаунт…</div><div class="messages" id="messages"></div>
 <form class="composer hidden" id="composer"><textarea id="body" maxlength="4000" placeholder="Напишите сообщение…" required></textarea><button class="btn primary" id="send">Отправить</button></form>
 </section></div><div class="foot"><a href="index.html">MS Builders — главная</a></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
+<script src="msb-files.js"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id), db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
+window.msbSupabase=db;
 if(!db){$("notice").textContent="Не удалось подключить Supabase.";return}
 const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
 const uid=session.user.id, names={support:"Поддержка",order:"Заказать постройку",builder:"Стать билдером"};
@@ -48,7 +50,7 @@ async function loadMessages(){
  const {data:profiles}=ids.length?await db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):{data:[]};
  const map=new Map((profiles||[]).map(p=>[p.id,p]));
  const box=$("messages");box.innerHTML="";
- (data||[]).forEach(m=>{const p=map.get(m.sender_id)||{},row=document.createElement("div");row.className="msgrow"+(m.sender_id===uid?" mine":"");const av=document.createElement("img");av.className="ava";av.alt="";if(p.avatar_path)av.src=db.storage.from("profile-avatars").getPublicUrl(p.avatar_path).data.publicUrl;
+ (data||[]).forEach(m=>{const p=map.get(m.sender_id)||{},row=document.createElement("div");row.className="msgrow"+(m.sender_id===uid?" mine":"");const av=document.createElement("img");av.className="ava";av.alt="";if(p.avatar_path)av.src=window.MSBFiles.url(p.avatar_path);
  const el=document.createElement("div");el.className="msg"+(m.sender_id===uid?" mine":"");
  const head=document.createElement("div");head.className="msghead";head.textContent=(p.display_name||"Участник")+(p.username?" · @"+p.username:"")+(m.sender_id===uid?" · Вы":"");
  const body=document.createElement("div");body.className="msgbody";body.textContent=m.body;
