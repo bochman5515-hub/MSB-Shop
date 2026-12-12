@@ -1,0 +1,11 @@
+name = "msbuilders-files"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+
+[[r2_buckets]]
+binding = "MSB_FILES"
+bucket_name = "msbuilders-files"
+
+[vars]
+SUPABASE_URL = "https://gabbwwgvepmiyoktlzzb.supabase.co"
+# Add SUPABASE_ANON_KEY as a Worker secret; never put it here.
