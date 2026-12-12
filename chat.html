@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Обращения — MS Builders</title>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050403;--panel:#100c09;--gold:#d9a441;--text:#ece4da;--muted:#9b8d80;--line:#ffffff1c;--grad:linear-gradient(120deg,#d9a441,#b8693a)}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:radial-gradient(ellipse at 15% 15%,#d9a44118,transparent 42%),var(--bg);color:var(--text);font:14px Inter,Arial}.wrap{width:min(100%,980px);margin:auto}.brand{display:block;text-align:center;margin:10px 0 24px;text-decoration:none;color:var(--gold);font:700 22px Oxanium;letter-spacing:.06em}.layout{display:grid;grid-template-columns:300px 1fr;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}.title{font:700 30px "Cormorant Garamond";color:var(--gold);margin:0 0 6px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.list{display:grid;gap:8px;margin-top:18px}.item{width:100%;text-align:left;border:1px solid var(--line);background:#ffffff08;color:var(--text);border-radius:12px;padding:13px;cursor:pointer}.item.active{border-color:#d9a441aa;background:#d9a44118}.item b{display:block;margin-bottom:4px}.item small{color:var(--muted)}.chathead{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}.messages{height:430px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:16px 2px}.msg{max-width:82%;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:#ffffff09;align-self:flex-start}.msg.mine{align-self:flex-end;background:#d9a44118;border-color:#d9a44155}.msghead{font-size:11px;color:var(--gold);margin-bottom:5px}.msgrow{display:flex;align-items:flex-end;gap:8px}.msgrow.mine{justify-content:flex-end}.ava{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#ffffff12;border:1px solid #d9a44166;flex:none}.msgrow .msg{margin:0}.msgbody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.msgtime{font-size:10px;color:var(--muted);margin-top:6px}.composer{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px}.composer textarea{flex:1;min-height:48px;max-height:120px;resize:vertical;background:#ffffff09;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:13px Inter}.btn{border:1px solid #d9a44180;border-radius:11px;padding:0 15px;min-height:42px;background:#d9a44116;color:#fff;cursor:pointer;font:600 12px Inter}.btn.primary{background:var(--grad);color:#211307;border:0}.btn:disabled{opacity:.5}.notice{padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px;margin:12px 0}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.hidden{display:none!important}.role{color:var(--gold);font-size:10px}.foot{text-align:center;margin:20px}.foot a{color:var(--gold);text-decoration:none;font-size:12px}@media(max-width:700px){.layout{grid-template-columns:1fr}.messages{height:52vh}.panel{padding:16px}}
+</style></head><body><main class="wrap">
+<a class="brand" href="index.html">MS BUILDERS</a>
+<div class="top"><div><h1 class="title">Мои обращения</h1><div class="muted">Выберите тему и напишите команде MS Builders.</div></div><a class="btn" href="account.html">Профиль</a></div>
+<div class="layout" style="margin-top:18px">
+<section class="panel"><b>Новый диалог</b><div class="list" id="newList">
+<button class="item" data-cat="support"><b>Поддержка</b><small>Аккаунт, сайт и другие вопросы</small></button>
+<button class="item" data-cat="order"><b>Заказать постройку</b><small>Обсудить проект и стоимость</small></button>
+<button class="item" data-cat="builder"><b>Стать билдером</b><small>Портфолио и вступление в команду</small></button></div>
+<div class="muted" style="margin-top:18px">Ваши диалоги</div><div class="list" id="conversationList"></div>
+<div id="staffLink" class="hidden" style="margin-top:16px"><a class="btn" href="staff.html">Панель сотрудников</a></div>
+</section>
+<section class="panel"><div class="chathead"><div><b id="chatTitle">Выберите обращение</b><div class="muted" id="chatStatus">Сообщения доступны после открытия диалога.</div></div><button class="btn" id="refresh">Обновить</button></div>
+<div id="notice" class="notice">Загружаем аккаунт…</div><div class="messages" id="messages"></div>
+<form class="composer hidden" id="composer"><textarea id="body" maxlength="4000" placeholder="Напишите сообщение…" required></textarea><button class="btn primary" id="send">Отправить</button></form>
+</section></div><div class="foot"><a href="index.html">MS Builders — главная</a></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id), db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
+if(!db){$("notice").textContent="Не удалось подключить Supabase.";return}
+const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
+const uid=session.user.id, names={support:"Поддержка",order:"Заказать постройку",builder:"Стать билдером"};
+let active=null, staffRoles=[];
+const {data:roles}=await db.from("msb_staff_roles").select("role").eq("user_id",uid);staffRoles=(roles||[]).map(x=>x.role);
+if(staffRoles.length)$("staffLink").classList.remove("hidden");
+function notice(s){$("notice").textContent=s;$("notice").classList.remove("hidden")}
+async function loadList(){
+ const {data,error}=await db.from("chat_conversations").select("id,category,status,updated_at").eq("user_id",uid).order("updated_at",{ascending:false});
+ if(error){notice("Не удалось загрузить обращения. Выполните chats-setup.sql. "+error.message);return}
+ $("conversationList").innerHTML="";
+ (data||[]).forEach(c=>{const b=document.createElement("button");b.className="item"+(active?.id===c.id?" active":"");b.innerHTML=`<b>${names[c.category]}</b><small>${c.status==="open"?"Открыто":"Закрыто"} · ${new Date(c.updated_at).toLocaleString("ru-RU")}</small>`;b.onclick=()=>openConversation(c);$("conversationList").append(b)});
+}
+async function openConversation(c){
+ active=c;$("chatTitle").textContent=names[c.category];$("chatStatus").textContent=c.status==="open"?"Диалог открыт":"Диалог закрыт";
+ $("composer").classList.toggle("hidden",c.status!=="open");await loadMessages();await loadList();
+}
+async function loadMessages(){
+ if(!active)return;
+ const {data,error}=await db.from("chat_messages").select("id,sender_id,body,created_at").eq("conversation_id",active.id).order("created_at");
+ if(error){notice(error.message);return}
+ const ids=[...new Set((data||[]).map(m=>m.sender_id))];
+ const {data:profiles}=ids.length?await db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):{data:[]};
+ const map=new Map((profiles||[]).map(p=>[p.id,p]));
+ const box=$("messages");box.innerHTML="";
+ (data||[]).forEach(m=>{const p=map.get(m.sender_id)||{},row=document.createElement("div");row.className="msgrow"+(m.sender_id===uid?" mine":"");const av=document.createElement("img");av.className="ava";av.alt="";if(p.avatar_path)av.src=db.storage.from("profile-avatars").getPublicUrl(p.avatar_path).data.publicUrl;
+ const el=document.createElement("div");el.className="msg"+(m.sender_id===uid?" mine":"");
+ const head=document.createElement("div");head.className="msghead";head.textContent=(p.display_name||"Участник")+(p.username?" · @"+p.username:"")+(m.sender_id===uid?" · Вы":"");
+ const body=document.createElement("div");body.className="msgbody";body.textContent=m.body;
+ const time=document.createElement("div");time.className="msgtime";time.textContent=new Date(m.created_at).toLocaleString("ru-RU");
+ el.append(head,body,time);if(m.sender_id===uid)row.append(el,av);else row.append(av,el);box.append(row)});
+ box.scrollTop=box.scrollHeight;
+ await db.from("chat_read_states").upsert({conversation_id:active.id,user_id:uid,last_read_at:new Date().toISOString()});
+}
+async function createConversation(category){
+ const {data:existing}=await db.from("chat_conversations").select("*").eq("user_id",uid).eq("category",category).eq("status","open").maybeSingle();
+ let c=existing;
+ if(!c){const {data,error}=await db.from("chat_conversations").insert({user_id:uid,category,subject:names[category]}).select().single();if(error){notice(error.message);return}c=data}
+ await loadList();await openConversation(c);
+}
+$("newList").querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>createConversation(b.dataset.cat));
+$("refresh").onclick=async()=>{await loadList();await loadMessages()};
+$("composer").addEventListener("submit",async e=>{e.preventDefault();if(!active)return;const body=$("body").value.trim();if(!body)return;$("send").disabled=true;
+ const {error}=await db.from("chat_messages").insert({conversation_id:active.id,sender_id:uid,body});
+ $("send").disabled=false;if(error){notice(error.message);return}$("body").value="";await loadMessages();await loadList()});
+await loadList();
+setInterval(async()=>{if(active)await loadMessages();await loadList()},12000);
+})();
+</script></body></html>

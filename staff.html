@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Команда — MS Builders</title>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050403;--panel:#100c09;--gold:#d9a441;--text:#ece4da;--muted:#9b8d80;--line:#ffffff1c;--grad:linear-gradient(120deg,#d9a441,#b8693a)}*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:radial-gradient(ellipse at 15% 15%,#d9a44118,transparent 42%),var(--bg);color:var(--text);font:14px Inter,Arial}.wrap{width:min(100%,1100px);margin:auto}.brand{display:block;text-align:center;margin:10px 0 24px;text-decoration:none;color:var(--gold);font:700 22px Oxanium;letter-spacing:.06em}.title{font:700 30px "Cormorant Garamond";color:var(--gold);margin:0}.muted{color:var(--muted);font-size:12px;line-height:1.6}.grid{display:grid;grid-template-columns:340px 1fr;gap:16px;margin-top:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.list{display:grid;gap:8px;margin-top:14px}.item{width:100%;text-align:left;border:1px solid var(--line);background:#ffffff08;color:var(--text);border-radius:11px;padding:12px;cursor:pointer}.item.active{border-color:#d9a441aa;background:#d9a44118}.item b{display:block}.item small{color:var(--muted)}.person{display:flex;align-items:center;gap:10px}.ava{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#ffffff12;border:1px solid #d9a44166;flex:none}.msgrow{display:flex;align-items:flex-end;gap:8px}.msgrow.mine{justify-content:flex-end}.msgrow .ava{width:28px;height:28px}.msgrow .msg{margin:0}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.tab,.btn{border:1px solid #d9a44180;border-radius:10px;padding:10px 13px;background:#d9a44112;color:#fff;cursor:pointer;font:600 11px Inter}.tab.active,.btn.primary{background:var(--grad);color:#211307;border:0}.messages{height:420px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:15px 0}.msg{max-width:85%;padding:11px;border:1px solid var(--line);border-radius:12px;background:#ffffff09}.msg.mine{align-self:flex-end;background:#d9a44118}.msghead{font-size:11px;color:var(--gold);margin-bottom:5px}.msgbody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.msgtime{font-size:10px;color:var(--muted);margin-top:5px}.composer{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:12px}.composer textarea{flex:1;min-height:48px;background:#ffffff09;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px Inter}.notice{padding:11px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px;margin:12px 0}.hidden{display:none!important}input,select{background:#ffffff09;color:white;border:1px solid var(--line);border-radius:9px;padding:11px;font:12px Inter;width:100%;margin:6px 0 10px}.rolebox{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.rolegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--muted)}.rolegrid label{display:flex;gap:7px;align-items:center}.rolegrid input{width:auto;margin:0}.foot{text-align:center;margin:20px}.foot a{color:var(--gold);text-decoration:none;font-size:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}.messages{height:48vh}}
+</style></head><body><main class="wrap"><a class="brand" href="index.html">MS BUILDERS</a>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h1 class="title">Панель команды</h1><div class="muted">Обращения игроков и управление доступом сотрудников.</div></div><a class="btn" href="chat.html">Мои обращения</a></div>
+<div id="notice" class="notice">Проверяем права доступа…</div>
+<div class="grid"><section class="panel"><b>Входящие обращения</b><div class="tabs" id="filters"></div><div class="list" id="list"></div>
+<div id="adminBox" class="rolebox hidden"><b>Управление ролями</b><p class="muted">Только администратор может выдавать и отзывать роли.</p>
+<label class="muted">Ник MS Builders или username</label><input id="userSearch" placeholder="Введите username или имя">
+<button class="btn" id="findUser">Найти пользователя</button><div id="userResults" class="list"></div>
+</div></section>
+<section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b id="chatTitle">Выберите обращение</b><div class="muted" id="chatMeta">Доступные вашей роли диалоги.</div></div><button class="btn" id="reload">Обновить</button></div>
+<div class="messages" id="messages"></div><form class="composer hidden" id="composer"><textarea id="body" maxlength="4000" placeholder="Ответить игроку…" required></textarea><button class="btn primary" id="send">Ответить</button></form>
+</section></div><div class="foot"><a href="index.html">MS Builders — главная</a></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
+function note(s){$("notice").textContent=s}
+if(!db){note("Supabase не подключён.");return}
+const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
+const uid=session.user.id,catNames={support:"Поддержка",order:"Заказ постройки",builder:"Заявка билдера"},allowed={support:["admin","support"],order:["admin","manager"],builder:["admin","architect"]};
+const {data:rr,error:re}=await db.from("msb_staff_roles").select("role").eq("user_id",uid);
+if(re){note("Не найдена таблица ролей. Выполните chats-setup.sql: "+re.message);return}
+const roles=(rr||[]).map(x=>x.role);if(!roles.length){note("У вас нет доступа к панели сотрудников.");return}
+const admin=roles.includes("admin");if(admin)$("adminBox").classList.remove("hidden");
+note("Ваша роль: "+roles.join(", "));
+let category=roles.includes("admin")?"support":roles.includes("support")?"support":roles.includes("manager")?"order":"builder",active=null;
+function permitted(c){return allowed[c].some(r=>roles.includes(r))}
+function renderFilters(){$("filters").innerHTML="";Object.keys(catNames).filter(permitted).forEach(c=>{const b=document.createElement("button");b.className="tab"+(c===category?" active":"");b.textContent=catNames[c];b.onclick=()=>{category=c;active=null;renderFilters();loadList()};$("filters").append(b)})}
+async function loadList(){
+ const {data,error}=await db.from("chat_conversations").select("id,user_id,category,status,updated_at").eq("category",category).order("updated_at",{ascending:false});
+ if(error){note(error.message);return}
+ const ids=[...new Set((data||[]).map(c=>c.user_id))];
+ const {data:ps}=ids.length?await db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):{data:[]};
+ const pm=new Map((ps||[]).map(p=>[p.id,p]));
+ $("list").innerHTML="";
+ (data||[]).forEach(c=>{const p=pm.get(c.user_id)||{},b=document.createElement("button");b.className="item"+(active?.id===c.id?" active":"");const title=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");b.innerHTML=`<div class="person"><img class="ava" alt=""><div><b></b><small>${c.status==="open"?"Открыто":"Закрыто"} · ${new Date(c.updated_at).toLocaleString("ru-RU")}</small></div></div>`;b.querySelector("b").textContent=title;const av=b.querySelector("img");if(p.avatar_path)av.src=db.storage.from("profile-avatars").getPublicUrl(p.avatar_path).data.publicUrl;else av.src="";b.onclick=()=>open(c,p);$("list").append(b)});
+}
+async function open(c,p){
+ active=c;$("chatTitle").textContent=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");$("chatMeta").textContent=catNames[c.category]+" · "+c.status;$("composer").classList.toggle("hidden",c.status!=="open");await loadMessages();
+}
+async function loadMessages(){
+ if(!active)return;const {data,error}=await db.from("chat_messages").select("id,sender_id,body,created_at").eq("conversation_id",active.id).order("created_at");
+ if(error){note(error.message);return}
+ const ids=[...new Set((data||[]).map(m=>m.sender_id))],{data:ps}=ids.length?await db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):{data:[]},pm=new Map((ps||[]).map(p=>[p.id,p]));
+ $("messages").innerHTML="";
+ (data||[]).forEach(m=>{const p=pm.get(m.sender_id)||{},row=document.createElement("div");row.className="msgrow"+(m.sender_id===uid?" mine":"");const av=document.createElement("img");av.className="ava";av.alt="";if(p.avatar_path)av.src=db.storage.from("profile-avatars").getPublicUrl(p.avatar_path).data.publicUrl;const el=document.createElement("div");el.className="msg"+(m.sender_id===uid?" mine":"");const h=document.createElement("div");h.className="msghead";h.textContent=(p.display_name||"Участник")+(p.username?" · @"+p.username:"")+(m.sender_id===uid?" · Вы":"");const b=document.createElement("div");b.className="msgbody";b.textContent=m.body;const t=document.createElement("div");t.className="msgtime";t.textContent=new Date(m.created_at).toLocaleString("ru-RU");el.append(h,b,t);if(m.sender_id===uid)row.append(el,av);else row.append(av,el);$("messages").append(row)});
+ $("messages").scrollTop=$("messages").scrollHeight;
+ await db.from("chat_read_states").upsert({conversation_id:active.id,user_id:uid,last_read_at:new Date().toISOString()});
+}
+$("composer").onsubmit=async e=>{e.preventDefault();if(!active)return;const body=$("body").value.trim();if(!body)return;$("send").disabled=true;const {error}=await db.from("chat_messages").insert({conversation_id:active.id,sender_id:uid,body});$("send").disabled=false;if(error){note(error.message);return}$("body").value="";await loadMessages();await loadList()};
+$("reload").onclick=async()=>{await loadList();await loadMessages()};
+renderFilters();await loadList();setInterval(async()=>{await loadList();await loadMessages()},12000);
+if(admin){
+ $("findUser").onclick=async()=>{const term=$("userSearch").value.trim();if(!term)return;const {data,error}=await db.from("profiles").select("id,display_name,username").or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).limit(10);const box=$("userResults");box.innerHTML="";if(error){note(error.message);return}
+ (data||[]).forEach(p=>{const b=document.createElement("button");b.className="item";b.innerHTML="<b></b><small>Управление ролями</small>";b.querySelector("b").textContent=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");b.onclick=()=>manageRoles(p);box.append(b)});
+ if(!data?.length)box.textContent="Пользователь не найден среди доступных профилей.";
+ };
+ async function manageRoles(p){
+  const {data:current}=await db.from("msb_staff_roles").select("role").eq("user_id",p.id),set=new Set((current||[]).map(x=>x.role));
+  const rolesAll=["support","manager","architect"];const box=document.createElement("div");box.className="item";const heading=document.createElement("b");heading.textContent="Роли: "+(p.display_name||"Игрок");box.append(heading);
+  const checks=document.createElement("div");checks.style.cssText="display:grid;gap:8px;margin:12px 0";
+  rolesAll.forEach(r=>{const l=document.createElement("label");l.style.cssText="display:flex;gap:8px;align-items:center;color:#ddd";const c=document.createElement("input");c.type="checkbox";c.checked=set.has(r);c.dataset.role=r;l.append(c,document.createTextNode(r));checks.append(l)});
+  const save=document.createElement("button");save.className="btn primary";save.textContent="Сохранить роли";save.onclick=async()=>{save.disabled=true;for(const r of rolesAll){const c=checks.querySelector(`[data-role="${r}"]`);if(c.checked&&!set.has(r)){const {error}=await db.from("msb_staff_roles").insert({user_id:p.id,role:r,granted_by:uid});if(error){note(error.message);save.disabled=false;return}}else if(!c.checked&&set.has(r)){const {error}=await db.from("msb_staff_roles").delete().eq("user_id",p.id).eq("role",r);if(error){note(error.message);save.disabled=false;return}}}note("Роли обновлены.");save.disabled=false;box.remove()};
+  box.append(checks,save);$("userResults").prepend(box);
+ }
+}
+})();
+</script></body></html>

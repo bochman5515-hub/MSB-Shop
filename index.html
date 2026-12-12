@@ -26,7 +26,7 @@ nav{position:relative;display:flex;align-items:center;justify-content:space-betw
 .tools{display:flex;gap:8px;align-items:center}.lang-wrap select{height:36px;max-width:66px;padding:0 7px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font:600 12px Inter,sans-serif;cursor:pointer;outline:none}.lang-wrap option{background:#100c08;color:#fff}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ib{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--acc);display:grid;place-items:center;cursor:pointer;transition:.25s}.ib:hover{box-shadow:0 0 18px rgba(217,164,65,.6);border-color:var(--acc)}
 .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
-.pop{display:none;position:absolute;right:0;top:calc(100% + 8px);width:min(280px,100%);padding:14px;border-radius:18px;background:rgba(18,11,7,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.6);flex-direction:column;gap:10px;font-size:13px;color:#fff}.pop.on{display:flex}.pop small{display:block;color:var(--dim)}.pop b{color:var(--acc)}
+.pop{display:none;position:absolute;right:0;top:calc(100% + 8px);width:min(280px,100%);padding:14px;border-radius:18px;background:rgba(18,11,7,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.6);flex-direction:column;gap:10px;font-size:13px;color:#fff}.pop.on{display:flex}.pop small{display:block;color:var(--dim)}.pop b{color:var(--acc)}.pop a{color:#f0dfc8;text-decoration:none;padding:8px 4px;border-bottom:1px solid var(--line)}.pop a:hover{color:var(--acc)}
 main{position:relative;z-index:5;max-width:1320px;margin:0 auto;padding:110px 20px 60px}
 .view{display:none}.view.on{display:block;animation:in .6s ease}
 @keyframes in{from{opacity:0;transform:translateY(20px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
@@ -115,11 +115,11 @@ footer{position:relative;z-index:5;text-align:center;padding:30px;color:#7a6658;
 </div>
 <div class="tools"><label class="lang-wrap"><span class="sr-only">Language</span><select id="lang" aria-label="Выбрать язык"><option value="ru">RU</option><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option><option value="de">DE</option></select></label>
 <div class="dd"><button class="ib" id="chat" aria-label="Чаты"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg></button>
-<div class="pop" id="p-chat"><b>Чаты</b><div>Общий чат<small>Последнее сообщение…</small></div><div>Заказы<small>Обсуждение проектов</small></div><div>Строители<small>Рабочий чат команды</small></div></div></div>
+<div class="pop" id="p-chat"><b>Обращения</b><a href="chat.html">Поддержка<small>Вопросы по сайту и аккаунту</small></a><a href="chat.html">Заказать постройку<small>Обсуждение проекта</small></a><a href="chat.html">Стать билдером<small>Заявка в команду</small></a></div></div>
 <div class="dd"><button class="ib" id="bell" aria-label="Уведомления"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="dot"></i></button>
 <div class="pop" id="p-bell"><b>Уведомления</b><div>Новые постройки в галерее<small>12 ноября</small></div><div>Обновление сервера<small>18 ноября</small></div></div></div>
 <div class="dd"><button class="ib" id="acc" aria-label="Аккаунт"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
-<div class="pop" id="p-acc"><b>Аккаунт</b><a class="btn solid" href="auth.html"><span>Войти</span></a><a class="btn" href="auth.html?mode=signup"><span>Регистрация</span></a></div></div>
+<div class="pop" id="p-acc"><b>Аккаунт</b><a class="btn solid" href="auth.html"><span>Войти</span></a><a class="btn" href="auth.html?mode=signup"><span>Регистрация</span></a><a class="btn" href="account.html"><span>Личный кабинет</span></a></div></div>
 </div></nav></header>
 <main>
 <div class="view" id="home">
@@ -297,6 +297,19 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isInte
 document.querySelectorAll(".reveal").forEach(function(r){io.observe(r)});
 document.querySelectorAll(".vote").forEach(function(b){b.addEventListener("click",function(){var on=b.classList.toggle("on"),n=+b.dataset.n;b.querySelector("span").textContent=n+(on?1:0)})});
 requestAnimationFrame(frame);route();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+(async()=>{
+ if(!window.supabase?.createClient||!window.MSB_SUPABASE?.url)return;
+ const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
+ const {data:{session}}=await db.auth.getSession();if(!session)return;
+ const {data:p}=await db.from("profiles").select("username,display_name,avatar_path").eq("id",session.user.id).maybeSingle();
+ const acc=document.getElementById("acc"),menu=document.getElementById("p-acc");
+ if(p?.avatar_path){const url=db.storage.from("profile-avatars").getPublicUrl(p.avatar_path).data.publicUrl;acc.innerHTML='<img alt="Аватар" style="width:30px;height:30px;border-radius:50%;object-fit:cover" src="'+url+'">';}
+ menu.innerHTML='<b>'+(p?.display_name||"Аккаунт")+'</b>'+(p?.username?'<small>@'+p.username+'</small>':'')+'<a href="account.html">Личный кабинет</a><a href="player.html?'+(p?.username?'username='+encodeURIComponent(p.username):'id='+session.user.id)+'">Публичный профиль</a><a href="chat.html">Мои обращения</a><a href="#" id="signOutLink">Выйти</a>';
+ document.getElementById("signOutLink").onclick=async e=>{e.preventDefault();await db.auth.signOut();location.reload()};
 })();
 </script>
 </body>

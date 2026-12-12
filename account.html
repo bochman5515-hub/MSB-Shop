@@ -17,18 +17,18 @@
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <div id="loading" class="sub">Загружаем профиль…</div>
 <div id="app" hidden>
-<div class="identity"><div class="avatar" id="avatarPreview">MS</div><div><div id="email" class="email"></div><div id="joined" class="joined"></div><div class="hint">Email виден только вам и не публикуется в профиле.</div></div></div>
+<div id="staffLink" class="hint" style="display:none;margin-bottom:14px"><a class="btn" href="staff.html">Панель сотрудников</a></div><div class="identity"><div class="avatar" id="avatarPreview">MS</div><div><div id="email" class="email"></div><div id="joined" class="joined"></div><div id="roleBadges" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"></div><div class="hint">Email виден только вам и не публикуется в профиле.</div></div></div>
 <form id="profileForm">
 <h2 class="section-title">Основная информация</h2>
 <div class="grid">
 <div class="field"><label for="displayName">Отображаемое имя</label><input id="displayName" maxlength="40" required placeholder="Например, Builder"></div>
 <div class="field"><label for="username">Адрес профиля</label><input id="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="например, builder_01"><div class="hint">3–20 символов: латинские буквы, цифры и _ . Должно быть уникальным.</div></div>
 <div class="field"><label for="minecraft">Minecraft-ник</label><input id="minecraft" maxlength="16" placeholder="Ваш игровой ник"><div class="hint">Пока не подтверждён. Проверенную привязку UUID добавим отдельно.</div></div>
-<div class="field"><label for="avatarFile">Аватар</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP, до 2 МБ.</div></div>
+<div class="field"><label for="avatarFile">Аватар</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
 </div>
 <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div></div>
 <label class="check"><input id="isPublic" type="checkbox" checked> Показывать мой профиль публично</label>
-<div class="actions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button><a class="btn" id="openProfile" href="#" target="_blank" rel="noopener">Открыть публичный профиль</a><button class="btn" id="copyProfile" type="button">Копировать ссылку</button><button class="btn" id="logout" type="button">Выйти</button></div>
+<div class="actions"><a class="btn" href="chat.html">Мои обращения</a><button class="btn primary" id="save" type="submit">Сохранить профиль</button><a class="btn" id="openProfile" href="#" target="_blank" rel="noopener">Открыть публичный профиль</a><button class="btn" id="copyProfile" type="button">Копировать ссылку</button><button class="btn" id="logout" type="button">Выйти</button></div>
 </form>
 </div></section><div class="foot"><a href="index.html">← Вернуться на главную</a></div>
 </main>
@@ -43,6 +43,20 @@ const {data:sessionData,error:sessionError}=await db.auth.getSession();
 if(sessionError||!sessionData.session){location.replace("auth.html");return}
 const user=sessionData.session.user;
 $("email").textContent=user.email||"Email не указан";
+async function compressAvatar(file){
+  const bitmap=await createImageBitmap(file);
+  const maxSide=512, scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  for(let q=.86;q>=.42;q-=.08){
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",q));
+    if(blob && blob.size<=512*1024)return blob;
+  }
+  return await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.35));
+}
 function avatar(path){if(!path){$("avatarPreview").textContent="MS";return}const {data}=db.storage.from("profile-avatars").getPublicUrl(path);$("avatarPreview").innerHTML="";const img=document.createElement("img");img.src=data.publicUrl;img.alt="Аватар";img.style.cssText="width:100%;height:100%;object-fit:cover";$("avatarPreview").appendChild(img)}
 let profile;
 async function loadProfile(){
@@ -58,11 +72,13 @@ $("openProfile").href=url;$("openProfile").style.display=data.is_public?"inline-
 try{await loadProfile();loading.hidden=true;app.hidden=false}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Сначала выполните profiles-setup.sql в Supabase SQL Editor. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{
 const file=$("avatarFile").files[0];if(!file)return;
-if(file.size>2*1024*1024){message("Файл больше 2 МБ.","error");$("avatarFile").value="";return}
+if(file.size>10*1024*1024){message("Исходный файл больше 10 МБ. Выберите изображение поменьше.","error");$("avatarFile").value="";return}
 if(!["image/png","image/jpeg","image/webp"].includes(file.type)){message("Поддерживаются PNG, JPG и WEBP.","error");$("avatarFile").value="";return}
-const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+const compressed = await compressAvatar(file);
+if(compressed.size > 512*1024){message("Не удалось сжать изображение до 0,5 МБ. Выберите другое фото.","error");return}
+const ext="webp";
 const path=`${user.id}/avatar.${ext}`;
-const {error}=await db.storage.from("profile-avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+const {error}=await db.storage.from("profile-avatars").upload(path,compressed,{upsert:true,contentType:"image/webp",cacheControl:"3600"});
 if(error){message("Не удалось загрузить аватар: "+error.message,"error");return}
 $("avatarFile").dataset.path=path;avatar(path);message("Аватар загружен. Нажмите «Сохранить профиль», чтобы применить его.","success");
 });
@@ -74,6 +90,9 @@ if($("avatarFile").dataset.path)payload.avatar_path=$("avatarFile").dataset.path
 const {error}=await db.from("profiles").update(payload).eq("id",user.id);
 button.disabled=false;
 if(error){message(error.code==="23505"?"Этот адрес профиля уже занят. Выберите другой.":error.message,"error");return}
+if(payload.avatar_path && profile.avatar_path && profile.avatar_path!==payload.avatar_path){
+  await db.storage.from("profile-avatars").remove([profile.avatar_path]);
+}
 message("Профиль сохранён.","success");await loadProfile();
 });
 $("copyProfile").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("openProfile").href);message("Ссылка на профиль скопирована.","success")}catch(e){message("Не удалось скопировать ссылку. Откройте публичный профиль и скопируйте адрес вручную.","error")}});
