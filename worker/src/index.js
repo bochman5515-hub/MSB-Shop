@@ -7,20 +7,18 @@ const ALLOWED_ORIGINS = [
 function getCorsHeaders(request) {
   const origin = request.headers.get("Origin");
 
-  return {
-    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin)
-      ? origin
-      : "https://ms-builders.site",
+  const headers = {
     "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
-}
 
-function cors(request) {
-  const origin = request.headers.get("Origin");
-  return !origin || ALLOWED_ORIGINS.includes(origin);
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+
+  return headers;
 }
 
 function json(data, status = 200, headers = {}) {
@@ -36,18 +34,29 @@ function json(data, status = 200, headers = {}) {
 async function getUser(request, env) {
   const auth = request.headers.get("Authorization") || "";
 
-  if (!auth.startsWith("Bearer ")) return null;
+  if (!auth.startsWith("Bearer ")) {
+    return null;
+  }
 
-  const response = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-    headers: {
-      apikey: env.SUPABASE_ANON_KEY,
-      Authorization: auth
+  try {
+    const response = await fetch(
+      `${env.SUPABASE_URL}/auth/v1/user`,
+      {
+        headers: {
+          apikey: env.SUPABASE_ANON_KEY,
+          Authorization: auth
+        }
+      }
+    );
+
+    if (!response.ok) {
+      return null;
     }
-  });
 
-  if (!response.ok) return null;
-
-  return await response.json();
+    return await response.json();
+  } catch {
+    return null;
+  }
 }
 
 function safeKey(key) {
@@ -58,6 +67,14 @@ function safeKey(key) {
     !key.includes("\\") &&
     /^[a-zA-Z0-9/_\-.]+$/.test(key)
   );
+}
+
+function decodeKey(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
 }
 
 function maxFor(kind) {
@@ -95,186 +112,285 @@ function allowed(kind, type, name) {
   return false;
 }
 
-function decodeKey(value) {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return null;
-  }
-}
-
 export default {
   async fetch(request, env) {
-    if (!cors(request)) {
-      return json({ error: "Origin not allowed" }, request, 403);
+    const origin = request.headers.get("Origin");
+    const CORS_HEADERS = getCorsHeaders(request);
+
+    // Проверка разрешённых доменов
+    if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+      return json(
+        { error: "Origin not allowed" },
+        403,
+        CORS_HEADERS
+      );
     }
 
+    // Предварительный CORS-запрос
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
-        headers: corsHeaders(request)
+        headers: CORS_HEADERS
       });
     }
 
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
 
-    // Получение публичных файлов
-    if (
-      request.method === "GET" &&
-      parts[0] === "public" &&
-      parts.length >= 2
-    ) {
-      const key = decodeKey(parts.slice(1).join("/"));
+    try {
+      // ==========================================
+      // ПОЛУЧЕНИЕ ПУБЛИЧНЫХ ФАЙЛОВ
+      // GET /public/avatars/...
+      // GET /public/portfolio/...
+      // ==========================================
 
       if (
-        !key ||
-        !safeKey(key) ||
-        !(key.startsWith("avatars/") || key.startsWith("portfolio/"))
+        request.method === "GET" &&
+        parts[0] === "public" &&
+        parts.length >= 2
       ) {
-        return json({ error: "Not found" }, request, 404);
-      }
+        const key = decodeKey(parts.slice(1).join("/"));
 
-      const object = await env.MSB_FILES.get(key);
-
-      if (!object) {
-        return json({ error: "Not found" }, request, 404);
-      }
-
-      const headers = new Headers(corsHeaders(request));
-
-      object.writeHttpMetadata(headers);
-
-      headers.set("ETag", object.httpEtag);
-      headers.set("Cache-Control", "public, max-age=3600");
-
-      return new Response(object.body, {
-        headers
-      });
-    }
-
-    // Загрузка файлов
-    if (
-      request.method === "POST" &&
-      url.pathname === "/upload"
-    ) {
-      const user = await getUser(request, env);
-
-      if (!user?.id) {
-        return json({ error: "Unauthorized" }, request, 401);
-      }
-
-      let form;
-
-      try {
-        form = await request.formData();
-      } catch {
-        return json({ error: "Invalid form data" }, request, 400);
-      }
-
-      const file = form.get("file");
-      const kind = String(form.get("kind") || "");
-
-      if (!(file instanceof File)) {
-        return json({ error: "File is required" }, request, 400);
-      }
-
-      const limit = maxFor(kind);
-
-      if (!limit) {
-        return json({ error: "Unsupported file category" }, request, 400);
-      }
-
-      if (file.size < 1 || file.size > limit) {
-        return json({
-          error: `File exceeds limit (${limit} bytes)`
-        }, request, 413);
-      }
-
-      if (!allowed(kind, file.type, file.name)) {
-        return json({ error: "File type is not allowed" }, request, 415);
-      }
-
-      const ext =
-        kind === "avatar" || kind === "portfolio"
-          ? (
-              file.type === "image/png"
-                ? "png"
-                : file.type === "image/jpeg"
-                  ? "jpg"
-                  : "webp"
-            )
-          : (
-              file.name
-                .split(".")
-                .pop() || "bin"
-            )
-              .toLowerCase()
-              .replace(/[^a-z0-9]/g, "");
-
-      const folder =
-        kind === "avatar"
-          ? "avatars"
-          : kind === "portfolio"
-            ? "portfolio"
-            : kind === "archive"
-              ? "archives"
-              : "attachments";
-
-      const key = `${folder}/${user.id}/${crypto.randomUUID()}.${ext}`;
-
-      await env.MSB_FILES.put(key, file.stream(), {
-        httpMetadata: {
-          contentType: file.type
-        },
-        customMetadata: {
-          ownerId: user.id,
-          kind,
-          originalName: file.name.slice(0, 180)
+        if (
+          !key ||
+          !safeKey(key) ||
+          !(
+            key.startsWith("avatars/") ||
+            key.startsWith("portfolio/")
+          )
+        ) {
+          return json(
+            { error: "Not found" },
+            404,
+            CORS_HEADERS
+          );
         }
-      });
 
-      return json({
-        key,
-        size: file.size,
-        contentType: file.type,
-        kind
-      }, request, 201);
+        const object = await env.MSB_FILES.get(key);
+
+        if (!object) {
+          return json(
+            { error: "Not found" },
+            404,
+            CORS_HEADERS
+          );
+        }
+
+        const headers = new Headers(CORS_HEADERS);
+
+        object.writeHttpMetadata(headers);
+
+        headers.set("ETag", object.httpEtag);
+        headers.set("Cache-Control", "public, max-age=3600");
+        headers.set("X-Content-Type-Options", "nosniff");
+
+        return new Response(object.body, {
+          status: 200,
+          headers
+        });
+      }
+
+      // ==========================================
+      // ЗАГРУЗКА ФАЙЛОВ
+      // POST /upload
+      // ==========================================
+
+      if (
+        request.method === "POST" &&
+        url.pathname === "/upload"
+      ) {
+        const user = await getUser(request, env);
+
+        if (!user?.id) {
+          return json(
+            { error: "Unauthorized" },
+            401,
+            CORS_HEADERS
+          );
+        }
+
+        let form;
+
+        try {
+          form = await request.formData();
+        } catch {
+          return json(
+            { error: "Invalid form data" },
+            400,
+            CORS_HEADERS
+          );
+        }
+
+        const file = form.get("file");
+        const kind = String(form.get("kind") || "");
+
+        if (!(file instanceof File)) {
+          return json(
+            { error: "File is required" },
+            400,
+            CORS_HEADERS
+          );
+        }
+
+        const limit = maxFor(kind);
+
+        if (!limit) {
+          return json(
+            { error: "Unsupported file category" },
+            400,
+            CORS_HEADERS
+          );
+        }
+
+        if (file.size < 1 || file.size > limit) {
+          return json(
+            {
+              error: `File exceeds limit (${limit} bytes)`,
+              maxSize: limit
+            },
+            413,
+            CORS_HEADERS
+          );
+        }
+
+        if (!allowed(kind, file.type, file.name)) {
+          return json(
+            { error: "File type is not allowed" },
+            415,
+            CORS_HEADERS
+          );
+        }
+
+        const ext =
+          kind === "avatar" || kind === "portfolio"
+            ? (
+                file.type === "image/png"
+                  ? "png"
+                  : file.type === "image/jpeg"
+                    ? "jpg"
+                    : "webp"
+              )
+            : (
+                file.name.split(".").pop() || "bin"
+              )
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, "");
+
+        const folder =
+          kind === "avatar"
+            ? "avatars"
+            : kind === "portfolio"
+              ? "portfolio"
+              : kind === "archive"
+                ? "archives"
+                : "attachments";
+
+        const key = `${folder}/${user.id}/${crypto.randomUUID()}.${ext}`;
+
+        await env.MSB_FILES.put(key, file.stream(), {
+          httpMetadata: {
+            contentType: file.type || "application/octet-stream"
+          },
+          customMetadata: {
+            ownerId: user.id,
+            kind,
+            originalName: file.name.slice(0, 180)
+          }
+        });
+
+        return json(
+          {
+            success: true,
+            key,
+            size: file.size,
+            contentType: file.type,
+            kind
+          },
+          201,
+          CORS_HEADERS
+        );
+      }
+
+      // ==========================================
+      // УДАЛЕНИЕ ФАЙЛОВ
+      // DELETE /object/...
+      // ==========================================
+
+      if (
+        request.method === "DELETE" &&
+        parts[0] === "object" &&
+        parts.length >= 2
+      ) {
+        const user = await getUser(request, env);
+
+        if (!user?.id) {
+          return json(
+            { error: "Unauthorized" },
+            401,
+            CORS_HEADERS
+          );
+        }
+
+        const key = decodeKey(parts.slice(1).join("/"));
+
+        if (!key || !safeKey(key)) {
+          return json(
+            { error: "Invalid key" },
+            400,
+            CORS_HEADERS
+          );
+        }
+
+        const object = await env.MSB_FILES.head(key);
+
+        if (!object) {
+          return json(
+            { error: "Not found" },
+            404,
+            CORS_HEADERS
+          );
+        }
+
+        // Пользователь может удалять только собственные файлы
+        if (object.customMetadata?.ownerId !== user.id) {
+          return json(
+            { error: "Forbidden" },
+            403,
+            CORS_HEADERS
+          );
+        }
+
+        await env.MSB_FILES.delete(key);
+
+        return json(
+          {
+            success: true,
+            deleted: true
+          },
+          200,
+          CORS_HEADERS
+        );
+      }
+
+      // ==========================================
+      // НЕИЗВЕСТНЫЙ МАРШРУТ
+      // ==========================================
+
+      return json(
+        { error: "Not found" },
+        404,
+        CORS_HEADERS
+      );
+
+    } catch (error) {
+      // Ошибки Worker не должны раскрывать внутренние данные
+      console.error("MSB Files Worker error:", error);
+
+      return json(
+        { error: "Internal server error" },
+        500,
+        CORS_HEADERS
+      );
     }
-
-    // Удаление файлов
-    if (
-      request.method === "DELETE" &&
-      parts[0] === "object" &&
-      parts.length >= 2
-    ) {
-      const user = await getUser(request, env);
-
-      if (!user?.id) {
-        return json({ error: "Unauthorized" }, request, 401);
-      }
-
-      const key = decodeKey(parts.slice(1).join("/"));
-
-      if (!key || !safeKey(key)) {
-        return json({ error: "Invalid key" }, request, 400);
-      }
-
-      const object = await env.MSB_FILES.head(key);
-
-      if (!object) {
-        return json({ error: "Not found" }, request, 404);
-      }
-
-      if (object.customMetadata?.ownerId !== user.id) {
-        return json({ error: "Forbidden" }, request, 403);
-      }
-
-      await env.MSB_FILES.delete(key);
-
-      return json({ deleted: true }, request);
-    }
-
-    return json({ error: "Not found" }, request, 404);
   }
 };
