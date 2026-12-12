@@ -79,9 +79,9 @@ function decodeKey(value) {
 
 function maxFor(kind) {
   if (kind === "avatar") return 512 * 1024;
-  if (kind === "portfolio") return 10 * 1024 * 1024;
-  if (kind === "attachment") return 25 * 1024 * 1024;
-  if (kind === "archive") return 300 * 1024 * 1024;
+  if (kind === "portfolio") return 5 * 1024 * 1024;
+  if (kind === "attachment") return 5 * 1024 * 1024;
+  if (kind === "archive") return 30 * 1024 * 1024;
 
   return 0;
 }
@@ -110,6 +110,22 @@ function allowed(kind, type, name) {
   }
 
   return false;
+}
+
+
+async function canAccessConversation(env, auth, conversationId) {
+  if (!conversationId || !/^[0-9a-f-]{36}$/i.test(conversationId)) return false;
+  const endpoint = `${env.SUPABASE_URL}/rest/v1/chat_conversations?id=eq.${encodeURIComponent(conversationId)}&select=id&limit=1`;
+  const response = await fetch(endpoint, {
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      Authorization: auth,
+      Accept: "application/json"
+    }
+  });
+  if (!response.ok) return false;
+  const rows = await response.json();
+  return Array.isArray(rows) && rows.length === 1;
 }
 
 export default {
@@ -191,6 +207,38 @@ export default {
       }
 
       // ==========================================
+      // ЗАЩИЩЁННОЕ ПОЛУЧЕНИЕ ВЛОЖЕНИЙ ЧАТА
+      // GET /file/attachments/... или /file/archives/...
+      // ==========================================
+      if (request.method === "GET" && parts[0] === "file" && parts.length >= 2) {
+        const auth = request.headers.get("Authorization") || "";
+        const user = await getUser(request, env);
+        if (!user?.id) return json({ error: "Unauthorized" }, 401, CORS_HEADERS);
+
+        const key = decodeKey(parts.slice(1).join("/"));
+        if (!key || !safeKey(key) || !(key.startsWith("attachments/") || key.startsWith("archives/"))) {
+          return json({ error: "Not found" }, 404, CORS_HEADERS);
+        }
+
+        const object = await env.MSB_FILES.get(key);
+        if (!object) return json({ error: "Not found" }, 404, CORS_HEADERS);
+
+        const meta = object.customMetadata || {};
+        if (meta.ownerId !== user.id) {
+          const allowed = await canAccessConversation(env, auth, meta.conversationId);
+          if (!allowed) return json({ error: "Forbidden" }, 403, CORS_HEADERS);
+        }
+
+        const headers = new Headers(CORS_HEADERS);
+        object.writeHttpMetadata(headers);
+        headers.set("Cache-Control", "private, max-age=2592000, immutable");
+        headers.set("X-Content-Type-Options", "nosniff");
+        headers.set("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(meta.originalName || "attachment")}`);
+        headers.set("ETag", object.httpEtag);
+        return new Response(object.body, { status: 200, headers });
+      }
+
+      // ==========================================
       // ЗАГРУЗКА ФАЙЛОВ
       // POST /upload
       // ==========================================
@@ -223,6 +271,7 @@ export default {
 
         const file = form.get("file");
         const kind = String(form.get("kind") || "");
+        const conversationId = String(form.get("conversation_id") || "");
 
         if (!(file instanceof File)) {
           return json(
@@ -230,6 +279,13 @@ export default {
             400,
             CORS_HEADERS
           );
+        }
+
+        if (kind === "attachment" || kind === "archive") {
+          const auth = request.headers.get("Authorization") || "";
+          if (!await canAccessConversation(env, auth, conversationId)) {
+            return json({ error: "Conversation not found or access denied" }, 403, CORS_HEADERS);
+          }
         }
 
         const limit = maxFor(kind);
@@ -294,7 +350,8 @@ export default {
           customMetadata: {
             ownerId: user.id,
             kind,
-            originalName: file.name.slice(0, 180)
+            originalName: file.name.slice(0, 180),
+            conversationId: (kind === "attachment" || kind === "archive") ? conversationId : ""
           }
         });
 
@@ -304,7 +361,8 @@ export default {
             key,
             size: file.size,
             contentType: file.type,
-            kind
+            kind,
+            name: file.name.slice(0, 180)
           },
           201,
           CORS_HEADERS
