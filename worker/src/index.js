@@ -23,11 +23,11 @@ function cors(request) {
   return !origin || ALLOWED_ORIGINS.includes(origin);
 }
 
-function json(data, request, status = 200) {
+function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
-      ...corsHeaders(request),
+      ...headers,
       "Content-Type": "application/json; charset=utf-8"
     }
   });
