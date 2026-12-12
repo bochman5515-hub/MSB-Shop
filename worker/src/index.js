@@ -1,16 +1,16 @@
 
 const ALLOWED_ORIGINS = [
-  "https://msbuilders.site",
-  "https://www.msbuilders.site"
+  "https://ms-builders.site",
+  "https://www.ms-builders.site"
 ];
 
-function corsHeaders(request) {
+function getCorsHeaders(request) {
   const origin = request.headers.get("Origin");
 
   return {
     "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin)
       ? origin
-      : "https://msbuilders.site",
+      : "https://ms-builders.site",
     "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Max-Age": "86400",
