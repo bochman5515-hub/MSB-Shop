@@ -194,21 +194,3 @@ drop trigger if exists chat_message_touch_conversation on public.chat_messages;
 create trigger chat_message_touch_conversation
 after insert on public.chat_messages
 for each row execute procedure public.msb_touch_conversation();
-
-
--- Вложения сообщений хранятся в R2; в PostgreSQL сохраняются только ссылки и метаданные.
-alter table public.chat_messages
-  add column if not exists attachments jsonb not null default '[]'::jsonb;
-
-do $$
-begin
-  if not exists (
-    select 1 from pg_constraint
-    where conname = 'chat_messages_attachments_array'
-      and conrelid = 'public.chat_messages'::regclass
-  ) then
-    alter table public.chat_messages
-      add constraint chat_messages_attachments_array
-      check (jsonb_typeof(attachments) = 'array');
-  end if;
-end $$;
