@@ -3,9 +3,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050403;--gold:#d9a441;--text:#ece4da;--muted:#9b8d80;--line:#ffffff1c;--grad:linear-gradient(120deg,#d9a441,#b8693a)}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:30px 16px;color:var(--text);background:radial-gradient(ellipse at 15% 15%,#d9a44118,transparent 42%),var(--bg);font-family:Inter,Arial,sans-serif}.wrap{width:min(100%,650px);margin:auto}.brand{display:flex;justify-content:center;gap:12px;align-items:center;text-decoration:none;margin:12px 0 28px}.mark{width:42px;height:42px;border:1px solid #d9a44180;border-radius:13px;display:grid;place-items:center;color:var(--gold);font:800 17px Oxanium}.brandname{font:700 23px Oxanium;letter-spacing:.06em;background:var(--grad);-webkit-background-clip:text;color:transparent}.card{padding:34px;border:1px solid var(--line);border-radius:24px;background:#0f0b08e8;box-shadow:0 24px 80px #0008;text-align:center}.avatar{width:112px;height:112px;border-radius:50%;border:1px solid #d9a44199;object-fit:cover;background:#ffffff0a;margin:0 auto 18px;display:grid;place-items:center;color:var(--gold);font:700 32px Oxanium}.name{font:700 38px "Cormorant Garamond",Georgia,serif;background:var(--grad);-webkit-background-clip:text;color:transparent;margin:0 0 6px}.handle{color:var(--gold);font-size:12px}.bio{color:var(--muted);font-size:13px;line-height:1.7;margin:20px auto;max-width:480px;white-space:pre-wrap}.meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px}.role{border-color:#d9a44188;color:#f0c36a;background:#d9a44112}.notice{color:var(--muted);font-size:14px;line-height:1.6}.actions{margin-top:25px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border:1px solid #d9a44180;border-radius:11px;color:#fff3e2;background:#d9a44112;text-decoration:none;font-size:12px}.foot{text-align:center;margin-top:22px}.foot a{color:var(--gold);font-size:12px;text-decoration:none}
+.mc-head{width:64px;height:64px;object-fit:contain;border-radius:12px;border:1px solid #d9a44166;background:#ffffff08;margin:0 auto 10px;display:block}
+.mc-section{margin-top:28px;padding-top:24px;border-top:1px solid var(--line);text-align:left}.section-title{margin:0 0 16px;text-align:center;color:var(--gold);font:700 25px "Cormorant Garamond",Georgia,serif}.mc-identity{text-align:center;margin-bottom:18px}.mc-nick{font:700 18px Oxanium;color:var(--text)}.mc-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:15px 13px;border:1px solid var(--line);border-radius:14px;background:#ffffff06;min-width:0}.stat-label{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.stat-value{margin-top:7px;color:var(--gold);font:700 clamp(20px,4vw,27px) Oxanium;overflow-wrap:anywhere}.stat-note{font-size:10px;color:var(--muted);margin-top:4px}.progress-wrap{margin-top:15px}.progress-head{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted);margin-bottom:7px}.progress{height:8px;border-radius:99px;background:#ffffff14;overflow:hidden}.progress>span{display:block;height:100%;border-radius:inherit;background:var(--grad)}.stats-updated{text-align:center;color:var(--muted);font-size:10px;margin-top:14px}.no-stats{padding:16px;border:1px dashed #d9a44155;border-radius:13px;color:var(--muted);font-size:12px;line-height:1.6;text-align:center}
+@media(max-width:480px){.card{padding:24px 17px}.stat-grid{gap:8px}.stat{padding:12px 10px}}
 </style></head><body><main class="wrap"><a class="brand" href="index.html"><span class="mark">MS</span><span class="brandname">MS BUILDERS</span></a><section class="card" id="profile"><div class="notice">Загружаем профиль…</div></section><div class="foot"><a href="index.html">MS Builders — главная</a></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
-<script src="msb-files.js"></script>
 <script>
 (async()=>{
 const root=document.getElementById("profile");
@@ -16,6 +19,9 @@ const p=new URLSearchParams(location.search);let query=db.from("profiles").selec
 if(p.get("id"))query=query.eq("id",p.get("id"));else if(p.get("username"))query=query.ilike("username",p.get("username"));else{root.innerHTML='<p class="notice">Не указан адрес профиля.</p>';return}
 const {data,error}=await query.maybeSingle();
 if(error||!data||!data.is_public){root.innerHTML='<p class="notice">Профиль не найден или скрыт владельцем.</p>';return}
+const {data:stats,error:statsError}=await db.from("minecraft_stats")
+  .select("minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,updated_at")
+  .eq("user_id",data.id).maybeSingle();
 root.innerHTML="";
 const avatar=document.createElement(data.avatar_path?"img":"div");avatar.className="avatar";
 if(data.avatar_path){avatar.alt="Аватар игрока";avatar.src=window.MSBFiles.url(data.avatar_path)}else avatar.textContent="MS";
@@ -24,11 +30,38 @@ const handle=document.createElement("div");handle.className="handle";handle.text
 const bio=document.createElement("p");bio.className="bio";bio.textContent=data.bio||"Пользователь пока ничего не рассказал о себе.";
 const meta=document.createElement("div");meta.className="meta";
 const joined=document.createElement("span");joined.className="pill";joined.textContent="В MS Builders с "+new Date(data.created_at).toLocaleDateString("ru-RU");meta.appendChild(joined);
-if(data.minecraft_username){const mc=document.createElement("span");mc.className="pill";mc.textContent="Minecraft: "+data.minecraft_username+" · не подтверждён";meta.appendChild(mc)}
+if(stats){const mc=document.createElement("span");mc.className="pill";mc.textContent="Minecraft: "+stats.minecraft_username+" · подтверждён";meta.appendChild(mc)}
+else if(data.minecraft_username){const mc=document.createElement("span");mc.className="pill";mc.textContent="Minecraft: "+data.minecraft_username;meta.appendChild(mc)}
 const actions=document.createElement("div");actions.className="actions";const link=document.createElement("a");link.className="btn";link.href="auth.html";link.textContent="Создать аккаунт";actions.appendChild(link);
 const {data:staffRoles}=await db.from("public_profile_staff_roles").select("role").eq("user_id",data.id);
 const roleLabels={support:"Поддержка",manager:"Менеджер",architect:"Архитектор"};
 (staffRoles||[]).forEach(r=>{const badge=document.createElement("span");badge.className="pill role";badge.textContent=roleLabels[r.role]||r.role;meta.appendChild(badge)});
-root.append(avatar,name,handle,bio,meta,actions);document.title=(data.display_name||"Игрок")+" — MS Builders";
+root.append(avatar,name,handle,bio,meta);
+if(stats){
+  const section=document.createElement("section");section.className="mc-section";
+  const title=document.createElement("h2");title.className="section-title";title.textContent="Статистика Minecraft";section.appendChild(title);
+  const identity=document.createElement("div");identity.className="mc-identity";
+  const uuid=String(stats.minecraft_uuid||"").replace(/-/g,"");
+  if(/^[a-f0-9]{32}$/i.test(uuid)){const skin=document.createElement("img");skin.className="mc-head";skin.alt="Голова скина Minecraft";skin.loading="lazy";skin.src="https://mc-heads.net/avatar/"+uuid+"/128";identity.appendChild(skin)}
+  const nick=document.createElement("div");nick.className="mc-nick";nick.textContent=stats.minecraft_username;identity.appendChild(nick);
+  const identityNote=document.createElement("div");identityNote.className="mc-sub";identityNote.textContent="Аккаунт подтверждён через игровой сервер";identity.appendChild(identityNote);section.appendChild(identity);
+  const grid=document.createElement("div");grid.className="stat-grid";
+  const fmt=n=>Number(n||0).toLocaleString("ru-RU");
+  const addStat=(label,value,note="")=>{const box=document.createElement("div");box.className="stat";const l=document.createElement("div");l.className="stat-label";l.textContent=label;const v=document.createElement("div");v.className="stat-value";v.textContent=value;box.append(l,v);if(note){const d=document.createElement("div");d.className="stat-note";d.textContent=note;box.appendChild(d)}grid.appendChild(box)};
+  const seconds=Math.max(0,Number(stats.playtime_seconds)||0);const hours=Math.floor(seconds/3600);const minutes=Math.floor((seconds%3600)/60);
+  const playtime=hours?`${fmt(hours)} ч ${minutes} мин`:`${fmt(minutes)} мин`;
+  addStat("PlayerPoints",fmt(stats.player_points),"Основная валюта сервера");
+  addStat("Vault",fmt(Number(stats.vault_balance||0))+"","Вторая игровая валюта");
+  addStat("Время в игре",playtime,fmt(seconds)+" секунд");
+  addStat("Достижения",fmt(stats.advancements_completed)+" / "+fmt(stats.advancements_total),"Выполнено");
+  section.appendChild(grid);
+  const total=Math.max(0,Number(stats.advancements_total)||0),completed=Math.max(0,Number(stats.advancements_completed)||0);const percent=total?Math.min(100,completed/total*100):0;
+  const progress=document.createElement("div");progress.className="progress-wrap";const ph=document.createElement("div");ph.className="progress-head";const pl=document.createElement("span");pl.textContent="Прогресс достижений";const pv=document.createElement("strong");pv.textContent=percent.toLocaleString("ru-RU",{maximumFractionDigits:1})+"%";ph.append(pl,pv);const bar=document.createElement("div");bar.className="progress";const fill=document.createElement("span");fill.style.width=percent+"%";bar.appendChild(fill);progress.append(ph,bar);section.appendChild(progress);
+  const updated=document.createElement("div");updated.className="stats-updated";updated.textContent="Статистика обновлена: "+new Date(stats.updated_at).toLocaleString("ru-RU");section.appendChild(updated);
+  root.appendChild(section);
+}else{
+  const section=document.createElement("section");section.className="mc-section";const title=document.createElement("h2");title.className="section-title";title.textContent="Статистика Minecraft";const note=document.createElement("div");note.className="no-stats";note.textContent=statsError?"Не удалось загрузить статистику Minecraft.":"Minecraft-аккаунт пока не привязан или статистика ещё не поступила.";section.append(title,note);root.appendChild(section);
+}
+root.appendChild(actions);document.title=(data.display_name||"Игрок")+" — MS Builders";
 })();
 </script></body></html>
