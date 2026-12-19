@@ -203,7 +203,7 @@ $("bio").value=data.bio||"";
 $("joined").textContent="Участник с "+new Date(data.created_at).toLocaleDateString("ru-RU");
 avatar(data.avatar_path);
 const url=data.username?`${location.origin}/player.html?username=${encodeURIComponent(data.username)}`:`${location.origin}/player.html?id=${user.id}`;
-$("openProfile").href=url;$("openProfile").style.display=data.is_public?"inline-flex":"none";$("copyProfile").style.display=data.is_public?"inline-flex":"none";
+
 }
 function renderBuildSlots(){
   const host=$("buildSlots"); host.innerHTML="";
