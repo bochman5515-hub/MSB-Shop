@@ -65,6 +65,43 @@ async function canReadConversation(request, env, conversationId) {
 function decodeKey(parts) {
   try { return decodeURIComponent(parts.join("/")); } catch { return ""; }
 }
+
+// MSB Bridge API helpers. Required Worker secrets:
+// SUPABASE_SERVICE_ROLE_KEY and MSB_BRIDGE_SECRET.
+function bridgeJson(request, data, status = 200) {
+  return json(request, data, status);
+}
+async function serviceRequest(env, path, init = {}) {
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured");
+  const headers = new Headers(init.headers || {});
+  headers.set("apikey", key);
+  headers.set("Authorization", `Bearer ${key}`);
+  headers.set("Content-Type", "application/json");
+  return fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers });
+}
+async function requireBridge(request, env) {
+  const provided = request.headers.get("X-MSB-Bridge-Key") || "";
+  const expected = env.MSB_BRIDGE_SECRET || "";
+  if (!provided || !expected) return false;
+  const a = new TextEncoder().encode(provided);
+  const b = new TextEncoder().encode(expected);
+  if (a.length !== b.length) return false;
+  return crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(a, b) :
+    a.every((v, i) => v === b[i]);
+}
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function makeLinkCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(5));
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return "MSB-" + [...bytes].map(b => alphabet[b % alphabet.length]).join("");
+}
+async function requireSiteUser(request, env) {
+  return getUser(request, env);
+}
 export default {
   async fetch(request, env) {
     if (!corsAllowed(request)) return json(request, { error: "Origin not allowed" }, 403);
@@ -72,6 +109,99 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers });
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
+
+
+    // Request a one-time Minecraft link code (authenticated website user).
+    if (request.method === "POST" && url.pathname === "/msb/link/request") {
+      const user = await requireSiteUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const code = makeLinkCode();
+      const codeHash = await sha256Hex(code);
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+      const response = await serviceRequest(env, "minecraft_link_codes", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ user_id: user.id, code_hash: codeHash, expires_at: expiresAt })
+      });
+      if (!response.ok) return json(request, { error: "Could not create link code", detail: await response.text() }, 500);
+      return json(request, { code, expires_at: expiresAt, command: `/link ${code}` }, 201);
+    }
+
+    // Claim code from the Purpur plugin. The bridge secret is server-only.
+    if (request.method === "POST" && url.pathname === "/msb/link/claim") {
+      if (!(await requireBridge(request, env))) return json(request, { error: "Unauthorized bridge" }, 401);
+      const body = await request.json().catch(() => null);
+      const code = String(body?.code || "").trim().toUpperCase();
+      const uuid = String(body?.minecraft_uuid || "").replace(/-/g, "").toLowerCase();
+      const username = String(body?.minecraft_username || "").trim();
+      if (!/^MSB-[A-HJ-NP-Z2-9]{5}$/.test(code) ||
+          !/^[0-9a-f]{32}$/.test(uuid) || !/^[A-Za-z0-9_]{3,16}$/.test(username))
+        return json(request, { error: "Invalid request" }, 400);
+      const response = await serviceRequest(env, "rpc/msb_claim_minecraft_link", {
+        method: "POST",
+        body: JSON.stringify({ p_code_hash: await sha256Hex(code), p_minecraft_uuid: uuid, p_minecraft_username: username })
+      });
+      const resultText = await response.text();
+      if (!response.ok) return json(request, { error: "Link rejected", detail: resultText }, 400);
+      let result;
+      try { result = JSON.parse(resultText); } catch { result = null; }
+      return json(request, { linked: true, user_id: result?.user_id || result?.[0]?.user_id || null });
+    }
+
+    // Snapshot sent by MSB Bridge on player join/quit.
+    if (request.method === "POST" && url.pathname === "/msb/player/sync") {
+      if (!(await requireBridge(request, env))) return json(request, { error: "Unauthorized bridge" }, 401);
+      const body = await request.json().catch(() => null);
+      const uuid = String(body?.minecraft_uuid || "").replace(/-/g, "").toLowerCase();
+      const username = String(body?.minecraft_username || "").trim();
+      const points = Number(body?.player_points);
+      const vault = Number(body?.vault_balance);
+      const playtime = Number(body?.playtime_seconds);
+      const completed = Number(body?.advancements_completed ?? 0);
+      const total = Number(body?.advancements_total ?? 0);
+      if (!/^[0-9a-f]{32}$/.test(uuid) || !/^[A-Za-z0-9_]{3,16}$/.test(username) ||
+          !Number.isSafeInteger(points) || points < 0 ||
+          !Number.isFinite(vault) || !Number.isFinite(playtime) || playtime < 0 ||
+          !Number.isSafeInteger(completed) || completed < 0 ||
+          !Number.isSafeInteger(total) || total < completed)
+        return json(request, { error: "Invalid statistics payload" }, 400);
+
+      const linked = await serviceRequest(env,
+        `minecraft_links?minecraft_uuid=eq.${uuid}&select=user_id`, { method: "GET" });
+      if (!linked.ok) return json(request, { error: "Could not verify Minecraft link" }, 500);
+      const linkedRows = await linked.json();
+      if (!Array.isArray(linkedRows) || linkedRows.length === 0)
+        return json(request, { error: "Minecraft account is not linked" }, 404);
+      const userId = linkedRows[0].user_id;
+      const statsResponse = await serviceRequest(env, "minecraft_stats?on_conflict=user_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({
+          user_id: userId, minecraft_uuid: uuid, minecraft_username: username,
+          player_points: points, vault_balance: vault, playtime_seconds: Math.floor(playtime),
+          advancements_completed: completed, advancements_total: total,
+          last_seen: new Date().toISOString(), updated_at: new Date().toISOString()
+        })
+      });
+      if (!statsResponse.ok) return json(request, { error: "Could not save player statistics", detail: await statsResponse.text() }, 500);
+      await serviceRequest(env, `profiles?id=eq.${userId}`, {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ minecraft_username: username })
+      });
+      return json(request, { synced: true, user_id: userId });
+    }
+
+    // Read linked player's stats for the signed-in account.
+    if (request.method === "GET" && url.pathname === "/msb/player/me") {
+      const user = await requireSiteUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const response = await serviceRequest(env,
+        `minecraft_stats?user_id=eq.${user.id}&select=minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,last_seen,updated_at`,
+        { method: "GET" });
+      if (!response.ok) return json(request, { error: "Could not load player stats" }, 500);
+      const rows = await response.json();
+      return json(request, { linked: Array.isArray(rows) && rows.length > 0, stats: rows?.[0] || null });
+    }
 
     if (request.method === "GET" && parts[0] === "public" && parts.length >= 2) {
       const key = decodeKey(parts.slice(1));
@@ -107,31 +237,6 @@ export default {
       out.set("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(meta.originalName || key.split("/").pop())}`);
       out.set("Cache-Control", "private, max-age=2592000");
       return new Response(file.body, { headers: out });
-    }
-
-    if (request.method === "DELETE" && parts[0] === "admin" && parts[1] === "conversation" && parts[2]) {
-      const user = await getUser(request, env);
-      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
-      const auth = request.headers.get("Authorization") || "";
-      const roleUrl = `${env.SUPABASE_URL}/rest/v1/msb_staff_roles?user_id=eq.${encodeURIComponent(user.id)}&role=eq.admin&select=role`;
-      const roleResponse = await fetch(roleUrl, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: auth } });
-      if (!roleResponse.ok) return json(request, { error: "Не удалось проверить права администратора." }, 403);
-      const roles = await roleResponse.json();
-      if (!Array.isArray(roles) || !roles.some(r => r.role === "admin")) return json(request, { error: "Только администратор может удалять обращения." }, 403);
-      const conversationId = parts[2];
-      const attachmentUrl = `${env.SUPABASE_URL}/rest/v1/chat_attachments?conversation_id=eq.${encodeURIComponent(conversationId)}&select=object_key`;
-      const attachmentResponse = await fetch(attachmentUrl, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: auth } });
-      if (!attachmentResponse.ok) return json(request, { error: "Не удалось получить список файлов обращения." }, 502);
-      const attachments = await attachmentResponse.json();
-      for (const item of (Array.isArray(attachments) ? attachments : [])) {
-        if (safeKey(item.object_key) && (item.object_key.startsWith("attachments/") || item.object_key.startsWith("archives/"))) {
-          await env.MSB_FILES.delete(item.object_key);
-        }
-      }
-      const deleteUrl = `${env.SUPABASE_URL}/rest/v1/chat_conversations?id=eq.${encodeURIComponent(conversationId)}`;
-      const deleteResponse = await fetch(deleteUrl, { method: "DELETE", headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: auth, Prefer: "return=minimal" } });
-      if (!deleteResponse.ok) return json(request, { error: "Файлы удалены, но обращение не удалось удалить из базы. Проверьте SQL-политику администратора." }, 502);
-      return json(request, { deleted: true, filesDeleted: Array.isArray(attachments) ? attachments.length : 0 });
     }
 
     if (request.method === "POST" && url.pathname === "/upload") {
