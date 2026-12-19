@@ -8,12 +8,22 @@
 <style>
 :root{color-scheme:dark;--bg:#050403;--panel:rgba(15,11,8,.9);--gold:#d9a441;--text:#ece4da;--muted:#9b8d80;--line:rgba(255,255,255,.11);--grad:linear-gradient(120deg,#d9a441,#b8693a)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;color:var(--text);background:radial-gradient(ellipse at 15% 15%,#d9a44118,transparent 42%),radial-gradient(ellipse at 85% 85%,#c96a3c14,transparent 40%),var(--bg);font-family:Inter,Arial,sans-serif}.wrap{width:min(100%,760px);margin:auto}.brand{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0 25px;text-decoration:none}.mark{width:42px;height:42px;border:1px solid #d9a44180;border-radius:13px;display:grid;place-items:center;color:var(--gold);font:800 17px Oxanium}.brand-name{font:700 23px Oxanium;letter-spacing:.06em;background:var(--grad);-webkit-background-clip:text;color:transparent}.card{padding:clamp(22px,5vw,36px);border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 24px 80px #0007;margin-bottom:18px}h1{margin:0 0 6px;text-align:center;font:700 34px "Cormorant Garamond",Georgia,serif;background:var(--grad);-webkit-background-clip:text;color:transparent}.sub{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 25px}.identity{display:flex;align-items:center;gap:18px;margin-bottom:24px}.avatar{width:88px;height:88px;border-radius:50%;border:1px solid #d9a44188;background:#ffffff0a;object-fit:cover;display:grid;place-items:center;color:var(--gold);font:700 26px Oxanium;overflow:hidden;flex:none}.email{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.joined{font-size:11px;color:#81766d;margin-top:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{margin-bottom:15px}label{display:block;margin-bottom:7px;color:#d9cfc4;font-size:12px;font-weight:600}input,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#ffffff08;color:var(--text);font:13px Inter;outline:none}input:focus,textarea:focus{border-color:#d9a441aa}textarea{min-height:90px;resize:vertical}.hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:6px}.check{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.check input{width:auto}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0 17px;border-radius:11px;border:1px solid #d9a44180;color:#fff3e2;background:#d9a44112;text-decoration:none;font:600 12px Inter;cursor:pointer}.btn.primary{background:var(--grad);color:#211307;border:0}.btn:disabled{opacity:.55;cursor:wait}.notice{display:none;padding:12px 13px;border-radius:11px;margin-bottom:16px;font-size:12px;line-height:1.5}.notice.show{display:block}.notice.error{color:#ffb3a6;background:#aa36231a;border:1px solid #dc5a7040}.notice.success{color:#bde5c5;background:#37824b1a;border:1px solid #5ab46e40}.minecraft-link{padding:15px;border:1px solid #d9a44155;border-radius:13px;background:#d9a4410a}.link-status{font-size:13px;font-weight:600}.code-box{margin:12px 0;padding:13px;border:1px dashed #d9a44188;border-radius:11px;background:#0003}.code-label{font-size:10px;color:var(--muted)}.link-code{font:800 25px Oxanium;letter-spacing:.12em;color:var(--gold);margin:5px 0}.minecraft-link code{color:var(--gold)}.section-title{font:700 21px "Cormorant Garamond",Georgia,serif;color:var(--gold);margin:0 0 17px}.foot{text-align:center;margin:20px 0}.foot a{color:var(--gold);font-size:12px;text-decoration:none}@media(max-width:560px){.grid{grid-template-columns:1fr}.identity{align-items:flex-start}.avatar{width:72px;height:72px}}
+
+.minecraft-stats{margin:22px 0;padding:18px;border:1px solid #d9a44155;border-radius:15px;background:#d9a44108}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}
+.stat-card span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.stat-card strong{display:block;margin:7px 0 3px;color:var(--gold);font:700 clamp(20px,4vw,27px) Oxanium,Inter,sans-serif;overflow-wrap:anywhere}
+.stat-card small{color:var(--muted);font-size:10px}
+.stats-progress{margin-top:15px}.stats-progress>div:first-child{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px;margin-bottom:7px}
+.stats-progress b{color:var(--gold)}.stats-track{height:8px;background:#ffffff18;border-radius:99px;overflow:hidden}.stats-track i{display:block;height:100%;width:0;background:linear-gradient(120deg,#d9a441,#b8693a);border-radius:99px}
+@media(max-width:520px){.stats-grid{grid-template-columns:1fr 1fr}.stat-card{padding:10px}}
 </style>
 </head>
 <body><main class="wrap">
 <a class="brand" href="index.html"><span class="mark">MS</span><span class="brand-name">MS BUILDERS</span></a>
 <section class="card">
-<h1>Личный кабинет</h1><p class="sub">Настройте публичный профиль MS Builders</p>
+<h1>Личный кабинет</h1><p class="sub">Настройте аккаунт MS Builders и просматривайте игровую статистику</p>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <div id="loading" class="sub">Загружаем профиль…</div>
 <div id="app" hidden>
@@ -38,11 +48,21 @@
 </div>
 <button class="btn primary" type="button" id="requestMinecraftCode">Получить код привязки</button>
 </div>
-<div class="field"><label for="avatarFile">Аватар</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
+<section class="minecraft-stats" id="minecraftStats" hidden>
+  <h2 class="section-title">Статистика Minecraft</h2>
+  <div class="stats-grid">
+    <div class="stat-card"><span>PlayerPoints</span><strong id="statPoints">—</strong><small>Основная валюта сервера</small></div>
+    <div class="stat-card"><span>Баланс Vault</span><strong id="statVault">—</strong><small>Экономика сервера</small></div>
+    <div class="stat-card"><span>Время на сервере</span><strong id="statPlaytime">—</strong><small id="statPlaytimeNote">—</small></div>
+    <div class="stat-card"><span>Достижения</span><strong id="statAdvancements">—</strong><small id="statAdvancementsNote">—</small></div>
+  </div>
+  <div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div>
+  <div class="hint" id="statsUpdated"></div>
+</section>
+<div class="field"><label for="avatarFile"><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
 </div>
 <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div></div>
-<label class="check"><input id="isPublic" type="checkbox" checked> Показывать мой профиль публично</label>
-<div class="actions"><a class="btn" href="chat.html">Мои обращения</a><button class="btn primary" id="save" type="submit">Сохранить профиль</button><a class="btn" id="openProfile" href="#" target="_blank" rel="noopener">Открыть публичный профиль</a><button class="btn" id="copyProfile" type="button">Копировать ссылку</button><button class="btn" id="logout" type="button">Выйти</button></div>
+<div class="actions"><a class="btn" href="chat.html">Мои обращения</a><button class="btn primary" id="save" type="submit">Сохранить профиль</button><button class="btn" id="logout" type="button">Выйти</button></div>
 </form>
 </div></section><div class="foot"><a href="index.html">← Вернуться на главную</a></div>
 </main>
@@ -85,6 +105,27 @@ function renderMinecraftStatus(linked, stats){
     status.style.color="var(--muted)";
     button.hidden=false;
   }
+  renderMinecraftStats(linked ? stats : null);
+}
+function renderMinecraftStats(stats){
+  const section=$("minecraftStats");
+  if(!stats){section.hidden=true;return}
+  section.hidden=false;
+  const fmt=n=>Number(n||0).toLocaleString("ru-RU");
+  $("statPoints").textContent=fmt(stats.player_points);
+  $("statVault").textContent=fmt(Number(stats.vault_balance||0));
+  const seconds=Math.max(0,Number(stats.playtime_seconds)||0);
+  const hours=Math.floor(seconds/3600), minutes=Math.floor((seconds%3600)/60);
+  $("statPlaytime").textContent=hours?`${fmt(hours)} ч ${minutes} мин`:`${fmt(minutes)} мин`;
+  $("statPlaytimeNote").textContent=fmt(seconds)+" секунд";
+  const completed=Math.max(0,Number(stats.advancements_completed)||0);
+  const total=Math.max(0,Number(stats.advancements_total)||0);
+  $("statAdvancements").textContent=fmt(completed)+" / "+fmt(total);
+  $("statAdvancementsNote").textContent="Выполнено достижений";
+  const percent=total?Math.min(100,completed/total*100):0;
+  $("statProgress").textContent=percent.toLocaleString("ru-RU",{maximumFractionDigits:1})+"%";
+  $("statProgressBar").style.width=percent+"%";
+  $("statsUpdated").textContent=stats.updated_at?"Обновлено: "+new Date(stats.updated_at).toLocaleString("ru-RU"):"";
 }
 async function loadMinecraftLink(){
   try{
@@ -145,7 +186,7 @@ async function loadProfile(){
 const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
 if(error)throw error;profile=data;
 $("displayName").value=data.display_name||"Игрок";$("username").value=data.username||"";
-$("bio").value=data.bio||"";$("isPublic").checked=data.is_public;
+$("bio").value=data.bio||"";
 $("joined").textContent="Участник с "+new Date(data.created_at).toLocaleDateString("ru-RU");
 avatar(data.avatar_path);
 const url=data.username?`${location.origin}/player.html?username=${encodeURIComponent(data.username)}`:`${location.origin}/player.html?id=${user.id}`;
@@ -168,7 +209,7 @@ $("avatarFile").dataset.path=path;avatar(path);message("Аватар загру�
 $("profileForm").addEventListener("submit",async e=>{
 e.preventDefault();const button=$("save");button.disabled=true;notice.className="notice";
 const username=$("username").value.trim()||null;
-const payload={display_name:$("displayName").value.trim(),username,bio:$("bio").value.trim(),is_public:$("isPublic").checked};
+const payload={display_name:$("displayName").value.trim(),username,bio:$("bio").value.trim()};
 if($("avatarFile").dataset.path)payload.avatar_path=$("avatarFile").dataset.path;
 const {error}=await db.from("profiles").update(payload).eq("id",user.id);
 button.disabled=false;
@@ -178,7 +219,7 @@ if(payload.avatar_path && profile.avatar_path && profile.avatar_path!==payload.a
 }
 message("Профиль сохранён.","success");await loadProfile();
 });
-$("copyProfile").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("openProfile").href);message("Ссылка на профиль скопирована.","success")}catch(e){message("Не удалось скопировать ссылку. Откройте публичный профиль и скопируйте адрес вручную.","error")}});
+
 $("logout").addEventListener("click",async()=>{const b=$("logout");b.disabled=true;const {error}=await db.auth.signOut();if(error){b.disabled=false;message(error.message,"error");return}location.replace("auth.html")});
 })();
 </script></body></html>
