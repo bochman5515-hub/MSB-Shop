@@ -189,8 +189,6 @@ $("displayName").value=data.display_name||"Игрок";$("username").value=data.
 $("bio").value=data.bio||"";
 $("joined").textContent="Участник с "+new Date(data.created_at).toLocaleDateString("ru-RU");
 avatar(data.avatar_path);
-const url=data.username?`${location.origin}/player.html?username=${encodeURIComponent(data.username)}`:`${location.origin}/player.html?id=${user.id}`;
-$("openProfile").href=url;$("openProfile").style.display=data.is_public?"inline-flex":"none";$("copyProfile").style.display=data.is_public?"inline-flex":"none";
 }
 try{await loadProfile();loading.hidden=true;app.hidden=false;await loadMinecraftLink()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Сначала выполните profiles-setup.sql в Supabase SQL Editor. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{
