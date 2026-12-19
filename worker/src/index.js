@@ -35,7 +35,8 @@ function safeKey(key) {
 }
 function maxFor(kind) {
   if (kind === "avatar") return 512 * 1024;
-  if (kind === "portfolio" || kind === "attachment") return 5 * 1024 * 1024;
+  if (kind === "portfolio") return 1 * 1024 * 1024;
+  if (kind === "attachment") return 5 * 1024 * 1024;
   if (kind === "archive") return 30 * 1024 * 1024;
   return 0;
 }
