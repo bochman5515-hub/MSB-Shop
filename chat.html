@@ -17,10 +17,9 @@
 </section>
 <section class="panel"><div class="chathead"><div><b id="chatTitle">Выберите обращение</b><div class="muted" id="chatStatus">Сообщения доступны после открытия диалога.</div></div><button class="btn" id="refresh">Обновить</button></div>
 <div id="notice" class="notice">Загружаем аккаунт…</div><div class="messages" id="messages"></div>
-<form class="composer hidden" id="composer"><textarea id="body" maxlength="4000" placeholder="Напишите сообщение…" required></textarea><button class="btn primary" id="send">Отправить</button></form>
+<form class="composer hidden" id="composer" style="flex-wrap:wrap"><textarea id="body" maxlength="4000" placeholder="Напишите сообщение…"></textarea><input id="fileInput" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,.zip,.7z,.rar,.schem,.schematic,.litematic"><button class="btn" type="button" id="attach">Прикрепить файл</button><span id="fileName" class="muted" style="align-self:center;flex:1;min-width:100px">Файл не выбран</span><button class="btn primary" id="send">Отправить</button></form>
 </section></div><div class="foot"><a href="index.html">MS Builders — главная</a></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
-<script src="msb-files.js"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id), db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
@@ -47,15 +46,23 @@ async function loadMessages(){
  const {data,error}=await db.from("chat_messages").select("id,sender_id,body,created_at").eq("conversation_id",active.id).order("created_at");
  if(error){notice(error.message);return}
  const ids=[...new Set((data||[]).map(m=>m.sender_id))];
- const {data:profiles}=ids.length?await db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):{data:[]};
+ const messageIds=(data||[]).map(m=>m.id);
+ const [{data:profiles},{data:attachments, error:attachmentError}]=await Promise.all([
+   ids.length?db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):Promise.resolve({data:[]}),
+   messageIds.length?db.from("chat_attachments").select("id,message_id,object_key,original_name,content_type,size_bytes,kind").in("message_id",messageIds):Promise.resolve({data:[],error:null})
+ ]);
+ if(attachmentError) notice("Не удалось загрузить список вложений. Выполните chat-attachments-setup.sql: "+attachmentError.message);
+ const attachmentMap=new Map();(attachments||[]).forEach(a=>{if(!attachmentMap.has(a.message_id))attachmentMap.set(a.message_id,[]);attachmentMap.get(a.message_id).push(a)});
  const map=new Map((profiles||[]).map(p=>[p.id,p]));
  const box=$("messages");box.innerHTML="";
  (data||[]).forEach(m=>{const p=map.get(m.sender_id)||{},row=document.createElement("div");row.className="msgrow"+(m.sender_id===uid?" mine":"");const av=document.createElement("img");av.className="ava";av.alt="";if(p.avatar_path)av.src=window.MSBFiles.url(p.avatar_path);
  const el=document.createElement("div");el.className="msg"+(m.sender_id===uid?" mine":"");
  const head=document.createElement("div");head.className="msghead";head.textContent=(p.display_name||"Участник")+(p.username?" · @"+p.username:"")+(m.sender_id===uid?" · Вы":"");
  const body=document.createElement("div");body.className="msgbody";body.textContent=m.body;
+ const fileList=document.createElement("div");fileList.style.cssText="display:grid;gap:6px;margin-top:8px";
+ (attachmentMap.get(m.id)||[]).forEach(a=>{const link=document.createElement("button");link.type="button";link.className="btn";link.style.cssText="text-align:left;overflow-wrap:anywhere";link.textContent="📎 "+a.original_name+" · "+(a.size_bytes/1024/1024).toFixed(2)+" МБ";link.onclick=async()=>{link.disabled=true;try{const blob=await window.MSBFiles.download(a.object_key);const u=URL.createObjectURL(blob);const x=document.createElement("a");x.href=u;x.download=a.original_name;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(err){notice(err.message)}finally{link.disabled=false}};fileList.append(link)});
  const time=document.createElement("div");time.className="msgtime";time.textContent=new Date(m.created_at).toLocaleString("ru-RU");
- el.append(head,body,time);if(m.sender_id===uid)row.append(el,av);else row.append(av,el);box.append(row)});
+ el.append(head,body);if(fileList.childElementCount)el.append(fileList);el.append(time);if(m.sender_id===uid)row.append(el,av);else row.append(av,el);box.append(row)});
  box.scrollTop=box.scrollHeight;
  await db.from("chat_read_states").upsert({conversation_id:active.id,user_id:uid,last_read_at:new Date().toISOString()});
 }
@@ -67,9 +74,17 @@ async function createConversation(category){
 }
 $("newList").querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>createConversation(b.dataset.cat));
 $("refresh").onclick=async()=>{await loadList();await loadMessages()};
-$("composer").addEventListener("submit",async e=>{e.preventDefault();if(!active)return;const body=$("body").value.trim();if(!body)return;$("send").disabled=true;
- const {error}=await db.from("chat_messages").insert({conversation_id:active.id,sender_id:uid,body});
- $("send").disabled=false;if(error){notice(error.message);return}$("body").value="";await loadMessages();await loadList()});
+const fileInput=$("fileInput");
+$("attach").onclick=()=>fileInput.click();
+fileInput.onchange=()=>{$("fileName").textContent=fileInput.files[0]?.name||"Файл не выбран"};
+$("composer").addEventListener("submit",async e=>{e.preventDefault();if(!active)return;const text=$("body").value.trim(),file=fileInput.files[0];if(!text&&!file){notice("Введите сообщение или выберите файл.");return}if(file){const archive=/\.(zip|7z|rar|schem|schematic|litematic)$/i.test(file.name);const limit=archive?30*1024*1024:5*1024*1024;if(file.size>limit){notice(`Размер файла превышает лимит ${archive?30:5} МБ.`);return}}
+ $("send").disabled=true;$("attach").disabled=true;
+ try{let uploaded=null;if(file){const archive=/\.(zip|7z|rar|schem|schematic|litematic)$/i.test(file.name);uploaded=await window.MSBFiles.upload(file,archive?"archive":"attachment",active.id)}
+ const messageBody=text||(file?`Файл: ${file.name}`:"");const {data:message,error}=await db.from("chat_messages").insert({conversation_id:active.id,sender_id:uid,body:messageBody}).select("id").single();if(error)throw error;
+ if(uploaded){const {error:metaError}=await db.from("chat_attachments").insert({message_id:message.id,conversation_id:active.id,uploaded_by:uid,object_key:uploaded.key,original_name:file.name,content_type:file.type||"application/octet-stream",size_bytes:file.size,kind:uploaded.kind});if(metaError)throw new Error("Файл загружен, но запись вложения не сохранена: "+metaError.message)}
+ $("body").value="";fileInput.value="";$("fileName").textContent="Файл не выбран";await loadMessages();await loadList();
+ }catch(err){notice(err.message||String(err))}finally{$("send").disabled=false;$("attach").disabled=false}
+});
 await loadList();
 setInterval(async()=>{if(active)await loadMessages();await loadList()},12000);
 })();

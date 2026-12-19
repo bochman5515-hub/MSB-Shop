@@ -1,21 +1,24 @@
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "https://msbuilders.site",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type",
-  "Access-Control-Max-Age": "86400",
-  "Vary": "Origin"
-};
-
-function json(data, status = 200) {
+const ALLOWED_ORIGINS = new Set(["https://ms-builders.site", "https://www.ms-builders.site"]);
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin") || "";
+  const allowedOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://ms-builders.site";
+  return {
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+function json(request, data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" }
+    headers: { ...corsHeaders(request), "Content-Type": "application/json; charset=utf-8" }
   });
 }
-function cors(request) {
+function corsAllowed(request) {
   const origin = request.headers.get("Origin");
-  if (origin && origin !== "https://msbuilders.site" && origin !== "https://www.msbuilders.site") return false;
-  return true;
+  return !origin || ALLOWED_ORIGINS.has(origin);
 }
 async function getUser(request, env) {
   const auth = request.headers.get("Authorization") || "";
@@ -27,52 +30,103 @@ async function getUser(request, env) {
   return await r.json();
 }
 function safeKey(key) {
-  return key && !key.includes("..") && !key.startsWith("/") && !key.includes("\\") && /^[a-zA-Z0-9/_\-.]+$/.test(key);
+  return !!key && !key.includes("..") && !key.startsWith("/") &&
+    !key.includes("\\") && /^[a-zA-Z0-9/_\-.]+$/.test(key);
 }
 function maxFor(kind) {
   if (kind === "avatar") return 512 * 1024;
-  if (kind === "portfolio") return 10 * 1024 * 1024;
-  if (kind === "attachment") return 25 * 1024 * 1024;
-  if (kind === "archive") return 300 * 1024 * 1024;
+  if (kind === "portfolio" || kind === "attachment") return 5 * 1024 * 1024;
+  if (kind === "archive") return 30 * 1024 * 1024;
   return 0;
 }
 function allowed(kind, type, name) {
-  if (kind === "avatar" || kind === "portfolio") return ["image/jpeg", "image/png", "image/webp"].includes(type);
-  if (kind === "attachment") return ["image/jpeg", "image/png", "image/webp", "application/pdf", "text/plain"].includes(type);
-  if (kind === "archive") return /\.(zip|7z|rar|schem|schematic|litematic)$/i.test(name);
+  if (kind === "avatar" || kind === "portfolio")
+    return ["image/jpeg", "image/png", "image/webp"].includes(type);
+  if (kind === "attachment")
+    return ["image/jpeg", "image/png", "image/webp", "application/pdf", "text/plain"].includes(type);
+  if (kind === "archive")
+    return /\.(zip|7z|rar|schem|schematic|litematic)$/i.test(name);
   return false;
+}
+async function canReadConversation(request, env, conversationId) {
+  if (!conversationId) return false;
+  const endpoint = `${env.SUPABASE_URL}/rest/v1/chat_conversations?id=eq.${encodeURIComponent(conversationId)}&select=id`;
+  const response = await fetch(endpoint, {
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      Authorization: request.headers.get("Authorization") || "",
+      Accept: "application/json"
+    }
+  });
+  if (!response.ok) return false;
+  const rows = await response.json();
+  return Array.isArray(rows) && rows.length > 0;
+}
+function decodeKey(parts) {
+  try { return decodeURIComponent(parts.join("/")); } catch { return ""; }
 }
 export default {
   async fetch(request, env) {
-    if (!cors(request)) return json({ error: "Origin not allowed" }, 403);
-    if (request.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
+    if (!corsAllowed(request)) return json(request, { error: "Origin not allowed" }, 403);
+    const headers = corsHeaders(request);
+    if (request.method === "OPTIONS") return new Response(null, { headers });
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
 
     if (request.method === "GET" && parts[0] === "public" && parts.length >= 2) {
-      const key = decodeURIComponent(parts.slice(1).join("/"));
-      if (!safeKey(key) || !(key.startsWith("avatars/") || key.startsWith("portfolio/"))) return json({ error: "Not found" }, 404);
+      const key = decodeKey(parts.slice(1));
+      if (!safeKey(key) || !(key.startsWith("avatars/") || key.startsWith("portfolio/")))
+        return json(request, { error: "Not found" }, 404);
       const object = await env.MSB_FILES.get(key);
-      if (!object) return json({ error: "Not found" }, 404);
-      const headers = new Headers(CORS_HEADERS);
-      object.writeHttpMetadata(headers);
-      headers.set("etag", object.httpEtag);
-      headers.set("Cache-Control", "public, max-age=3600");
-      return new Response(object.body, { headers });
+      if (!object) return json(request, { error: "Not found" }, 404);
+      const out = new Headers(headers);
+      object.writeHttpMetadata(out);
+      out.set("etag", object.httpEtag);
+      out.set("Cache-Control", "public, max-age=3600");
+      return new Response(object.body, { headers: out });
+    }
+
+    if (request.method === "GET" && parts[0] === "file" && parts.length >= 2) {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const key = decodeKey(parts.slice(1));
+      if (!safeKey(key) || !(key.startsWith("attachments/") || key.startsWith("archives/")))
+        return json(request, { error: "Not found" }, 404);
+      const object = await env.MSB_FILES.head(key);
+      if (!object) return json(request, { error: "Not found" }, 404);
+      const meta = object.customMetadata || {};
+      const owner = meta.ownerId === user.id;
+      const member = meta.conversationId
+        ? await canReadConversation(request, env, meta.conversationId)
+        : false;
+      if (!owner && !member) return json(request, { error: "Forbidden" }, 403);
+      const file = await env.MSB_FILES.get(key);
+      const out = new Headers(headers);
+      file.writeHttpMetadata(out);
+      out.set("etag", file.httpEtag);
+      out.set("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(meta.originalName || key.split("/").pop())}`);
+      out.set("Cache-Control", "private, max-age=2592000");
+      return new Response(file.body, { headers: out });
     }
 
     if (request.method === "POST" && url.pathname === "/upload") {
       const user = await getUser(request, env);
-      if (!user?.id) return json({ error: "Unauthorized" }, 401);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
       let form;
-      try { form = await request.formData(); } catch { return json({ error: "Invalid form data" }, 400); }
+      try { form = await request.formData(); } catch { return json(request, { error: "Invalid form data" }, 400); }
       const file = form.get("file");
       const kind = String(form.get("kind") || "");
-      if (!(file instanceof File)) return json({ error: "File is required" }, 400);
+      const conversationId = String(form.get("conversation_id") || "");
+      if (!(file instanceof File)) return json(request, { error: "File is required" }, 400);
       const limit = maxFor(kind);
-      if (!limit) return json({ error: "Unsupported file category" }, 400);
-      if (file.size < 1 || file.size > limit) return json({ error: `File exceeds limit (${limit} bytes)` }, 413);
-      if (!allowed(kind, file.type, file.name)) return json({ error: "File type is not allowed" }, 415);
+      if (!limit) return json(request, { error: "Unsupported file category" }, 400);
+      if (file.size < 1 || file.size > limit)
+        return json(request, { error: `File exceeds limit (${limit} bytes)` }, 413);
+      if (!allowed(kind, file.type, file.name))
+        return json(request, { error: "File type is not allowed" }, 415);
+      if ((kind === "attachment" || kind === "archive") &&
+          !(await canReadConversation(request, env, conversationId)))
+        return json(request, { error: "Нет доступа к этому диалогу." }, 403);
 
       const ext = kind === "avatar" || kind === "portfolio"
         ? (file.type === "image/png" ? "png" : file.type === "image/jpeg" ? "jpg" : "webp")
@@ -80,23 +134,26 @@ export default {
       const folder = kind === "avatar" ? "avatars" : kind === "portfolio" ? "portfolio" : kind === "archive" ? "archives" : "attachments";
       const key = `${folder}/${user.id}/${crypto.randomUUID()}.${ext}`;
       await env.MSB_FILES.put(key, file.stream(), {
-        httpMetadata: { contentType: file.type },
-        customMetadata: { ownerId: user.id, kind, originalName: file.name.slice(0, 180) }
+        httpMetadata: { contentType: file.type || "application/octet-stream" },
+        customMetadata: {
+          ownerId: user.id, kind, originalName: file.name.slice(0, 180),
+          ...(conversationId ? { conversationId } : {})
+        }
       });
-      return json({ key, size: file.size, contentType: file.type, kind }, 201);
+      return json(request, { key, size: file.size, contentType: file.type, kind, originalName: file.name }, 201);
     }
 
     if (request.method === "DELETE" && parts[0] === "object" && parts.length >= 2) {
       const user = await getUser(request, env);
-      if (!user?.id) return json({ error: "Unauthorized" }, 401);
-      const key = decodeURIComponent(parts.slice(1).join("/"));
-      if (!safeKey(key)) return json({ error: "Invalid key" }, 400);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const key = decodeKey(parts.slice(1));
+      if (!safeKey(key)) return json(request, { error: "Invalid key" }, 400);
       const object = await env.MSB_FILES.head(key);
-      if (!object) return json({ error: "Not found" }, 404);
-      if (object.customMetadata?.ownerId !== user.id) return json({ error: "Forbidden" }, 403);
+      if (!object) return json(request, { error: "Not found" }, 404);
+      if (object.customMetadata?.ownerId !== user.id) return json(request, { error: "Forbidden" }, 403);
       await env.MSB_FILES.delete(key);
-      return json({ deleted: true });
+      return json(request, { deleted: true });
     }
-    return json({ error: "Not found" }, 404);
+    return json(request, { error: "Not found" }, 404);
   }
 };
