@@ -195,12 +195,16 @@ export default {
     if (request.method === "GET" && url.pathname === "/msb/player/me") {
       const user = await requireSiteUser(request, env);
       if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
-      const response = await serviceRequest(env,
-        `minecraft_stats?user_id=eq.${user.id}&select=minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,last_seen,updated_at`,
-        { method: "GET" });
-      if (!response.ok) return json(request, { error: "Could not load player stats" }, 500);
-      const rows = await response.json();
-      return json(request, { linked: Array.isArray(rows) && rows.length > 0, stats: rows?.[0] || null });
+      const [linkResponse, statsResponse] = await Promise.all([
+        serviceRequest(env, `minecraft_links?user_id=eq.${user.id}&select=minecraft_uuid,minecraft_username,linked_at`, { method: "GET" }),
+        serviceRequest(env, `minecraft_stats?user_id=eq.${user.id}&select=minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,last_seen,updated_at`, { method: "GET" })
+      ]);
+      if (!linkResponse.ok || !statsResponse.ok)
+        return json(request, { error: "Could not load Minecraft link status" }, 500);
+      const links = await linkResponse.json();
+      const stats = await statsResponse.json();
+      const linked = Array.isArray(links) && links.length > 0;
+      return json(request, { linked, link: links?.[0] || null, stats: stats?.[0] || null });
     }
 
     if (request.method === "GET" && parts[0] === "public" && parts.length >= 2) {
