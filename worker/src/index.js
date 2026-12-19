@@ -109,6 +109,31 @@ export default {
       return new Response(file.body, { headers: out });
     }
 
+    if (request.method === "DELETE" && parts[0] === "admin" && parts[1] === "conversation" && parts[2]) {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const auth = request.headers.get("Authorization") || "";
+      const roleUrl = `${env.SUPABASE_URL}/rest/v1/msb_staff_roles?user_id=eq.${encodeURIComponent(user.id)}&role=eq.admin&select=role`;
+      const roleResponse = await fetch(roleUrl, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: auth } });
+      if (!roleResponse.ok) return json(request, { error: "Не удалось проверить права администратора." }, 403);
+      const roles = await roleResponse.json();
+      if (!Array.isArray(roles) || !roles.some(r => r.role === "admin")) return json(request, { error: "Только администратор может удалять обращения." }, 403);
+      const conversationId = parts[2];
+      const attachmentUrl = `${env.SUPABASE_URL}/rest/v1/chat_attachments?conversation_id=eq.${encodeURIComponent(conversationId)}&select=object_key`;
+      const attachmentResponse = await fetch(attachmentUrl, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: auth } });
+      if (!attachmentResponse.ok) return json(request, { error: "Не удалось получить список файлов обращения." }, 502);
+      const attachments = await attachmentResponse.json();
+      for (const item of (Array.isArray(attachments) ? attachments : [])) {
+        if (safeKey(item.object_key) && (item.object_key.startsWith("attachments/") || item.object_key.startsWith("archives/"))) {
+          await env.MSB_FILES.delete(item.object_key);
+        }
+      }
+      const deleteUrl = `${env.SUPABASE_URL}/rest/v1/chat_conversations?id=eq.${encodeURIComponent(conversationId)}`;
+      const deleteResponse = await fetch(deleteUrl, { method: "DELETE", headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: auth, Prefer: "return=minimal" } });
+      if (!deleteResponse.ok) return json(request, { error: "Файлы удалены, но обращение не удалось удалить из базы. Проверьте SQL-политику администратора." }, 502);
+      return json(request, { deleted: true, filesDeleted: Array.isArray(attachments) ? attachments.length : 0 });
+    }
+
     if (request.method === "POST" && url.pathname === "/upload") {
       const user = await getUser(request, env);
       if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
