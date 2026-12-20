@@ -9,7 +9,7 @@
 :root{color-scheme:dark;--bg:#050403;--panel:rgba(15,11,8,.9);--gold:#d9a441;--text:#ece4da;--muted:#9b8d80;--line:rgba(255,255,255,.11);--grad:linear-gradient(120deg,#d9a441,#b8693a)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;color:var(--text);background:radial-gradient(ellipse at 15% 15%,#d9a44118,transparent 42%),radial-gradient(ellipse at 85% 85%,#c96a3c14,transparent 40%),var(--bg);font-family:Inter,Arial,sans-serif}.wrap{width:min(100%,760px);margin:auto}.brand{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0 25px;text-decoration:none}.mark{width:42px;height:42px;border:1px solid #d9a44180;border-radius:13px;display:grid;place-items:center;color:var(--gold);font:800 17px Oxanium}.brand-name{font:700 23px Oxanium;letter-spacing:.06em;background:var(--grad);-webkit-background-clip:text;color:transparent}.card{padding:clamp(22px,5vw,36px);border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 24px 80px #0007;margin-bottom:18px}h1{margin:0 0 6px;text-align:center;font:700 34px "Cormorant Garamond",Georgia,serif;background:var(--grad);-webkit-background-clip:text;color:transparent}.sub{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 25px}.identity{display:flex;align-items:center;gap:18px;margin-bottom:24px}.avatar{width:88px;height:88px;border-radius:50%;border:1px solid #d9a44188;background:#ffffff0a;object-fit:cover;display:grid;place-items:center;color:var(--gold);font:700 26px Oxanium;overflow:hidden;flex:none}.email{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.joined{font-size:11px;color:#81766d;margin-top:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{margin-bottom:15px}label{display:block;margin-bottom:7px;color:#d9cfc4;font-size:12px;font-weight:600}input,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#ffffff08;color:var(--text);font:13px Inter;outline:none}input:focus,textarea:focus{border-color:#d9a441aa}textarea{min-height:90px;resize:vertical}.hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:6px}.check{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.check input{width:auto}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0 17px;border-radius:11px;border:1px solid #d9a44180;color:#fff3e2;background:#d9a44112;text-decoration:none;font:600 12px Inter;cursor:pointer}.btn.primary{background:var(--grad);color:#211307;border:0}.btn:disabled{opacity:.55;cursor:wait}.notice{display:none;padding:12px 13px;border-radius:11px;margin-bottom:16px;font-size:12px;line-height:1.5}.notice.show{display:block}.notice.error{color:#ffb3a6;background:#aa36231a;border:1px solid #dc5a7040}.notice.success{color:#bde5c5;background:#37824b1a;border:1px solid #5ab46e40}.minecraft-link{padding:15px;border:1px solid #d9a44155;border-radius:13px;background:#d9a4410a}.link-status{font-size:13px;font-weight:600}.code-box{margin:12px 0;padding:13px;border:1px dashed #d9a44188;border-radius:11px;background:#0003}.code-label{font-size:10px;color:var(--muted)}.link-code{font:800 25px Oxanium;letter-spacing:.12em;color:var(--gold);margin:5px 0}.minecraft-link code{color:var(--gold)}.section-title{font:700 21px "Cormorant Garamond",Georgia,serif;color:var(--gold);margin:0 0 17px}.foot{text-align:center;margin:20px 0}.foot a{color:var(--gold);font-size:12px;text-decoration:none}@media(max-width:560px){.grid{grid-template-columns:1fr}.identity{align-items:flex-start}.avatar{width:72px;height:72px}}
 
-.minecraft-stats{margin:22px 0;padding:18px;border:1px solid #d9a44155;border-radius:15px;background:#d9a44108}
+.xp-stats{margin:22px 0;padding:18px;border:1px solid #6b9bce66;border-radius:15px;background:#4779a010}.xp-stats .stat-card strong{color:#9fc8f5}.xp-stats .stats-track i{background:linear-gradient(120deg,#6b9bce,#8c6bc7)}\n.minecraft-stats{margin:22px 0;padding:18px;border:1px solid #d9a44155;border-radius:15px;background:#d9a44108}
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}
 .stat-card span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
@@ -60,6 +60,17 @@
   </div>
   <div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div>
   <div class="hint" id="statsUpdated"></div>
+</section>
+<section class="xp-stats" id="builderXpSection" hidden>
+  <h2 class="section-title">Опыт строителя</h2>
+  <div class="stats-grid">
+    <div class="stat-card"><span>Уровень</span><strong id="builderXpLevel">—</strong><small id="builderXpRank">Ранг Discord</small></div>
+    <div class="stat-card"><span>Постоянный опыт</span><strong id="builderXpTotal">—</strong><small>XP строителя</small></div>
+    <div class="stat-card"><span>До следующего уровня</span><strong id="builderXpRemaining">—</strong><small>Опыт до повышения</small></div>
+    <div class="stat-card"><span>Недельный опыт</span><strong id="builderXpWeekly">—</strong><small id="builderXpPlace">Место в рейтинге: —</small></div>
+  </div>
+  <div class="stats-progress"><div><span id="builderXpProgressLabel">Прогресс уровня</span><b id="builderXpProgressText">—</b></div><div class="stats-track"><i id="builderXpProgressBar"></i></div></div>
+  <div class="hint" id="builderXpStatus">Загрузка опыта…</div>
 </section>
 <div class="skin-preview" id="minecraftSkinBox" hidden><div class="skin-viewer-wrap"><canvas id="minecraftSkinCanvas" aria-label="Интерактивная 3D-модель скина Minecraft"></canvas></div><span id="minecraftSkinLabel">Скин привязанного игрока · перетаскивайте мышью, чтобы вращать</span><div class="skin-controls"><button class="btn" type="button" id="skinRotate">Автовращение: выкл.</button><button class="btn" type="button" id="skinReset">Сбросить вид</button></div><div class="hint" id="skinViewerStatus">Загрузка 3D-модели…</div></div>
 <section class="build-gallery" id="buildGallery"><h2 class="section-title">Мои постройки</h2><p class="hint">До 3 фотографий в формате PNG, JPG или WEBP. Каждая фотография автоматически сжимается до 1 МБ. При замене старая фотография удаляется из хранилища.</p><div class="build-slots" id="buildSlots"></div></section>
@@ -157,10 +168,47 @@ function renderMinecraftStats(stats){
   $("statProgressBar").style.width=percent+"%";
   $("statsUpdated").textContent=stats.updated_at?"Обновлено: "+new Date(stats.updated_at).toLocaleString("ru-RU"):"";
 }
+function renderBuilderXp(xp, linked){
+  const section=$("builderXpSection");
+  section.hidden=!linked;
+  if(!linked)return;
+  if(!xp?.available){
+    $("builderXpLevel").textContent="—";
+    $("builderXpTotal").textContent="—";
+    $("builderXpRemaining").textContent="—";
+    $("builderXpWeekly").textContent="—";
+    $("builderXpRank").textContent="Ранг Discord";
+    $("builderXpPlace").textContent="Место в рейтинге: —";
+    $("builderXpProgressText").textContent="—";
+    $("builderXpProgressBar").style.width="0%";
+    const messages={
+      discord_not_synced_yet:"DiscordSRV ещё не передал привязку. Перезайдите на сервер Minecraft.",
+      xp_profile_not_found:"Профиль XP пока не создан. Напишите сообщение или зайдите в голосовой канал Discord.",
+      discord_not_linked:"Discord не привязан через DiscordSRV.",
+      xp_api_not_configured:"XP API ещё не настроен на серверной стороне.",
+      xp_api_unavailable:"XP Bot временно недоступен. Статистика обновится при следующей загрузке кабинета."
+    };
+    $("builderXpStatus").textContent=messages[xp?.reason]||"Не удалось получить статистику XP. Она будет повторно запрошена при следующей загрузке.";
+    return;
+  }
+  const fmt=n=>Number(n||0).toLocaleString("ru-RU");
+  const level=Number(xp.level)||0, percent=Math.max(0,Math.min(100,Number(xp.progress_percent)||0));
+  $("builderXpLevel").textContent=String(level);
+  $("builderXpRank").textContent=xp.rank_level!=null?"Ранг Discord · уровень "+xp.rank_level:"Ранг Discord ещё не получен";
+  $("builderXpTotal").textContent=fmt(xp.xp);
+  $("builderXpRemaining").textContent=fmt(xp.xp_to_next_level);
+  $("builderXpWeekly").textContent=fmt(xp.weekly_xp);
+  $("builderXpPlace").textContent="Место в рейтинге: "+(xp.permanent_rank??"—");
+  $("builderXpProgressText").textContent=percent.toLocaleString("ru-RU",{maximumFractionDigits:1})+"%";
+  $("builderXpProgressBar").style.width=percent+"%";
+  $("builderXpProgressLabel").textContent=fmt(xp.progress_xp)+" / "+fmt(Math.max(0,Number(xp.next_level_xp)-Number(xp.current_level_xp)))+" XP до уровня "+(level+1);
+  $("builderXpStatus").textContent="Данные XP Bot · обновлено при открытии личного кабинета.";
+}
 async function loadMinecraftLink(){
   try{
     const result=await bridgeRequest("/msb/player/me");
     renderMinecraftStatus(!!result.linked,result.stats);
+    renderBuilderXp(result.xp,!!result.linked);
   }catch(error){
     $("minecraftStatus").textContent="Не удалось проверить привязку: "+error.message;
     $("minecraftStatus").style.color="#ffb3a6";

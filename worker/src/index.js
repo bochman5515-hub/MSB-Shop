@@ -103,6 +103,26 @@ function makeLinkCode() {
 async function requireSiteUser(request, env) {
   return getUser(request, env);
 }
+
+// XP Bot is called only from this Worker. Its API key is never sent to the browser.
+async function loadXpStats(env, discordId) {
+  if (!discordId) return { available: false, reason: "discord_not_linked" };
+  const apiKey = env.XP_BOT_API_KEY || "";
+  const base = (env.XP_BOT_API_URL || "https://msbuildersxp.fadehost.app").replace(/\/+$/, "");
+  if (!apiKey) return { available: false, reason: "xp_api_not_configured" };
+  try {
+    const response = await fetch(`${base}/api/msb/player/${encodeURIComponent(discordId)}`, {
+      method: "GET",
+      headers: { "X-API-Key": apiKey },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (response.status === 404) return { available: false, reason: "xp_profile_not_found" };
+    if (!response.ok) return { available: false, reason: `xp_api_http_${response.status}` };
+    return { available: true, ...(await response.json()) };
+  } catch {
+    return { available: false, reason: "xp_api_unavailable" };
+  }
+}
 export default {
   async fetch(request, env) {
     if (!corsAllowed(request)) return json(request, { error: "Origin not allowed" }, 403);
@@ -160,7 +180,9 @@ export default {
       const playtime = Number(body?.playtime_seconds);
       const completed = Number(body?.advancements_completed ?? 0);
       const total = Number(body?.advancements_total ?? 0);
-      if (!/^[0-9a-f]{32}$/.test(uuid) || !/^[A-Za-z0-9_]{3,16}$/.test(username) ||
+      const discordId = body?.discord_id == null ? null : String(body.discord_id).trim();
+      if ((discordId !== null && !/^[0-9]{17,20}$/.test(discordId)) ||
+          !/^[0-9a-f]{32}$/.test(uuid) || !/^[A-Za-z0-9_]{3,16}$/.test(username) ||
           !Number.isSafeInteger(points) || points < 0 ||
           !Number.isFinite(vault) || !Number.isFinite(playtime) || playtime < 0 ||
           !Number.isSafeInteger(completed) || completed < 0 ||
@@ -181,6 +203,7 @@ export default {
           user_id: userId, minecraft_uuid: uuid, minecraft_username: username,
           player_points: points, vault_balance: vault, playtime_seconds: Math.floor(playtime),
           advancements_completed: completed, advancements_total: total,
+          ...(discordId ? { discord_id: discordId } : {}),
           last_seen: new Date().toISOString(), updated_at: new Date().toISOString()
         })
       });
@@ -198,14 +221,18 @@ export default {
       if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
       const [linkResponse, statsResponse] = await Promise.all([
         serviceRequest(env, `minecraft_links?user_id=eq.${user.id}&select=minecraft_uuid,minecraft_username,linked_at`, { method: "GET" }),
-        serviceRequest(env, `minecraft_stats?user_id=eq.${user.id}&select=minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,last_seen,updated_at`, { method: "GET" })
+        serviceRequest(env, `minecraft_stats?user_id=eq.${user.id}&select=minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,last_seen,updated_at,discord_id`, { method: "GET" })
       ]);
       if (!linkResponse.ok || !statsResponse.ok)
         return json(request, { error: "Could not load Minecraft link status" }, 500);
       const links = await linkResponse.json();
       const stats = await statsResponse.json();
       const linked = Array.isArray(links) && links.length > 0;
-      return json(request, { linked, link: links?.[0] || null, stats: stats?.[0] || null });
+      const snapshot = stats?.[0] || null;
+      const xp = linked && snapshot?.discord_id
+        ? await loadXpStats(env, snapshot.discord_id)
+        : { available: false, reason: linked ? "discord_not_synced_yet" : "minecraft_not_linked" };
+      return json(request, { linked, link: links?.[0] || null, stats: snapshot, xp });
     }
 
     if (request.method === "GET" && parts[0] === "public" && parts.length >= 2) {
