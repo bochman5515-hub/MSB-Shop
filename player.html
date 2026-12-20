@@ -41,8 +41,8 @@ if(stats){
   const section=document.createElement("section");section.className="mc-section";
   const title=document.createElement("h2");title.className="section-title";title.textContent="Статистика Minecraft";section.appendChild(title);
   const identity=document.createElement("div");identity.className="mc-identity";
-  const uuid=String(stats.minecraft_uuid||"").replace(/-/g,"");
-  if(/^[a-f0-9]{32}$/i.test(uuid)){const skin=document.createElement("img");skin.className="mc-head";skin.alt="Голова скина Minecraft";skin.loading="lazy";skin.src="https://mc-heads.net/body/"+uuid+"/right";skin.onerror=()=>{skin.onerror=null;skin.src="https://mc-heads.net/avatar/"+uuid+"/128"};identity.appendChild(skin)}
+  const playerName=String(stats.minecraft_username||"").trim();
+  if(/^[A-Za-z0-9_]{3,16}$/.test(playerName)){const skin=document.createElement("img");skin.className="mc-head";skin.alt="Скин Minecraft: "+playerName;skin.loading="lazy";skin.src="https://render.crafty.gg/2d/head/"+encodeURIComponent(playerName)+"?size=128";skin.onerror=()=>{skin.onerror=null;skin.remove()};identity.appendChild(skin)}
   const nick=document.createElement("div");nick.className="mc-nick";nick.textContent=stats.minecraft_username;identity.appendChild(nick);
   const identityNote=document.createElement("div");identityNote.className="mc-sub";identityNote.textContent="Аккаунт подтверждён через игровой сервер";identity.appendChild(identityNote);section.appendChild(identity);
   const grid=document.createElement("div");grid.className="stat-grid";

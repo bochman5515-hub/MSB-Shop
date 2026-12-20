@@ -111,13 +111,12 @@ function renderMinecraftStatus(linked, stats){
   }
   renderMinecraftStats(linked ? stats : null);
   const skinBox=$("minecraftSkinBox");
-  if(linked && stats?.minecraft_uuid){
-    const uuid=String(stats.minecraft_uuid).replace(/-/g,"");
-    if(/^[a-f0-9]{32}$/i.test(uuid)){
-      const skin=$("minecraftSkin"); skin.src="https://mc-heads.net/body/"+uuid+"/right";
-      skin.onerror=()=>{skin.onerror=null;skin.src="https://mc-heads.net/avatar/"+uuid+"/128"};
-      $("minecraftSkinLabel").textContent="Скин игрока "+(stats.minecraft_username||""); skinBox.hidden=false;
-    } else skinBox.hidden=true;
+  const playerName=String(stats?.minecraft_username||"").trim();
+  if(linked && /^[A-Za-z0-9_]{3,16}$/.test(playerName)){
+    const skin=$("minecraftSkin");
+    skin.onerror=()=>{skin.onerror=null;skin.src="https://render.crafty.gg/2d/head/"+encodeURIComponent(playerName)+"?size=128"};
+    skin.src="https://render.crafty.gg/3d/full/"+encodeURIComponent(playerName)+"?width=240&height=320";
+    $("minecraftSkinLabel").textContent="Скин игрока "+playerName; skinBox.hidden=false;
   } else skinBox.hidden=true;
 }
 function renderMinecraftStats(stats){
