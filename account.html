@@ -17,7 +17,7 @@
 .stat-card small{color:var(--muted);font-size:10px}
 .stats-progress{margin-top:15px}.stats-progress>div:first-child{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px;margin-bottom:7px}
 .stats-progress b{color:var(--gold)}
-.build-gallery{margin:22px 0;padding:18px;border:1px solid #d9a44155;border-radius:15px;background:#d9a44108}.build-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.build-slot{min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}.build-slot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#0005;margin-bottom:8px}.build-slot input{font-size:10px;padding:8px}.build-slot .btn{width:100%;margin-top:7px;min-height:36px;padding:0 8px;font-size:10px}.skin-preview{display:flex;align-items:center;gap:14px;margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:12px}.skin-preview img{width:84px;height:120px;object-fit:contain}.skin-preview span{font-size:12px;color:var(--muted)}
+.build-gallery{margin:22px 0;padding:18px;border:1px solid #d9a44155;border-radius:15px;background:#d9a44108}.build-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.build-slot{min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}.build-slot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#0005;margin-bottom:8px}.build-slot input{font-size:10px;padding:8px}.build-slot .btn{width:100%;margin-top:7px;min-height:36px;padding:0 8px;font-size:10px}.skin-preview{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px}.skin-viewer-wrap{width:100%;max-width:320px;height:330px;position:relative;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,#d9a44112,transparent 65%),#0002;touch-action:pan-y}.skin-viewer-wrap canvas{display:block;width:100%;height:100%;touch-action:none}.skin-preview span{font-size:12px;color:var(--muted);text-align:center}.skin-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.skin-controls .btn{min-height:34px;padding:0 12px;font-size:11px}
 @media(max-width:520px){.build-slots{grid-template-columns:1fr}}.stats-track{height:8px;background:#ffffff18;border-radius:99px;overflow:hidden}.stats-track i{display:block;height:100%;width:0;background:linear-gradient(120deg,#d9a441,#b8693a);border-radius:99px}
 @media(max-width:520px){.stats-grid{grid-template-columns:1fr 1fr}.stat-card{padding:10px}}
 </style>
@@ -61,7 +61,7 @@
   <div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div>
   <div class="hint" id="statsUpdated"></div>
 </section>
-<div class="skin-preview" id="minecraftSkinBox" hidden><img id="minecraftSkin" alt="Скин Minecraft"><span id="minecraftSkinLabel">Скин привязанного игрока</span></div>
+<div class="skin-preview" id="minecraftSkinBox" hidden><div class="skin-viewer-wrap"><canvas id="minecraftSkinCanvas" aria-label="Интерактивная 3D-модель скина Minecraft"></canvas></div><span id="minecraftSkinLabel">Скин привязанного игрока · перетаскивайте мышью, чтобы вращать</span><div class="skin-controls"><button class="btn" type="button" id="skinRotate">Автовращение: выкл.</button><button class="btn" type="button" id="skinReset">Сбросить вид</button></div><div class="hint" id="skinViewerStatus">Загрузка 3D-модели…</div></div>
 <section class="build-gallery" id="buildGallery"><h2 class="section-title">Мои постройки</h2><p class="hint">До 3 фотографий в формате PNG, JPG или WEBP. Каждая фотография автоматически сжимается до 1 МБ. При замене старая фотография удаляется из хранилища.</p><div class="build-slots" id="buildSlots"></div></section>
 <div class="field"><label for="avatarFile"><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
 </div>
@@ -70,7 +70,7 @@
 </form>
 </div></section><div class="foot"><a href="index.html">← Вернуться на главную</a></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id), notice=$("notice"), loading=$("loading"), app=$("app");
@@ -113,11 +113,29 @@ function renderMinecraftStatus(linked, stats){
   const skinBox=$("minecraftSkinBox");
   const playerName=String(stats?.minecraft_username||"").trim();
   if(linked && /^[A-Za-z0-9_]{3,16}$/.test(playerName)){
-    const skin=$("minecraftSkin");
-    skin.onerror=()=>{skin.onerror=null;skin.src="https://render.crafty.gg/2d/head/"+encodeURIComponent(playerName)+"?size=128"};
-    skin.src="https://render.crafty.gg/3d/full/"+encodeURIComponent(playerName)+"?width=240&height=320";
-    $("minecraftSkinLabel").textContent="Скин игрока "+playerName; skinBox.hidden=false;
-  } else skinBox.hidden=true;
+    skinBox.hidden=false;
+    $("minecraftSkinLabel").textContent="Скин игрока "+playerName+" · вращайте мышью или пальцем; колёсико меняет масштаб";
+    initMinecraftSkinViewer(playerName);
+  } else { skinBox.hidden=true; if(window.msbSkinViewer){window.msbSkinViewer.dispose();window.msbSkinViewer=null;} }
+}
+function initMinecraftSkinViewer(playerName){
+  const status=$("skinViewerStatus"), canvas=$("minecraftSkinCanvas");
+  if(!window.skinview3d){status.textContent="3D-просмотрщик не загрузился. Обновите страницу или проверьте соединение.";return;}
+  if(window.msbSkinViewer){window.msbSkinViewer.dispose();window.msbSkinViewer=null;}
+  try{
+    const viewer=new skinview3d.SkinViewer({canvas,width:300,height:330,skin:"https://minotar.net/skin/"+encodeURIComponent(playerName),
+      background:0x100c08,alpha:true, fov:35, zoom:0.82});
+    viewer.controls.enableRotate=true; viewer.controls.enableZoom=true; viewer.controls.enablePan=false;
+    viewer.autoRotate=false; viewer.cameraLight.intensity=0.65; viewer.globalLight.intensity=2.2;
+    viewer.nameTag=playerName;
+    window.msbSkinViewer=viewer;
+    viewer.loadSkin("https://minotar.net/skin/"+encodeURIComponent(playerName)).then(()=>{status.textContent="Готово. Перетаскивайте модель для вращения, используйте колесо мыши или жест масштабирования.";}).catch(()=>{status.textContent="Не удалось получить исходную текстуру скина по нику. Проверьте, что у аккаунта есть доступная Mojang-скин-текстура.";});
+    $("skinRotate").onclick=()=>{viewer.autoRotate=!viewer.autoRotate;$("skinRotate").textContent="Автовращение: "+(viewer.autoRotate?"вкл.":"выкл.")};
+    $("skinReset").onclick=()=>{viewer.autoRotate=false;viewer.zoom=0.82;viewer.camera.position.set(0,0,35);viewer.controls.reset();$("skinRotate").textContent="Автовращение: выкл."};
+    const resize=()=>{const w=Math.max(220,Math.min(320,canvas.parentElement.clientWidth));viewer.width=w;viewer.height=330};
+    if(window.ResizeObserver){const ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);viewer.__msbResizeObserver=ro;}
+  }catch(e){status.textContent="Ошибка запуска 3D-просмотра: "+(e?.message||e);}
+
 }
 function renderMinecraftStats(stats){
   const section=$("minecraftStats");
