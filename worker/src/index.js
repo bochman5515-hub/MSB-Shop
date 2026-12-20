@@ -179,15 +179,19 @@ export default {
       const vault = Number(body?.vault_balance);
       const playtime = Number(body?.playtime_seconds);
       const completed = Number(body?.advancements_completed ?? 0);
-      const total = Number(body?.advancements_total ?? 0);
+      let total = Number(body?.advancements_total ?? 0);
       const discordId = body?.discord_id == null ? null : String(body.discord_id).trim();
       if ((discordId !== null && !/^[0-9]{17,20}$/.test(discordId)) ||
           !/^[0-9a-f]{32}$/.test(uuid) || !/^[A-Za-z0-9_]{3,16}$/.test(username) ||
           !Number.isSafeInteger(points) || points < 0 ||
           !Number.isFinite(vault) || !Number.isFinite(playtime) || playtime < 0 ||
           !Number.isSafeInteger(completed) || completed < 0 ||
-          !Number.isSafeInteger(total) || total < completed)
+          !Number.isSafeInteger(total) || total < 0)
         return json(request, { error: "Invalid statistics payload" }, 400);
+
+      // Old advancement progress may outlive removed datapack definitions.
+      // Preserve the completed count and avoid rejecting the entire player snapshot.
+      total = Math.max(total, completed);
 
       const linked = await serviceRequest(env,
         `minecraft_links?minecraft_uuid=eq.${uuid}&select=user_id`, { method: "GET" });
