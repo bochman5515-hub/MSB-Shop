@@ -75,7 +75,7 @@ if(admin){
  };
  async function manageRoles(p){
   const {data:current}=await db.from("msb_staff_roles").select("role").eq("user_id",p.id),set=new Set((current||[]).map(x=>x.role));
-  const rolesAll=["support","manager","architect","builder"];const box=document.createElement("div");box.className="item";const heading=document.createElement("b");heading.textContent="Роли: "+(p.display_name||"Игрок");box.append(heading);
+  const rolesAll=["support","manager","architect"];const box=document.createElement("div");box.className="item";const heading=document.createElement("b");heading.textContent="Роли: "+(p.display_name||"Игрок");box.append(heading);
   const checks=document.createElement("div");checks.style.cssText="display:grid;gap:8px;margin:12px 0";
   rolesAll.forEach(r=>{const l=document.createElement("label");l.style.cssText="display:flex;gap:8px;align-items:center;color:#ddd";const c=document.createElement("input");c.type="checkbox";c.checked=set.has(r);c.dataset.role=r;l.append(c,document.createTextNode(r));checks.append(l)});
   const save=document.createElement("button");save.className="btn primary";save.textContent="Сохранить роли";save.onclick=async()=>{save.disabled=true;for(const r of rolesAll){const c=checks.querySelector(`[data-role="${r}"]`);if(c.checked&&!set.has(r)){const {error}=await db.from("msb_staff_roles").insert({user_id:p.id,role:r,granted_by:uid});if(error){note(error.message);save.disabled=false;return}}else if(!c.checked&&set.has(r)){const {error}=await db.from("msb_staff_roles").delete().eq("user_id",p.id).eq("role",r);if(error){note(error.message);save.disabled=false;return}}}note("Роли обновлены.");save.disabled=false;box.remove()};
