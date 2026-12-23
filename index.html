@@ -4910,28 +4910,31 @@ select:focus {
   
 /* Live builder directory */
 .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.builder-card-live{position:relative;isolation:isolate;min-height:390px;overflow:hidden;background:#151517;border:3px solid var(--black);box-shadow:var(--shadow-lg)}
-.builder-card-live .builder-cover{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.48;transform:scale(1.01);transition:transform .35s,opacity .35s}
-.builder-card-live::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,8,10,.68) 0%,rgba(8,8,10,.78) 48%,#101012 100%)}
-.builder-card-live:hover .builder-cover{opacity:.62;transform:scale(1.055)}
+.builder-card-live{position:relative;isolation:isolate;min-height:390px;overflow:hidden;background:#151517;border:2px solid rgba(214,177,94,.28);box-shadow:var(--shadow-lg);transform:translateZ(0);transition:transform .32s cubic-bezier(.2,.75,.25,1),border-color .32s,box-shadow .32s}
+.builder-card-live .builder-cover{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.43;transform:scale(1.015);transition:transform .45s cubic-bezier(.2,.75,.25,1),opacity .4s,filter .4s;filter:brightness(.72) saturate(.82)}
+.builder-card-live::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,8,10,.64) 0%,rgba(8,8,10,.72) 48%,rgba(16,16,18,.96) 100%);transition:background .35s}
+.builder-card-live:hover{z-index:5;transform:translateY(-5px) scale(1.025);border-color:#e7c46f;box-shadow:0 16px 38px rgba(0,0,0,.48),0 0 0 1px rgba(231,196,111,.62),0 0 22px rgba(214,177,94,.27),inset 0 0 18px rgba(214,177,94,.08)}
+.builder-card-live:hover .builder-cover{opacity:.67;filter:brightness(.96) saturate(1);transform:scale(1.075)}
+.builder-card-live:hover::after{background:linear-gradient(180deg,rgba(8,8,10,.48) 0%,rgba(8,8,10,.62) 48%,rgba(16,16,18,.94) 100%)}
 .builder-card-live>*:not(.builder-cover){position:relative;z-index:2}
 .builder-card-live .builder-head{align-items:center}
 .builder-card-live .builder-person{display:flex;align-items:center;gap:12px;min-width:0}
 .builder-card-live .builder-person-copy{min-width:0}
 .builder-card-live .builder-person-copy strong{display:block;overflow-wrap:anywhere;font:800 14px var(--display);color:var(--white)}
 .builder-card-live .builder-person-copy small{display:block;margin-top:4px;color:#c4bcae;font:600 10px var(--mono)}
-.builder-rating{display:flex;align-items:baseline;gap:7px;padding:9px 11px;background:rgba(10,10,12,.78);border:1px solid rgba(214,177,94,.5);color:var(--yellow-light);width:max-content}
-.builder-rating strong{font:800 20px var(--display)}
-.builder-rating span{font:600 10px var(--mono);color:#d0c6b4}
 .builder-card-live .card-copy{color:#e2ded5;min-height:62px}
-.builder-card-live .builder-price{padding-top:12px;border-top:1px solid rgba(214,177,94,.25)}
-.builder-card-live .builder-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.builder-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:auto;padding-top:12px;border-top:1px solid rgba(214,177,94,.28)}
+.builder-card-live .builder-price{margin:0;padding:0;border:0;color:var(--yellow-light);font:800 17px var(--display)}
+.builder-rating{display:inline-flex;align-items:baseline;gap:5px;padding:0;border:0;background:transparent;color:#f2d58d;width:max-content;white-space:nowrap;background-image:linear-gradient(100deg,#fff0b5 0%,#e5bd62 45%,#b98536 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px rgba(214,177,94,.2))}
+.builder-rating strong{font:800 17px var(--display);-webkit-text-fill-color:transparent}
+.builder-rating .rating-star{font-size:16px;-webkit-text-fill-color:#e7c46f}
+.builder-card-live .builder-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .builder-card-live .builder-card-actions .button{flex:1;justify-content:center;min-width:110px}
 .builder-sort{min-width:190px}
 .builder-directory-empty{grid-column:1/-1;padding:44px 24px;text-align:center;border:2px dashed var(--border);color:var(--muted);background:rgba(21,21,23,.7)}
 .builder-card-live .badge{background:rgba(10,10,12,.78)}
 @media(max-width:1150px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.grid-4{grid-template-columns:1fr}.builder-card-live{min-height:340px}}
+@media(max-width:620px){.grid-4{grid-template-columns:1fr}.builder-card-live{min-height:340px}.builder-card-live:hover{transform:translateY(-3px) scale(1.01)}.builder-price-row{align-items:flex-start}.builder-rating{font-size:13px}.builder-rating strong{font-size:15px}}
 
 </style>
 </head>
@@ -6768,9 +6771,11 @@ function builderResults() {
           </div>
           <span class="badge ${builder.free?"green":"orange"}">${builder.free?"Свободен":"Занят"}</span>
         </div>
-        <div class="builder-rating"><strong>${rating}</strong><span>/ 10 · ${builder.reviewCount} оценок</span></div>
         <p class="card-copy">${esc(builder.about||"Участник команды MS Builders. Информация о себе пока не добавлена.")}</p>
-        <p class="builder-price">${priceLabel}</p>
+        <div class="builder-price-row">
+          <p class="builder-price">${priceLabel}</p>
+          <div class="builder-rating" aria-label="Рейтинг ${rating} из 10"><span class="rating-star">★</span><strong>${rating}</strong><span>/ 10</span></div>
+        </div>
         <div class="builder-card-actions">
           <a class="button yellow" href="${profileUrl}">Профиль ${icon("arrow",16)}</a>
           <button class="button dark" data-action="new-order" data-builder="${esc(builder.name)}">Заказать</button>
