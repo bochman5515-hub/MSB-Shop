@@ -4911,9 +4911,10 @@ select:focus {
 /* Live builder directory */
 .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .builder-card-live{position:relative;isolation:isolate;min-height:390px;overflow:hidden;background:#151517;border:3px solid var(--black);box-shadow:var(--shadow-lg)}
-.builder-card-live::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--builder-bg);background-size:cover;background-position:center;opacity:.42;transform:scale(1.02);transition:transform .35s,opacity .35s}
-.builder-card-live::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,8,10,.76) 0%,rgba(8,8,10,.86) 48%,#101012 100%)}
-.builder-card-live:hover::before{opacity:.58;transform:scale(1.06)}
+.builder-card-live .builder-cover{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.48;transform:scale(1.01);transition:transform .35s,opacity .35s}
+.builder-card-live::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,8,10,.68) 0%,rgba(8,8,10,.78) 48%,#101012 100%)}
+.builder-card-live:hover .builder-cover{opacity:.62;transform:scale(1.055)}
+.builder-card-live>*:not(.builder-cover){position:relative;z-index:2}
 .builder-card-live .builder-head{align-items:center}
 .builder-card-live .builder-person{display:flex;align-items:center;gap:12px;min-width:0}
 .builder-card-live .builder-person-copy{min-width:0}
@@ -6753,12 +6754,13 @@ function builderResults() {
   if(buildersLoadError)return `<div class="builder-directory-empty">Не удалось загрузить каталог. Попробуйте обновить страницу.</div>`;
   if(!result.length)return `<div class="builder-directory-empty">Пока нет участников с ролью «Билдер» или по вашему запросу ничего не найдено.</div>`;
   return result.map(builder=>{
-    const photo=builder.photo?`--builder-bg:url("${esc(builder.photo)}")`:"";
+    const photo=builder.photo?`<img class="builder-cover" src="${esc(builder.photo)}" alt="" loading="lazy" onerror="this.remove()">`:"";
     const rating=builder.reviewCount?Number(builder.rating).toFixed(1):"—";
     const profileUrl=builder.username?`player.html?username=${encodeURIComponent(builder.username)}`:`player.html?id=${encodeURIComponent(builder.id)}`;
     const priceLabel=builder.price>0?`от ${money(builder.price)}`:"Бюджет уточняется";
     return `
-      <article class="card card-pad builder-card builder-card-live tilt" style="${photo}">
+      <article class="card card-pad builder-card builder-card-live tilt">
+        ${photo}
         <div class="builder-head">
           <div class="builder-person">
             ${builder.avatar?`<img class="avatar" src="${esc(builder.avatar)}" alt="">`:avatar(builder.name,58)}
