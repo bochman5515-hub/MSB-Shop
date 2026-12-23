@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050403">
-<title>Личный кабинет — MS Builders</title>
+<title>ID-карточка — MS Builders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -827,19 +827,267 @@ body{font-family:var(--body);background:#0b0b0d;color:var(--white)}
 @media(max-width:850px){.header-inner{width:calc(100% - 28px);grid-template-columns:1fr auto;min-height:68px}.navigation{grid-column:1/-1;grid-row:2;overflow-x:auto;justify-content:flex-start;margin-bottom:10px}.header-actions{grid-column:2;grid-row:1}.wrap{width:calc(100% - 28px)!important;margin:22px auto 50px!important}.account-shell{grid-template-columns:1fr}.account-sidebar{position:static}.idc{min-height:0}.idc-skin{min-height:360px}.idc-skin-view{min-height:350px}}
 @media(max-width:560px){.header-inner{grid-template-columns:1fr auto}.site-header .brand{font-size:14px}.brand-symbol{width:36px;height:36px}.header-actions .account-button{min-height:42px;padding:0 9px;font-size:11px}.header-avatar{width:24px;height:24px}.navigation a{min-height:36px;padding:0 10px}.account-sidebar,.account-panel{padding:14px}.account-nav{grid-template-columns:1fr 1fr}.account-nav-btn{padding:11px 9px;font-size:10px}.idc{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px}.idc-skin{width:min(58%,210px);height:300px;min-height:300px;justify-self:center}.idc-skin-view{min-height:292px}.idc-top{gap:10px;flex-wrap:wrap}.idc-nick{font-size:clamp(20px,7vw,32px)}.idc-status{font-size:10px}.build-slots,.stats-grid{grid-template-columns:1fr 1fr}}
 
+
+/* ======================================================
+   V4 — точное выравнивание под основной шаблон MS Builders
+   ====================================================== */
+:root{
+  --bg:#0b0b0d;--panel:#151517;--panel-light:#202023;
+  --white:#f5f0e6;--yellow:#d6b15e;--orange:#b88a43;
+  --black:#050506;--muted:#a69d8e;
+  --display:"Unbounded","Impact",sans-serif;
+  --body:"Manrope",sans-serif;
+  --mono:"JetBrains Mono",monospace;
+}
+html{scroll-padding-top:90px}
+body{
+  margin:0!important;padding:0!important;min-height:100vh;
+  font-family:var(--body)!important;color:var(--white)!important;
+  background:#0b0b0d!important;overflow-x:hidden;
+}
+.site-header{
+  position:relative!important;inset:auto!important;width:100%;
+  min-height:76px;background:rgba(11,11,13,.96)!important;
+  border-bottom:1px solid rgba(214,177,94,.2)!important;
+  box-shadow:none!important;backdrop-filter:blur(18px);
+}
+.header-inner{
+  width:min(calc(100% - 64px),1680px)!important;
+  height:76px!important;min-height:76px!important;
+  margin:0 auto!important;padding:0!important;
+  display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:24px!important;
+  grid-template-columns:none!important;
+}
+.site-header .brand{
+  flex:0 0 210px;display:flex!important;justify-content:flex-start!important;
+  align-items:center;gap:12px;margin:0!important;
+  color:var(--white);font:800 14px var(--display)!important;
+  white-space:nowrap;
+}
+.brand-symbol{
+  width:42px!important;height:42px!important;flex:none;
+  display:grid;place-items:center;background:#17140f!important;
+  color:#f0d58d!important;border:2px solid rgba(214,177,94,.65)!important;
+  box-shadow:inset 0 0 14px rgba(214,177,94,.08)!important;
+  font:800 22px var(--display);
+}
+.navigation{
+  position:relative!important;inset:auto!important;
+  display:flex!important;flex:0 1 auto!important;width:max-content!important;
+  max-width:calc(100% - 420px);margin:0 auto!important;
+  padding:6px!important;gap:7px!important;
+  align-items:center!important;justify-content:center!important;
+  flex-direction:row!important;overflow:visible!important;
+  background:rgba(255,255,255,.035)!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  border-bottom:1px solid rgba(255,255,255,.12)!important;
+}
+.navigation a.nav-link{
+  position:relative;z-index:1;display:inline-flex!important;
+  min-height:40px!important;padding:0 12px!important;
+  align-items:center;justify-content:center;
+  background:#2b2e37!important;color:#e8e9f0!important;
+  border:2px solid #17181d!important;border-radius:0!important;
+  box-shadow:inset 3px 3px 0 rgba(255,255,255,.12),
+             inset -3px -3px 0 rgba(0,0,0,.38),
+             0 0 0 1px rgba(255,255,255,.07)!important;
+  font:800 11px var(--body)!important;white-space:nowrap;
+  text-shadow:0 2px 0 rgba(0,0,0,.35);
+  transition:transform .16s ease,color .16s ease,background .16s ease;
+}
+.navigation a.nav-link:hover{
+  background:#373b47!important;color:#fff!important;transform:translateY(-1px);
+}
+.navigation a.nav-link.active{background:#2b2e37!important;color:#e8e9f0!important}
+.header-actions{
+  flex:0 0 210px;display:flex!important;justify-content:flex-end!important;
+  align-items:center;gap:12px;
+}
+.header-actions .account-button{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  gap:10px;min-height:56px!important;padding:8px 18px!important;
+  max-width:220px;border:1px solid rgba(255,231,170,.5)!important;
+  border-radius:0!important;background:linear-gradient(135deg,#f0d58d,#d6b15e)!important;
+  color:#17130b!important;box-shadow:0 5px 0 #725326,0 8px 18px rgba(0,0,0,.25)!important;
+  font:800 12px var(--display)!important;
+}
+.header-avatar{
+  width:27px;height:27px;display:grid;place-items:center;flex:none;
+  overflow:hidden;border:1px solid rgba(0,0,0,.4);background:#29251d;
+  color:#f0d58d;font:800 10px var(--mono);
+}
+.header-avatar img{width:100%;height:100%;object-fit:cover}
+.wrap{
+  width:min(calc(100% - 64px),1536px)!important;
+  max-width:1536px!important;margin:25px auto 70px!important;
+  padding:0!important;
+}
+.account-page{width:100%;margin:0!important;padding:0!important}
+.account-page>.sub{display:none!important}
+.id-card-heading{
+  display:block!important;margin:0 0 14px!important;
+  color:#f5f0e6!important;text-align:left!important;
+  font:800 clamp(25px,2.1vw,38px) var(--display)!important;
+  letter-spacing:-.045em!important;line-height:1.15!important;
+  background:none!important;-webkit-text-fill-color:initial!important;
+}
+.account-shell{
+  display:grid!important;grid-template-columns:247px minmax(0,1fr)!important;
+  gap:25px!important;align-items:start!important;
+}
+.account-sidebar{
+  position:sticky;top:95px;width:100%;min-width:0;
+  padding:16px!important;background:#111113!important;
+  border:1px solid rgba(214,177,94,.24)!important;
+  border-radius:0!important;box-shadow:4px 4px 0 #050506!important;
+}
+.sidebar-user{
+  display:flex;align-items:center;gap:12px;padding:0 0 14px!important;
+  border-bottom:1px solid rgba(214,177,94,.2)!important;
+}
+.sidebar-user .avatar{
+  width:52px!important;height:52px!important;flex:none;
+  border-radius:0!important;border:2px solid #c9aa62!important;
+  background:#e9dfc5!important;color:#17130e;
+}
+.sidebar-user-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.sidebar-user-copy strong{font:800 12px var(--display)!important;color:#f5f0e6}
+.sidebar-user-copy span,.sidebar-user-copy small{
+  font:500 10px var(--body)!important;line-height:1.45;color:#a69d8e!important;
+}
+.role-badges{
+  display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 15px!important;
+  padding:0 0 13px!important;border-bottom:1px solid rgba(214,177,94,.2)!important;
+}
+.role-chip{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:23px;padding:3px 7px!important;border-radius:0!important;
+  border:1px solid rgba(214,177,94,.42)!important;
+  background:rgba(214,177,94,.12)!important;color:#e8ca82!important;
+  font:800 8px var(--mono)!important;letter-spacing:.02em;text-transform:uppercase;
+}
+.role-chip-0{background:linear-gradient(120deg,#f0d58d,#c99b43)!important;color:#17120a!important}
+.account-nav{display:grid!important;gap:7px!important;margin:0 0 14px!important}
+.account-nav-btn{
+  display:flex!important;align-items:center;gap:9px;min-height:42px!important;
+  padding:10px 11px!important;border:1px solid #34343a!important;
+  border-radius:0!important;background:#1b1b1e!important;color:#e8e9f0!important;
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,.035),inset -2px -2px 0 rgba(0,0,0,.35)!important;
+  font:800 10px var(--body)!important;text-decoration:none!important;
+}
+.account-nav-btn span{font:800 9px var(--mono)!important;color:#d6b15e!important}
+.account-nav-btn:hover,.account-nav-btn.active{
+  background:linear-gradient(110deg,#f0d58d,#c99b43)!important;
+  color:#17120a!important;border-color:#f0d58d!important;
+  box-shadow:inset 0 -3px 0 #725326!important;
+}
+.account-nav-btn:hover span,.account-nav-btn.active span{color:#3b2a0e!important}
+.staff-link{margin:-2px 0 14px}
+.staff-link .account-nav-btn{border-color:rgba(214,177,94,.4)!important}
+.sidebar-bottom{padding-top:12px!important;border-top:1px solid rgba(214,177,94,.2)!important}
+.sidebar-bottom .email,.sidebar-bottom .joined{
+  font:500 9px var(--body)!important;line-height:1.6;color:#a69d8e!important;
+}
+.logout-btn{
+  width:100%;min-height:42px!important;margin-top:13px!important;
+  border:1px solid rgba(214,177,94,.35)!important;border-radius:0!important;
+  background:#1b1b1e!important;color:#eee9df!important;
+  font:800 10px var(--body)!important;
+}
+.account-main{display:flex;flex-direction:column;gap:20px;min-width:0}
+#accountIdCard{width:100%;margin:0!important}
+.idc-wrap{width:100%!important;container-type:inline-size;filter:drop-shadow(7px 7px 0 #050506)!important}
+.idc{
+  width:100%;min-height:0!important;height:auto!important;
+  grid-template-columns:21% minmax(0,1fr)!important;
+  gap:3.4%!important;padding:3% 3.4%!important;align-items:center!important;
+}
+.idc-skin{
+  width:100%!important;height:auto!important;min-height:0!important;
+  aspect-ratio:.62!important;padding:4px!important;
+}
+.idc-skin-view{
+  width:100%!important;height:100%!important;min-height:0!important;
+  aspect-ratio:auto!important;background:#e9dfc5!important;
+  background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 55%)!important;
+}
+.idc-skin-view canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important}
+.idc-top{align-items:center!important;flex-wrap:nowrap!important}
+.idc-nick{font:800 clamp(25px,2.65vw,45px) var(--display)!important;letter-spacing:-.045em!important;line-height:1.15!important;color:#19191d!important}
+.idc-status{
+  flex:none;background:#c9aa62!important;color:#19191d!important;
+  font:800 clamp(10px,.9vw,14px) var(--mono)!important;
+  letter-spacing:.07em;padding:10px 17px!important;
+}
+.idc-about{
+  min-height:86px!important;padding:14px 16px!important;
+  font:500 clamp(12px,1vw,16px) var(--body)!important;
+}
+.idc-xp{margin-top:0!important}
+.idc-bar{height:28px!important;gap:2px!important;padding:3px!important}
+.idc-bottom{justify-content:space-between!important;align-items:flex-end!important;flex-wrap:nowrap!important}
+.idc-portfolio{
+  display:inline-flex!important;flex:none;min-height:0!important;
+  padding:calc(var(--u) * 1.3) calc(var(--u) * 2.8)!important;
+  gap:calc(var(--u) * 1.2)!important;font-size:clamp(11px,calc(var(--u) * 1.8),20px)!important;
+}
+.idc-code{margin-left:auto}
+.account-panel{
+  margin:0!important;padding:24px!important;background:#11100f!important;
+  border:1px solid rgba(214,177,94,.25)!important;border-radius:0!important;
+  box-shadow:5px 5px 0 #050506!important;
+}
+@media(max-width:1100px){
+ .header-inner{width:calc(100% - 32px)!important;gap:12px!important}
+ .site-header .brand,.header-actions{flex-basis:150px}
+ .navigation{gap:4px!important}
+ .navigation a.nav-link{padding:0 8px!important;font-size:10px!important}
+ .wrap{width:calc(100% - 40px)!important}
+ .account-shell{grid-template-columns:220px minmax(0,1fr)!important;gap:18px!important}
+}
+@media(max-width:850px){
+ .site-header{position:relative!important}
+ .header-inner{height:auto!important;min-height:68px!important;flex-wrap:wrap!important;padding:8px 0!important}
+ .site-header .brand{flex:1 1 auto}
+ .header-actions{flex:0 0 auto}
+ .navigation{order:3;width:100%!important;max-width:100%;overflow-x:auto!important;justify-content:flex-start!important}
+ .wrap{width:calc(100% - 28px)!important;margin:20px auto 48px!important}
+ .account-shell{grid-template-columns:1fr!important}
+ .account-sidebar{position:static}
+ .idc{min-height:0!important}
+}
+@media(max-width:560px){
+ .header-inner{gap:8px!important}
+ .site-header .brand{font-size:12px!important}
+ .brand-symbol{width:36px!important;height:36px!important}
+ .header-actions .account-button{min-height:42px!important;padding:6px 9px!important;font-size:10px!important}
+ .navigation{gap:5px!important;padding:5px!important}
+ .navigation a.nav-link{min-height:34px!important;padding:0 9px!important;font-size:9px!important}
+ .account-sidebar,.account-panel{padding:14px!important}
+ .account-nav{grid-template-columns:1fr 1fr!important}
+ .id-card-heading{font-size:23px!important;margin-bottom:10px!important}
+ .idc{grid-template-columns:minmax(0,1fr)!important;gap:16px!important;padding:22px!important}
+ .idc-skin{width:min(58%,210px)!important;height:300px!important;aspect-ratio:auto!important;min-height:300px!important;justify-self:center}
+ .idc-skin-view{min-height:292px!important}
+ .idc-top{gap:10px!important;flex-wrap:wrap!important}
+ .idc-nick{font-size:clamp(20px,7vw,32px)!important}
+ .idc-bottom{flex-wrap:wrap!important}
+}
+
 </style>
 </head>
 <body><header class="site-header">
   <div class="header-inner">
     <a class="brand" href="index.html#home"><span class="brand-symbol">M</span><span>Msbuilders</span></a>
     <nav class="navigation" aria-label="Главная навигация">
-      <a href="index.html#home">Главная</a>
-      <a href="index.html#builders">Строители</a>
-      <a href="index.html#shop">Магазин</a>
-      <a href="index.html#portfolio">Портфолио</a>
-      <a href="index.html#server">Сервер</a>
-      <a href="chat.html">Чаты</a>
-      <a href="index.html#about">О нас</a>
+      <a href="index.html#home" class="nav-link" data-page="home">Главная</a>
+      <a href="index.html#builders" class="nav-link" data-page="builders">Строители</a>
+      <a href="index.html#shop" class="nav-link" data-page="shop">Магазин</a>
+      <a href="index.html#portfolio" class="nav-link" data-page="portfolio">Портфолио</a>
+      <a href="index.html#server" class="nav-link" data-page="server">Сервер</a>
+      <a href="chat.html" class="nav-link" data-page="chats">Чаты</a>
+      <a href="index.html#about" class="nav-link" data-page="about">О нас</a>
     </nav>
     <div class="header-actions"><a class="button yellow account-button" href="account.html"><span class="header-avatar" id="headerAvatar">MS</span><span id="headerAccountName">Личный кабинет</span></a></div>
   </div>
@@ -864,6 +1112,7 @@ body{font-family:var(--body);background:#0b0b0d;color:var(--white)}
     <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
   </aside>
   <div class="account-main">
+    <h1 class="id-card-heading">ID-КАРТОЧКА</h1>
     <div class="idc-wrap" id="accountIdCard">
       <article class="idc" style="--rank:#c9aa62" aria-label="ID-карточка MS Builders">
         <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat">MS</div><span class="idc-skin-hint">Потяните, чтобы повернуть</span></div></div>
@@ -872,7 +1121,7 @@ body{font-family:var(--body);background:#0b0b0d;color:var(--white)}
           <div class="idc-socials" id="idcSocials"></div>
           <div class="idc-about-row"><p class="idc-about empty" id="idcAbout">Игрок пока ничего не рассказал о себе.</p><div class="idc-badge" title="Уровень профиля"><span>УР.</span><strong id="idcLevel">1</strong></div></div>
           <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ СТРОИТЕЛЬСТВА</span><span class="idc-xp-num" id="idcXpNum">0 XP</span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><p class="idc-xp-next" id="idcXpNext">Привяжите Minecraft, чтобы открыть статистику.</p></div>
-          <div class="idc-bottom"><div class="idc-code"><div class="idc-barcode" id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div></div>
+          <div class="idc-bottom"><a class="button yellow idc-portfolio" href="index.html#portfolio">Портфолио <span aria-hidden="true">→</span></a><div class="idc-code"><div class="idc-barcode" id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div></div>
         </div>
       </article>
     </div>
