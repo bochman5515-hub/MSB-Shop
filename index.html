@@ -5159,7 +5159,8 @@ const pages = [
   ["portfolio", "Портфолио"],
   ["server", "Сервер"],
   ["chats", "Чаты"],
-  ["about", "О нас"]
+  ["about", "О нас"],
+  ["tops", "Топы профилей"]
 ];
 
 const categories = [
@@ -6293,7 +6294,7 @@ function renderHeader() {
     nav.innerHTML =
       '<span class="nav-pill" aria-hidden="true"></span>' +
       pages.map(([key, title]) =>
-        `<a href="#${key}" class="nav-link" data-page="${key}">${title}</a>`
+        `<a href="${key === "tops" ? "tops.html" : "#"+key}" class="nav-link" data-page="${key}">${title}</a>`
       ).join("");
   }
 
@@ -6414,6 +6415,7 @@ function render() {
     server: serverPage,
     chats: chatsPage,
     about: aboutPage,
+    tops: () => `${pageIntro("COMMUNITY / RANKINGS","Топы профилей","Рейтинги игровых профилей и билдеров MS Builders.")}<a class="button yellow" href="tops.html">Открыть топы профилей</a>`,
     profile: profilePage,
     player: playerPage
   };
