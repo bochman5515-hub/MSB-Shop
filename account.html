@@ -1931,6 +1931,118 @@ a.idc-social .idc-social-icon {
   a.idc-social .idc-social-icon { width: 19px !important; height: 19px !important; flex-basis: 19px !important; }
 }
 </style>
+<style>
+/* ======================================================
+   КАБИНЕТ — ДИЗАЙН ПЕРЕНЕСЁН ИЗ msbuilders-black-gold
+   Дашборд, карточки, кнопки, вкладки-чипы и поля — по
+   тем же токенам и классам основного шаблона.
+   ====================================================== */
+.account-page .account-shell{display:grid!important;grid-template-columns:265px minmax(0,1fr)!important;gap:28px!important;align-items:start!important}
+.account-page .account-sidebar{position:sticky!important;top:100px!important;width:100%!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:16px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.account-page .sidebar-user-card,.account-page .sidebar-bottom{padding:18px!important;background:var(--panel)!important;border:3px solid var(--black)!important;border-radius:3px!important;box-shadow:var(--shadow)!important}
+.account-page .sidebar-user{padding:0 0 16px!important;border-bottom:2px solid #2a2722!important;gap:14px!important}
+.account-page .sidebar-user .avatar{width:56px!important;height:56px!important;flex:0 0 56px!important;border-radius:0!important;border:3px solid var(--black)!important;box-shadow:var(--shadow-sm)!important}
+.account-page .sidebar-user-copy strong{font:700 14px var(--display)!important;color:var(--white)!important;line-height:1.35!important}
+.account-page .sidebar-user-copy span,.account-page .sidebar-user-copy small{font:600 12px var(--body)!important;color:var(--muted)!important;line-height:1.5!important}
+.account-page .role-badges{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:14px 0 0!important;padding:0!important;border:0!important}
+.account-page .role-chip{display:inline-flex!important;align-items:center;min-height:26px!important;padding:4px 9px!important;background:var(--panel-light)!important;color:var(--yellow)!important;border:2px solid var(--black)!important;box-shadow:2px 2px 0 var(--black)!important;font:800 10px var(--mono)!important;letter-spacing:.04em!important;text-transform:uppercase}
+.account-page .role-chip-0{background:var(--yellow)!important;color:var(--black)!important}
+.account-page .account-nav{display:flex!important;flex-direction:column!important;gap:9px!important;margin:0!important;padding:0!important}
+.account-page .account-nav-btn{display:flex!important;align-items:center;gap:12px;width:100%;min-height:48px!important;padding:12px 15px!important;background:var(--panel-light)!important;color:var(--white)!important;border:2px solid var(--black)!important;border-radius:0!important;box-shadow:var(--shadow-sm)!important;font:800 13px var(--body)!important;text-align:left;text-decoration:none!important;cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s,color .12s}
+.account-page .account-nav-btn span{font:700 11px var(--mono)!important;color:var(--yellow)!important}
+.account-page .account-nav-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--black)!important;background:var(--white)!important;color:var(--black)!important}
+.account-page .account-nav-btn:hover span{color:var(--black)!important}
+.account-page .account-nav-btn.active{background:var(--yellow)!important;color:var(--black)!important;box-shadow:var(--shadow-sm)!important;transform:none}
+.account-page .account-nav-btn.active span{color:var(--black)!important}
+.account-page .sidebar-bottom{display:flex!important;flex-direction:column!important;gap:6px!important}
+.account-page .sidebar-bottom .email,.account-page .sidebar-bottom .joined{font:500 12px var(--mono)!important;color:var(--muted)!important;overflow-wrap:anywhere;line-height:1.5!important}
+.account-page .logout-btn{width:100%!important;min-height:44px!important;margin-top:10px!important;background:var(--panel-light)!important;color:var(--white)!important;border:3px solid var(--black)!important;border-radius:3px!important;box-shadow:var(--shadow-sm)!important;font:800 13px var(--body)!important}
+.account-page .logout-btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--black)!important}
+
+.account-page .account-main{display:flex!important;flex-direction:column!important;gap:24px!important;min-width:0!important}
+.account-page .account-panel{margin:0!important;padding:clamp(20px,2.2vw,35px)!important;background:var(--panel)!important;border:3px solid var(--black)!important;border-radius:3px!important;box-shadow:var(--shadow)!important}
+.account-page .panel-heading{margin:0 0 28px!important}
+.account-page .panel-heading>span{display:inline-flex!important;margin-bottom:14px;padding:6px 10px;background:var(--panel-light);border:2px solid var(--black);font:700 11px var(--mono)!important;letter-spacing:.06em;color:var(--yellow)!important}
+.account-page .panel-heading h2{margin:0 0 10px!important;font:400 clamp(22px,2.4vw,34px) var(--display)!important;letter-spacing:-.02em!important;line-height:1.3!important;text-transform:uppercase;color:var(--white)!important}
+.account-page .panel-heading p{margin:0!important;font:400 15px var(--body)!important;line-height:1.7!important;color:var(--muted)!important}
+
+.account-page .minecraft-link,.account-page .minecraft-stats,.account-page .xp-stats,.account-page .build-gallery,.account-page .skin-preview{margin:0 0 22px!important;padding:22px!important;background:var(--panel-light)!important;border:2px solid var(--black)!important;border-radius:3px!important;box-shadow:var(--shadow-sm)!important}
+.account-page .section-title{margin:0 0 16px!important;font:700 17px var(--display)!important;line-height:1.5!important;letter-spacing:-.02em;text-transform:uppercase;color:var(--white)!important}
+.account-page label{display:block;margin-bottom:8px;font:700 12px var(--mono)!important;color:var(--muted)!important}
+.account-page .hint{font:500 12px var(--body);line-height:1.6;color:var(--muted)}
+.account-page .hint code{font-family:var(--mono);color:var(--yellow)}
+.account-page .link-status{font:700 14px var(--body)!important}
+.account-page .link-code{font:700 26px var(--display)!important;color:var(--yellow)!important;letter-spacing:.06em}
+.account-page .code-box{background:var(--panel)!important;border:2px dashed var(--yellow)!important;border-radius:0!important}
+.account-page .code-label{font:700 11px var(--mono)!important;color:var(--muted)!important}
+
+.account-page .stats-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+.account-page .stat-card{min-width:0;padding:16px!important;background:var(--panel)!important;border:2px solid var(--black)!important;border-radius:0!important;box-shadow:3px 3px 0 var(--black)!important}
+.account-page .stat-card span{display:block;font:700 10px var(--mono)!important;color:var(--muted)!important;letter-spacing:.06em!important;text-transform:uppercase}
+.account-page .stat-card strong{display:block;margin:10px 0 6px!important;font:700 clamp(16px,1.5vw,22px) var(--display)!important;color:var(--yellow)!important;overflow-wrap:anywhere}
+.account-page .stat-card small{display:block;font:500 12px var(--body)!important;color:var(--muted)!important}
+.account-page .xp-stats .stat-card strong{color:var(--yellow)!important}
+.account-page .stats-progress{margin-top:18px}
+.account-page .stats-progress>div:first-child{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font:600 12px var(--mono)!important;color:var(--muted)!important}
+.account-page .stats-progress b{font-family:var(--mono)!important;color:var(--yellow)!important}
+.account-page .stats-track{height:14px!important;background:#0b0b0d!important;border:2px solid var(--black)!important;border-radius:0!important}
+.account-page .stats-track i{background:var(--yellow)!important;border-radius:0!important}
+.account-page .xp-stats .stats-track i{background:var(--yellow)!important}
+
+.account-page .skin-preview{align-items:center}
+.account-page .skin-viewer-wrap{border:2px solid var(--black);border-radius:0!important}
+.account-page .skin-controls .btn{min-height:38px;padding:0 14px;font-size:12px}
+
+.account-page .build-slots{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.account-page .build-slot{min-width:0;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--panel)!important;border:2px solid var(--black)!important;border-radius:0!important;box-shadow:3px 3px 0 var(--black)!important}
+.account-page .build-slot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin:0!important;border:2px solid var(--black);border-radius:0!important;background:#0b0b0d}
+.account-page .build-slot input{padding:8px!important;font:600 11px var(--mono)!important;color:var(--muted)!important;background:#0b0b0d!important;box-shadow:none!important}
+.account-page .build-slot .btn{width:100%;min-height:38px;padding:0 8px;font-size:11px}
+.account-page .build-slot .hint{margin:0}
+.account-page .build-slot-empty{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed #525260;font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.account-page .builder-status-card{display:flex!important;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 22px!important;padding:18px!important;background:var(--panel-light)!important;border:2px solid var(--black)!important;border-radius:3px!important;box-shadow:var(--shadow-sm)!important}
+.account-page .builder-status-card>div{flex:1;min-width:180px}
+.account-page .builder-status-card b{font:700 14px var(--display)!important;color:var(--white)}
+.account-page .builder-status-card p{margin:6px 0 0!important}
+.account-page .builder-status-card select{width:auto!important;min-width:170px!important;padding:12px!important}
+
+.account-page .orders-empty{display:grid;gap:10px;justify-items:start;padding:28px;background:var(--panel-light);border:2px dashed #525260}
+.account-page .orders-empty strong{font:700 16px var(--display);color:var(--white);text-transform:uppercase}
+.account-page .orders-empty p{margin:0;font-size:14px;line-height:1.7;color:var(--muted)}
+
+.account-page .profile-settings{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.account-page .profile-identity{padding:0!important;border:0!important;background:none!important;margin:0 0 16px!important}
+.account-page .settings-builds{margin:24px 0 0!important}
+.account-page .actions .btn.primary{min-width:200px}
+
+.account-page input:not([type="file"]),.account-page textarea,.account-page select{width:100%;padding:13px 14px!important;background:#17171b!important;color:var(--white)!important;border:2px solid #525260!important;border-radius:2px!important;box-shadow:var(--shadow-sm)!important;font:500 14px var(--body)!important;outline:none}
+.account-page input[type="file"]{font:500 13px var(--body);color:var(--muted)}
+.account-page input:focus,.account-page textarea:focus,.account-page select:focus{border-color:var(--yellow)!important;box-shadow:var(--shadow-sm),0 0 0 3px rgba(214,177,94,.18)!important}
+.account-page .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:12px 18px;background:var(--panel-light);color:var(--white);border:3px solid var(--black);border-radius:3px;box-shadow:var(--shadow-sm);font:800 13px var(--body);text-decoration:none;cursor:pointer;transition:transform .1s,box-shadow .1s,background .12s}
+.account-page .btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--black)}
+.account-page .btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
+.account-page .btn.primary{background:var(--yellow);color:var(--black)}
+.account-page .btn:disabled{opacity:.45;cursor:not-allowed}
+
+@media(max-width:1100px){
+  .account-page .account-shell{grid-template-columns:230px minmax(0,1fr)!important}
+  .account-page .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:850px){
+  .account-page .account-shell{grid-template-columns:1fr!important}
+  .account-page .account-sidebar{position:static!important}
+  .account-page .account-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .account-page .sidebar-bottom{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
+  .account-page .logout-btn{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .account-page .account-nav{grid-template-columns:1fr!important}
+  .account-page .build-slots{grid-template-columns:1fr!important}
+  .account-page .panel-heading h2{font-size:22px!important}
+  .account-page .account-panel{padding:16px!important}
+}
+.account-page [hidden]{display:none!important}
+</style>
 </head>
 <body><header class="site-header">
   <div class="header-inner">
@@ -1961,9 +2073,9 @@ a.idc-social .idc-social-icon {
     <nav class="account-nav" aria-label="Разделы профиля">
       <button type="button" class="account-nav-btn active" data-panel="playerPanel"><span>01</span> Статистика игрока</button>
       <button type="button" class="account-nav-btn" data-panel="builderPanel" id="builderNav" hidden><span>02</span> Информация билдера</button>
-      <button type="button" class="account-nav-btn" data-panel="builderJoinPanel" id="builderJoinNav" hidden><span>02</span> Стать билдером</button>
-      <button type="button" class="account-nav-btn" data-panel="settingsPanel"><span>03</span> Настройки профиля</button>
-      <a class="account-nav-btn chat-nav-btn" href="chat.html"><span>04</span> Чаты</a>
+      <button type="button" class="account-nav-btn" data-panel="ordersPanel" id="ordersNav"><span>03</span> Мои заказы</button>
+      <button type="button" class="account-nav-btn" data-panel="settingsPanel"><span>04</span> Настройки профиля</button>
+      <a class="account-nav-btn chat-nav-btn" href="chat.html"><span>05</span> Чаты</a>
     </nav>
     <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
   </aside>
@@ -1987,13 +2099,14 @@ a.idc-social .idc-social-icon {
       <section class="minecraft-stats" id="minecraftStats" hidden><h2 class="section-title">Статистика Minecraft</h2><div class="stats-grid"><div class="stat-card"><span>PlayerPoints</span><strong id="statPoints">—</strong><small>Основная валюта сервера</small></div><div class="stat-card"><span>Баланс Vault</span><strong id="statVault">—</strong><small>Экономика сервера</small></div><div class="stat-card"><span>Время на сервере</span><strong id="statPlaytime">—</strong><small id="statPlaytimeNote">—</small></div><div class="stat-card"><span>Достижения</span><strong id="statAdvancements">—</strong><small id="statAdvancementsNote">—</small></div></div><div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div><div class="hint" id="statsUpdated"></div></section>
       <section class="xp-stats" id="builderXpSection" hidden><h2 class="section-title">Опыт сообщества</h2><div class="stats-grid"><div class="stat-card"><span>Уровень</span><strong id="builderXpLevel">—</strong><small id="builderXpRank">Ранг Discord</small></div><div class="stat-card"><span>Постоянный опыт</span><strong id="builderXpTotal">—</strong><small>XP</small></div><div class="stat-card"><span>До следующего уровня</span><strong id="builderXpRemaining">—</strong><small>Опыт до повышения</small></div><div class="stat-card"><span>Недельный опыт</span><strong id="builderXpWeekly">—</strong><small id="builderXpPlace">Место в рейтинге: —</small></div></div><div class="stats-progress"><div><span id="builderXpProgressLabel">Прогресс уровня</span><b id="builderXpProgressText">—</b></div><div class="stats-track"><i id="builderXpProgressBar"></i></div></div><div class="hint" id="builderXpStatus">Загрузка опыта…</div></section>
       <div class="skin-preview" id="minecraftSkinBox" hidden><div class="skin-viewer-wrap"><canvas id="minecraftSkinCanvas" aria-label="Интерактивная 3D-модель скина Minecraft"></canvas></div><span id="minecraftSkinLabel">Скин привязанного игрока</span><div class="skin-controls"><button class="btn" type="button" id="skinRotate">Автовращение: выкл.</button><button class="btn" type="button" id="skinReset">Сбросить вид</button></div><div class="hint" id="skinViewerStatus">Загрузка 3D-модели…</div></div>
+      <section class="build-gallery" id="prideSection"><h2 class="section-title">Постройки гордости</h2><p class="hint">Три постройки, которыми вы гордитесь. Фотографии загружаются в настройках профиля.</p><div class="build-slots" id="prideShowcase"></div></section>
     </section>
     <section class="account-panel" id="builderPanel">
       <div class="panel-heading"><span>BUILDER / PROFILE</span><h2>Информация билдера</h2><p>Портфолио работ и текущая доступность для заказов.</p></div>
       <div class="builder-status-card"><div><b>Статус для заказчиков</b><p class="hint">Укажите, готовы ли вы сейчас принимать новые проекты.</p></div><select id="builderStatus"><option value="available">Свободен</option><option value="busy">Занят</option></select><button class="btn primary" id="saveBuilderStatus" type="button">Сохранить статус</button></div>
       <section class="build-gallery" id="buildGallery"><h2 class="section-title">Мои работы</h2><p class="hint">До 3 фотографий в формате PNG, JPG или WEBP. Каждая фотография автоматически сжимается до 1 МБ.</p><div class="build-slots" id="buildSlots"></div></section>
     </section>
-    <section class="account-panel" id="builderJoinPanel"><div class="panel-heading"><span>MSB / BUILDERS</span><h2>Станьте частью команды</h2><p>Получите роль билдера, чтобы публиковать работы и показывать доступность для заказов.</p></div><a class="btn primary" href="chat.html">Подать заявку в чат</a></section>
+    <section class="account-panel" id="ordersPanel"><div class="panel-heading"><span>ORDERS / MY</span><h2>Мои заказы</h2><p>Заказы, которые вы оформили у строителей, и их статусы.</p></div><div class="orders-empty"><strong>Заказов пока нет</strong><p>Когда вы оформите заказ у строителя, он появится в этом разделе.</p></div></section>
     <section class="account-panel" id="settingsPanel">
       <div class="panel-heading"><span>ACCOUNT / SETTINGS</span><h2>Настройки профиля</h2><p>Изменение публичного имени, адреса страницы и описания.</p></div>
       <div class="profile-identity"><div><div class="hint">Email виден только вам и не публикуется в профиле.</div></div></div>
@@ -2025,7 +2138,7 @@ a.idc-social .idc-social-icon {
             <label class="field"><span>Адрес ссылки 3</span><input id="customLink3Url" maxlength="300" placeholder="https://..."></label>
           </div>
         </div>
-      </div><div class="actions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
+      </div><div class="actions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form><section class="build-gallery settings-builds" id="settingsBuildSection"><h2 class="section-title">Постройки гордости</h2><p class="hint">До 3 фотографий в формате PNG, JPG или WEBP. Каждая фотография автоматически сжимается до 1 МБ. Загрузка сохраняется сразу.</p><div class="build-slots" id="settingsBuildSlots"></div></section>
     </section>
   </div>
 </div>
@@ -2194,9 +2307,7 @@ async function loadBuilderRole(){
   const isSupport=roleSet.has("support")||isAdmin;
   isBuilder=roleSet.has("architect")||isAdmin;
   $("builderNav").hidden=!isBuilder;
-  $("builderJoinNav").hidden=isBuilder;
   $("builderPanel").hidden=!isBuilder;
-  $("builderJoinPanel").hidden=isBuilder;
   $("sidebarRole").textContent=isAdmin?"Администратор MS Builders":isSupport?"Поддержка MS Builders":isBuilder?"Билдер MS Builders":"Участник MS Builders";
   const labels=["Участник"];
   if(linkedMinecraftNick) labels.push("Игрок");
@@ -2423,15 +2534,26 @@ const url=data.username?`${location.origin}/player.html?username=${encodeURIComp
 
 }
 function renderBuildSlots(){
-  const host=$("buildSlots"); host.innerHTML="";
   const photos=Array.isArray(profile?.build_photos)?profile.build_photos:[];
+  fillBuildSlots($("buildSlots"),photos,true);
+  fillBuildSlots($("settingsBuildSlots"),photos,true);
+  fillBuildSlots($("prideShowcase"),photos,false);
+}
+function fillBuildSlots(host,photos,editable){
+  if(!host) return;
+  host.innerHTML="";
   for(let i=0;i<3;i++){
     const key=photos[i]||""; const slot=document.createElement("div"); slot.className="build-slot";
     if(key){const img=document.createElement("img");img.src=window.MSBFiles.url(key);img.alt="Постройка "+(i+1);slot.appendChild(img)}
-    const input=document.createElement("input");input.type="file";input.accept="image/png,image/jpeg,image/webp";input.setAttribute("aria-label","Фотография постройки "+(i+1));
-    input.addEventListener("change",()=>replaceBuildPhoto(i,input));slot.appendChild(input);
-    if(key){const del=document.createElement("button");del.type="button";del.className="btn";del.textContent="Удалить фото";del.addEventListener("click",()=>deleteBuildPhoto(i,del));slot.appendChild(del)}
-    const label=document.createElement("div");label.className="hint";label.textContent=key?"Фото загружено":"Свободное место";slot.appendChild(label);host.appendChild(slot);
+    if(editable){
+      const input=document.createElement("input");input.type="file";input.accept="image/png,image/jpeg,image/webp";input.setAttribute("aria-label","Фотография постройки "+(i+1));
+      input.addEventListener("change",()=>replaceBuildPhoto(i,input));slot.appendChild(input);
+      if(key){const del=document.createElement("button");del.type="button";del.className="btn";del.textContent="Удалить фото";del.addEventListener("click",()=>deleteBuildPhoto(i,del));slot.appendChild(del)}
+      const label=document.createElement("div");label.className="hint";label.textContent=key?"Фото загружено":"Свободное место";slot.appendChild(label);
+    }else if(!key){
+      const empty=document.createElement("div");empty.className="build-slot-empty";empty.textContent="Свободно";slot.appendChild(empty);
+    }
+    host.appendChild(slot);
   }
 }
 async function compressBuildPhoto(file){
@@ -2465,7 +2587,7 @@ async function deleteBuildPhoto(index,button){
     renderBuildSlots();message("Фотография удалена.","success");
   }catch(error){button.disabled=false;message("Не удалось удалить фотографию: "+error.message,"error")}
 }
-try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;if(isBuilder)renderBuildSlots();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
+try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;renderBuildSlots();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{
 const file=$("avatarFile").files[0];if(!file)return;
 if(file.size>10*1024*1024){message("Исходный файл больше 10 МБ. Выберите изображение поменьше.","error");$("avatarFile").value="";return}
