@@ -11,6 +11,12 @@
 .profile-social-links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
 .profile-social-links a{display:inline-flex;align-items:center;min-height:36px;padding:8px 13px;border:2px solid #19191d;color:#fff;text-decoration:none;font:800 11px Oxanium,Arial,sans-serif;letter-spacing:.04em;box-shadow:inset -3px -3px 0 #0004,inset 3px 3px 0 #fff4}
 .profile-social-links a:hover{transform:translateY(-2px)}
+
+.profile-follow-row{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.profile-follow-count{display:inline-flex;align-items:center;min-height:38px;padding:8px 13px;border:1px solid #d9a44188;color:#e9c36f;background:#d9a44112;font-size:12px}
+.profile-follow-button{cursor:pointer;background:#d9a441;color:#17130d;border:1px solid #f0d58d;font-weight:800}
+.profile-follow-button.is-following{background:#1b1b1e;color:#e9c36f;border-color:#d9a44188}
+
 </style></head><body><main class="wrap"><a class="brand" href="index.html"><span class="mark">MS</span><span class="brandname">MS BUILDERS</span></a><section class="card" id="profile"><div class="notice">Загружаем профиль…</div></section><div class="foot"><a href="index.html">MS Builders — главная</a></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
 <script>
@@ -36,11 +42,54 @@ const meta=document.createElement("div");meta.className="meta";
 const joined=document.createElement("span");joined.className="pill";joined.textContent="В MS Builders с "+new Date(data.created_at).toLocaleDateString("ru-RU");meta.appendChild(joined);
 if(stats){const mc=document.createElement("span");mc.className="pill";mc.textContent="Minecraft: "+stats.minecraft_username+" · подтверждён";meta.appendChild(mc)}
 else if(data.minecraft_username){const mc=document.createElement("span");mc.className="pill";mc.textContent="Minecraft: "+data.minecraft_username;meta.appendChild(mc)}
-const actions=document.createElement("div");actions.className="actions";const link=document.createElement("a");link.className="btn";link.href="auth.html";link.textContent="Создать аккаунт";actions.appendChild(link);
+const actions=document.createElement("div");actions.className="actions";
+const followRow=document.createElement("div");followRow.className="profile-follow-row";
+let directoryRecord=null;
+try{
+  const {data:directoryData}=await db.from("public_profile_directory").select("profile_level,follower_count").eq("id",data.id).maybeSingle();
+  directoryRecord=directoryData||null;
+}catch{}
+const level=document.createElement("span");level.className="pill";level.textContent="Уровень "+(Number(directoryRecord?.profile_level)||1);meta.appendChild(level);
+const followerCount=document.createElement("span");followerCount.className="profile-follow-count";followerCount.textContent="★ "+(Number(directoryRecord?.follower_count)||0)+" подписчиков";followRow.appendChild(followerCount);
+const {data:authResult}=await db.auth.getSession();
+const viewer=authResult?.session?.user||null;
+if(viewer&&viewer.id!==data.id){
+  let isFollowing=false;
+  try{
+    const {data:followData}=await db.from("profile_favorites").select("profile_id").eq("follower_id",viewer.id).eq("profile_id",data.id).maybeSingle();
+    isFollowing=!!followData;
+  }catch{}
+  const followButton=document.createElement("button");followButton.type="button";followButton.className="btn profile-follow-button"+(isFollowing?" is-following":"");
+  followButton.textContent=isFollowing?"★ В избранном":"☆ В избранное";
+  followButton.addEventListener("click",async()=>{
+    followButton.disabled=true;
+    try{
+      if(isFollowing){
+        const {error}=await db.from("profile_favorites").delete().eq("follower_id",viewer.id).eq("profile_id",data.id);if(error)throw error;
+        isFollowing=false;
+      }else{
+        const {error}=await db.from("profile_favorites").insert({follower_id:viewer.id,profile_id:data.id});if(error)throw error;
+        isFollowing=true;
+      }
+      followButton.textContent=isFollowing?"★ В избранном":"☆ В избранное";
+      followButton.classList.toggle("is-following",isFollowing);
+      const {data:updatedDirectory}=await db.from("public_profile_directory").select("follower_count").eq("id",data.id).maybeSingle();
+      followerCount.textContent="★ "+(Number(updatedDirectory?.follower_count)||0)+" подписчиков";
+    }catch(error){alert("Не удалось изменить избранное: "+error.message)}
+    finally{followButton.disabled=false}
+  });
+  followRow.appendChild(followButton);
+}else if(!viewer){
+  const signIn=document.createElement("a");signIn.className="btn";signIn.href="auth.html";signIn.textContent="Войти, чтобы добавить в избранное";followRow.appendChild(signIn);
+}
+actions.appendChild(followRow);
+const shareButton=document.createElement("button");shareButton.type="button";shareButton.className="btn";shareButton.textContent="Скопировать ссылку";
+shareButton.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);shareButton.textContent="Ссылка скопирована"}catch{shareButton.textContent="Скопируйте адрес из строки браузера"}});
+actions.appendChild(shareButton);
 const {data:staffRoles}=await db.from("public_profile_staff_roles").select("role").eq("user_id",data.id);
 const roleLabels={support:"Поддержка",manager:"Менеджер",architect:"Архитектор"};
 (staffRoles||[]).forEach(r=>{const badge=document.createElement("span");badge.className="pill role";badge.textContent=roleLabels[r.role]||r.role;meta.appendChild(badge)});
-root.append(avatar,name,handle,bio,meta);
+root.append(avatar,name,handle,bio,meta,actions);
 const publicLinks=data.profile_links&&typeof data.profile_links==="object"?data.profile_links:{};
 const socialDefs=[
   {key:"telegram",label:"TELEGRAM",color:"#2aabee",hosts:["t.me","telegram.me"],base:"https://t.me/"},
