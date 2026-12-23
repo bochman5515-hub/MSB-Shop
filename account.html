@@ -2042,6 +2042,34 @@ a.idc-social .idc-social-icon {
   .account-page .account-panel{padding:16px!important}
 }
 .account-page [hidden]{display:none!important}
+/* v2 — геометрия ID-карточки и левой панели по эталону msbuilders-black-gold (1918px) */
+
+
+
+@media (min-width:851px){
+main.wrap{width:min(calc(100% - 72px),1650px)!important;max-width:1650px!important}
+section.account-page .account-shell{grid-template-columns:265px minmax(0,1fr)!important;width:100%!important}
+section.account-page .account-sidebar{width:265px!important;max-width:100%!important;justify-self:stretch!important}
+}
+section.account-page .sidebar-user-copy strong{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:13px!important;line-height:1.3!important}
+section.account-page .sidebar-user-copy span,section.account-page .sidebar-user-copy small{white-space:normal!important;font-size:11px!important}
+section.account-page .role-badges{gap:5px!important}
+section.account-page .role-chip{font-size:9px!important;min-height:24px!important;padding:3px 7px!important}
+section.account-page .account-nav-btn{min-height:46px!important}
+@media (min-width:1101px){section.account-page .idc{min-height:calc(var(--u) * 43)!important;height:auto!important}}
+@media (min-width:1101px){section.account-page .idc-skin{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:.62!important;max-height:none!important}}
+@media (max-width:1100px){section.account-page .idc{min-height:0!important;height:auto!important}}
+
+section.account-page .idc-body{justify-content:center!important;gap:calc(var(--u) * 1.5)!important}
+section.account-page .idc-socials{min-height:0!important;margin:0!important}
+section.account-page .idc-about{min-height:calc(var(--u) * 8.5)!important;margin:0!important}
+section.account-page .idc-xp{margin-top:0!important}
+section.account-page .idc-bar{height:calc(var(--u) * 2.2)!important;min-height:0!important}
+
+section.account-page .account-nav,section.account-page .account-nav-btn,section.account-page .sidebar-bottom,section.account-page .sidebar-user-card{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+section.account-page .idc-skin-view{height:100%!important;min-height:0!important}
+section.account-page a.idc-social{font-size:clamp(11px,calc(var(--u) * 1.15),14px)!important;padding:calc(var(--u) * .65) calc(var(--u) * 1.3)!important}
+section.account-page a.idc-social.custom-social{background:#8f6a2e!important;color:#fff3e2!important}
 </style>
 </head>
 <body><header class="site-header">
@@ -2232,7 +2260,7 @@ function renderIdCardLinks(links) {
   (Array.isArray(links?.custom)?links.custom:[]).slice(0,3).forEach(item=>{
     const href=normalizeCustomProfileUrl(item?.url);
     const label=String(item?.label||"").trim().slice(0,24);
-    if(href&&label) entries.push({label,url:href,color:"#393943",custom:true});
+    if(href&&label) entries.push({label,url:href,color:"#8f6a2e",custom:true});
   });
   if(!entries.length) {
     const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Соцсети не указаны";host.appendChild(empty);return;
@@ -2242,6 +2270,7 @@ function renderIdCardLinks(links) {
     discord:[".##...##.","#########","##.###.##","##.###.##","#########",".##.#.##.","..#...#.."],
     youtube:[".#####.","#######","##.####","##..###","##.####","#######",".#####."],
     patreon:["#...####.","#..######","#.#######","#.#######","#.#######","#..######","#...####.","#........"],
+    custom:[".........","##.....##","#.#####.#","#.#####.#",".#.....#.","##.....##","........."],
     boosty:["...####.","..####..",".####...","#######.","..####..","..###...",".###....",".##....."]
   };
   entries.forEach(item=>{
@@ -2252,7 +2281,7 @@ function renderIdCardLinks(links) {
     link.setAttribute("aria-label",item.label);
     link.style.setProperty("--brand",item.color);
     const key=PROFILE_SOCIALS.find(s=>s.label===item.label)?.key;
-    const rows=!item.custom&&key?glyphs[key]:null;
+    const rows=item.custom?glyphs.custom:(key?glyphs[key]:null);
     if(rows){
       const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
       svg.setAttribute("viewBox",`0 0 ${rows[0].length} ${rows.length}`);
