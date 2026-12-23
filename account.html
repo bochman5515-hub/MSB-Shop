@@ -1260,6 +1260,74 @@ body{
   }
 }
 
+
+/* v6: размеры сверены с исходным шаблоном при 1918x1080 */
+@media (min-width: 1101px) {
+  .header-inner {
+    width: min(calc(100% - 64px), 1698px) !important;
+    max-width: 1698px !important;
+    gap: 24px !important;
+  }
+  .site-header .brand { flex-basis: 210px !important; }
+  .header-actions { flex-basis: 210px !important; }
+  .navigation { gap: 7px !important; padding: 7px !important; }
+  .navigation a.nav-link {
+    min-height: 42px !important;
+    padding-inline: 14px !important;
+    font-size: 11px !important;
+  }
+  .wrap {
+    width: min(calc(100% - 64px), 1698px) !important;
+    max-width: 1698px !important;
+    margin: 25px auto 70px !important;
+  }
+  .account-shell {
+    grid-template-columns: 228px minmax(0, 1166px) !important;
+    gap: 24px !important;
+    justify-content: start !important;
+  }
+  .account-main { width: 100% !important; max-width: 1166px !important; }
+  .account-sidebar { width: 228px !important; }
+  .idc { min-height: 506px !important; }
+  .idc-skin {
+    aspect-ratio: .594 !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  .idc-skin-view { min-height: 0 !important; height: 100% !important; }
+  .idc-socials { min-height: 40px !important; }
+}
+.profile-links-field { grid-column: 1 / -1; }
+.profile-link-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-top: 12px;
+}
+.profile-link-grid .field { margin: 0; }
+.profile-link-grid .field span {
+  display: block; margin-bottom: 6px;
+  color: #d8c69e; font-size: 11px; font-weight: 700;
+}
+.idc-socials { display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-height:34px; }
+a.idc-social {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:38px; padding:8px 14px; text-decoration:none;
+  color:#fff; font:800 11px var(--mono); letter-spacing:.035em;
+  border:2px solid #19191d; box-shadow:inset -3px -3px 0 #0004,inset 3px 3px 0 #fff4;
+}
+a.idc-social:hover { transform:translateY(-2px); }
+.idc-social.custom-social { background:#3d3b43; }
+.idc-nolinks { color:#77717a; font:500 11px var(--mono); }
+@media (max-width: 1100px) {
+  .account-shell { grid-template-columns:220px minmax(0,1fr) !important; }
+  .account-main { max-width:none !important; }
+  .idc { min-height:470px !important; }
+}
+@media (max-width: 700px) {
+  .profile-link-grid { grid-template-columns:1fr; }
+}
+
 </style>
 </head>
 <body><header class="site-header">
@@ -1295,7 +1363,6 @@ body{
       <button type="button" class="account-nav-btn" data-panel="settingsPanel"><span>03</span> Настройки профиля</button>
       <a class="account-nav-btn chat-nav-btn" href="chat.html"><span>04</span> Чаты</a>
     </nav>
-    <div id="staffLink" class="staff-link" hidden><a class="account-nav-btn" href="staff.html"><span>+</span> Чаты поддержки</a></div>
     <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
   </aside>
   <div class="account-main">
@@ -1333,6 +1400,29 @@ body{
         <div class="field"><label for="username">Адрес профиля</label><input id="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="например, builder_01"><div class="hint">3–20 символов: латинские буквы, цифры и _ . Должно быть уникальным.</div></div>
         <div class="field"><label for="avatarFile">Аватар профиля</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
         <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div></div>
+        <div class="field profile-links-field">
+          <label>Социальные сети</label>
+          <div class="hint">Укажите ссылки — они появятся кнопками на ID-карточке и публичной странице. Можно вставлять полный адрес или короткий ник.</div>
+          <div class="profile-link-grid">
+            <label class="field"><span>Telegram</span><input id="linkTelegram" maxlength="200" placeholder="@ник или t.me/ник"></label>
+            <label class="field"><span>Discord</span><input id="linkDiscord" maxlength="200" placeholder="discord.gg/приглашение"></label>
+            <label class="field"><span>YouTube</span><input id="linkYoutube" maxlength="200" placeholder="@канал или youtube.com/..."></label>
+            <label class="field"><span>Patreon</span><input id="linkPatreon" maxlength="200" placeholder="patreon.com/ник"></label>
+            <label class="field"><span>Boosty</span><input id="linkBoosty" maxlength="200" placeholder="boosty.to/ник"></label>
+          </div>
+        </div>
+        <div class="field profile-links-field">
+          <label>Свои ссылки</label>
+          <div class="hint">Можно добавить до 3 дополнительных ссылок на сайт, портфолио, магазин или другие ресурсы.</div>
+          <div class="profile-link-grid custom-profile-links">
+            <label class="field"><span>Название ссылки 1</span><input id="customLink1Label" maxlength="24" placeholder="Например, Мой сайт"></label>
+            <label class="field"><span>Адрес ссылки 1</span><input id="customLink1Url" maxlength="300" placeholder="https://example.com"></label>
+            <label class="field"><span>Название ссылки 2</span><input id="customLink2Label" maxlength="24" placeholder="Например, Портфолио"></label>
+            <label class="field"><span>Адрес ссылки 2</span><input id="customLink2Url" maxlength="300" placeholder="https://..."></label>
+            <label class="field"><span>Название ссылки 3</span><input id="customLink3Label" maxlength="24" placeholder="Например, Магазин"></label>
+            <label class="field"><span>Адрес ссылки 3</span><input id="customLink3Url" maxlength="300" placeholder="https://..."></label>
+          </div>
+        </div>
       </div><div class="actions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
     </section>
   </div>
@@ -1349,6 +1439,97 @@ const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
 
 window.msbSupabase=db;
 let linkedMinecraftNick="";
+
+const PROFILE_SOCIALS = [
+  {key:"telegram",label:"TELEGRAM",color:"#2aabee",hosts:["t.me","telegram.me"],base:"https://t.me/"},
+  {key:"discord",label:"DISCORD",color:"#5865f2",hosts:["discord.gg","discord.com","discordapp.com"],base:"https://discord.gg/"},
+  {key:"youtube",label:"YOUTUBE",color:"#e52d27",hosts:["youtube.com","youtu.be"],base:"https://www.youtube.com/@"},
+  {key:"patreon",label:"PATREON",color:"#ff424d",hosts:["patreon.com"],base:"https://www.patreon.com/"},
+  {key:"boosty",label:"BOOSTY",color:"#f15f2c",hosts:["boosty.to"],base:"https://boosty.to/"}
+];
+function normalizeProfileSocial(item, raw) {
+  let value=String(raw??"").trim();
+  if(!value) return "";
+  if(value.length>200) return null;
+  if(/^@?[A-Za-z0-9_-]{2,64}$/.test(value)) return item.base+value.replace(/^@/,"");
+  if(!/^https?:\/\//i.test(value)) value="https://"+value;
+  try {
+    const url=new URL(value), host=url.hostname.toLowerCase().replace(/^www\./,"");
+    if(!["http:","https:"].includes(url.protocol) || url.username || url.password) return null;
+    if(!item.hosts.some(allowed=>host===allowed||host.endsWith("."+allowed))) return null;
+    url.protocol="https:";
+    return url.href;
+  } catch { return null; }
+}
+function normalizeCustomProfileUrl(raw) {
+  let value=String(raw??"").trim();
+  if(!value) return "";
+  if(value.length>300) return null;
+  if(!/^https?:\/\//i.test(value)) value="https://"+value;
+  try {
+    const url=new URL(value);
+    if(!["http:","https:"].includes(url.protocol)||url.username||url.password||!url.hostname.includes(".")) return null;
+    url.protocol="https:";
+    return url.href;
+  } catch { return null; }
+}
+function readProfileLinksForm() {
+  const result={};
+  for(const item of PROFILE_SOCIALS) {
+    const value=normalizeProfileSocial(item,$("link"+item.key[0].toUpperCase()+item.key.slice(1)).value);
+    if(value===null) return {error:"Проверьте ссылку "+item.label+": адрес не распознан."};
+    result[item.key]=value;
+  }
+  const custom=[];
+  for(let i=1;i<=3;i++) {
+    const label=$("customLink"+i+"Label").value.trim();
+    const raw=$("customLink"+i+"Url").value.trim();
+    if(!label&&!raw) continue;
+    if(!label||!raw) return {error:"Для дополнительной ссылки "+i+" заполните и название, и адрес."};
+    const url=normalizeCustomProfileUrl(raw);
+    if(!url) return {error:"Проверьте адрес дополнительной ссылки "+i+". Нужен корректный URL."};
+    custom.push({label:label.slice(0,24),url});
+  }
+  result.custom=custom;
+  return {data:result};
+}
+function fillProfileLinksForm(links) {
+  const source=links&&typeof links==="object"?links:{};
+  for(const item of PROFILE_SOCIALS) {
+    const input=$("link"+item.key[0].toUpperCase()+item.key.slice(1));
+    if(input) input.value=String(source[item.key]||"");
+  }
+  const custom=Array.isArray(source.custom)?source.custom:[];
+  for(let i=1;i<=3;i++) {
+    const item=custom[i-1]||{};
+    $("customLink"+i+"Label").value=String(item.label||"");
+    $("customLink"+i+"Url").value=String(item.url||"");
+  }
+}
+function renderIdCardLinks(links) {
+  const host=$("idcSocials"); if(!host) return;
+  host.replaceChildren();
+  const entries=[];
+  for(const item of PROFILE_SOCIALS) {
+    const href=normalizeProfileSocial(item,links?.[item.key]);
+    if(href) entries.push({label:item.label,url:href,color:item.color});
+  }
+  (Array.isArray(links?.custom)?links.custom:[]).slice(0,3).forEach(item=>{
+    const href=normalizeCustomProfileUrl(item?.url);
+    const label=String(item?.label||"").trim().slice(0,24);
+    if(href&&label) entries.push({label,url:href,color:"#393943",custom:true});
+  });
+  if(!entries.length) {
+    const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Соцсети не указаны";host.appendChild(empty);return;
+  }
+  entries.forEach(item=>{
+    const link=document.createElement("a");
+    link.className="idc-social"+(item.custom?" custom-social":"");
+    link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
+    link.textContent=item.label;link.style.backgroundColor=item.color;
+    host.appendChild(link);
+  });
+}
 function updateIdCard(){
   const name=$("displayName").value.trim()||"Игрок";
   const nick=$("username").value.trim();
@@ -1357,6 +1538,8 @@ function updateIdCard(){
   if($("sidebarName")) $("sidebarName").textContent=name;
   $("idcAbout").textContent=bio||"Игрок пока ничего не рассказал о себе.";
   $("idcAbout").classList.toggle("empty",!bio);
+  const linkDraft=readProfileLinksForm();
+  renderIdCardLinks(linkDraft.data||profile?.profile_links||{});
   $("idcCodeNum").textContent="MSB · "+(nick||user.id.slice(0,8)).toUpperCase();
   const seed=(nick||user.id).split("").reduce((a,c)=>a+c.charCodeAt(0),0);
   $("idcBarcode").innerHTML=Array.from({length:34},(_,i)=>{const w=((seed*(i+3)+i*17)%4)+1;return `<i style="width:${w}px"></i>`}).join("");
@@ -1389,7 +1572,6 @@ async function loadBuilderRole(){
   $("builderJoinNav").hidden=isBuilder;
   $("builderPanel").hidden=!isBuilder;
   $("builderJoinPanel").hidden=isBuilder;
-  $("staffLink").hidden=!isSupport;
   $("sidebarRole").textContent=isAdmin?"Администратор MS Builders":isSupport?"Поддержка MS Builders":isBuilder?"Билдер MS Builders":"Участник MS Builders";
   const labels=["Участник"];
   if(linkedMinecraftNick) labels.push("Игрок");
@@ -1605,6 +1787,7 @@ const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single
 if(error)throw error;profile=data;
 $("displayName").value=data.display_name||"Игрок";$("username").value=data.username||"";
 $("bio").value=data.bio||"";
+fillProfileLinksForm(data.profile_links||{});
 $("builderStatus").value=data.builder_status==="busy"?"busy":"available";
 $("joined").textContent="Участник с "+new Date(data.created_at).toLocaleDateString("ru-RU");
 avatar(data.avatar_path);
@@ -1669,11 +1852,13 @@ catch(error){message("Не удалось загрузить аватар: "+err
 const path=uploaded.key;
 $("avatarFile").dataset.path=path;avatar(path);message("Аватар загружен. Нажмите «Сохранить профиль», чтобы применить его.","success");
 });
-$("displayName").addEventListener("input",updateIdCard);$("username").addEventListener("input",updateIdCard);$("bio").addEventListener("input",updateIdCard);
+$("displayName").addEventListener("input",updateIdCard);$("username").addEventListener("input",updateIdCard);$("bio").addEventListener("input",updateIdCard);["linkTelegram","linkDiscord","linkYoutube","linkPatreon","linkBoosty","customLink1Label","customLink1Url","customLink2Label","customLink2Url","customLink3Label","customLink3Url"].forEach(id=>$(id).addEventListener("input",updateIdCard));
 $("profileForm").addEventListener("submit",async e=>{
 e.preventDefault();const button=$("save");button.disabled=true;notice.className="notice";
 const username=$("username").value.trim()||null;
-const payload={display_name:$("displayName").value.trim(),username,bio:$("bio").value.trim()};
+const linksResult=readProfileLinksForm();
+if(linksResult.error){button.disabled=false;message(linksResult.error,"error");return}
+const payload={display_name:$("displayName").value.trim(),username,bio:$("bio").value.trim(),profile_links:linksResult.data};
 if($("avatarFile").dataset.path)payload.avatar_path=$("avatarFile").dataset.path;
 const {error}=await db.from("profiles").update(payload).eq("id",user.id);
 button.disabled=false;

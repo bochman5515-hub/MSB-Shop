@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050403"><title>Профиль игрока — MS Builders">
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050403"><title>Профиль игрока — MS Builders</title>
 <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050403;--gold:#d9a441;--text:#ece4da;--muted:#9b8d80;--line:#ffffff1c;--grad:linear-gradient(120deg,#d9a441,#b8693a)}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:30px 16px;color:var(--text);background:radial-gradient(ellipse at 15% 15%,#d9a44118,transparent 42%),var(--bg);font-family:Inter,Arial,sans-serif}.wrap{width:min(100%,650px);margin:auto}.brand{display:flex;justify-content:center;gap:12px;align-items:center;text-decoration:none;margin:12px 0 28px}.mark{width:42px;height:42px;border:1px solid #d9a44180;border-radius:13px;display:grid;place-items:center;color:var(--gold);font:800 17px Oxanium}.brandname{font:700 23px Oxanium;letter-spacing:.06em;background:var(--grad);-webkit-background-clip:text;color:transparent}.card{padding:34px;border:1px solid var(--line);border-radius:24px;background:#0f0b08e8;box-shadow:0 24px 80px #0008;text-align:center}.avatar{width:112px;height:112px;border-radius:50%;border:1px solid #d9a44199;object-fit:cover;background:#ffffff0a;margin:0 auto 18px;display:grid;place-items:center;color:var(--gold);font:700 32px Oxanium}.name{font:700 38px "Cormorant Garamond",Georgia,serif;background:var(--grad);-webkit-background-clip:text;color:transparent;margin:0 0 6px}.handle{color:var(--gold);font-size:12px}.bio{color:var(--muted);font-size:13px;line-height:1.7;margin:20px auto;max-width:480px;white-space:pre-wrap}.meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px}.role{border-color:#d9a44188;color:#f0c36a;background:#d9a44112}.notice{color:var(--muted);font-size:14px;line-height:1.6}.actions{margin-top:25px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border:1px solid #d9a44180;border-radius:11px;color:#fff3e2;background:#d9a44112;text-decoration:none;font-size:12px}.foot{text-align:center;margin-top:22px}.foot a{color:var(--gold);font-size:12px;text-decoration:none}
@@ -7,6 +7,10 @@
 .mc-section{margin-top:28px;padding-top:24px;border-top:1px solid var(--line);text-align:left}.section-title{margin:0 0 16px;text-align:center;color:var(--gold);font:700 25px "Cormorant Garamond",Georgia,serif}.mc-identity{text-align:center;margin-bottom:18px}.mc-nick{font:700 18px Oxanium;color:var(--text)}.mc-sub{font-size:11px;color:var(--muted);margin-top:4px}
 .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:15px 13px;border:1px solid var(--line);border-radius:14px;background:#ffffff06;min-width:0}.stat-label{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.stat-value{margin-top:7px;color:var(--gold);font:700 clamp(20px,4vw,27px) Oxanium;overflow-wrap:anywhere}.stat-note{font-size:10px;color:var(--muted);margin-top:4px}.progress-wrap{margin-top:15px}.progress-head{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted);margin-bottom:7px}.progress{height:8px;border-radius:99px;background:#ffffff14;overflow:hidden}.progress>span{display:block;height:100%;border-radius:inherit;background:var(--grad)}.stats-updated{text-align:center;color:var(--muted);font-size:10px;margin-top:14px}.no-stats{padding:16px;border:1px dashed #d9a44155;border-radius:13px;color:var(--muted);font-size:12px;line-height:1.6;text-align:center}
 @media(max-width:480px){.card{padding:24px 17px}.stat-grid{gap:8px}.stat{padding:12px 10px}}
+
+.profile-social-links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
+.profile-social-links a{display:inline-flex;align-items:center;min-height:36px;padding:8px 13px;border:2px solid #19191d;color:#fff;text-decoration:none;font:800 11px Oxanium,Arial,sans-serif;letter-spacing:.04em;box-shadow:inset -3px -3px 0 #0004,inset 3px 3px 0 #fff4}
+.profile-social-links a:hover{transform:translateY(-2px)}
 </style></head><body><main class="wrap"><a class="brand" href="index.html"><span class="mark">MS</span><span class="brandname">MS BUILDERS</span></a><section class="card" id="profile"><div class="notice">Загружаем профиль…</div></section><div class="foot"><a href="index.html">MS Builders — главная</a></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
 <script>
@@ -15,7 +19,7 @@ const root=document.getElementById("profile");
 if(!window.MSB_SUPABASE?.url||!window.MSB_SUPABASE?.anonKey||!window.supabase?.createClient){root.innerHTML='<p class="notice">Не удалось подключить сервис профилей.</p>';return}
 const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
 window.msbSupabase=db;
-const p=new URLSearchParams(location.search);let query=db.from("profiles").select("id,username,display_name,minecraft_username,bio,avatar_path,build_photos,created_at,is_public");
+const p=new URLSearchParams(location.search);let query=db.from("profiles").select("id,username,display_name,minecraft_username,bio,avatar_path,build_photos,profile_links,created_at,is_public");
 if(p.get("id"))query=query.eq("id",p.get("id"));else if(p.get("username"))query=query.ilike("username",p.get("username"));else{root.innerHTML='<p class="notice">Не указан адрес профиля.</p>';return}
 const {data,error}=await query.maybeSingle();
 if(error||!data||!data.is_public){root.innerHTML='<p class="notice">Профиль не найден или скрыт владельцем.</p>';return}
@@ -37,6 +41,31 @@ const {data:staffRoles}=await db.from("public_profile_staff_roles").select("role
 const roleLabels={support:"Поддержка",manager:"Менеджер",architect:"Архитектор"};
 (staffRoles||[]).forEach(r=>{const badge=document.createElement("span");badge.className="pill role";badge.textContent=roleLabels[r.role]||r.role;meta.appendChild(badge)});
 root.append(avatar,name,handle,bio,meta);
+const publicLinks=data.profile_links&&typeof data.profile_links==="object"?data.profile_links:{};
+const socialDefs=[
+  {key:"telegram",label:"TELEGRAM",color:"#2aabee",hosts:["t.me","telegram.me"],base:"https://t.me/"},
+  {key:"discord",label:"DISCORD",color:"#5865f2",hosts:["discord.gg","discord.com","discordapp.com"],base:"https://discord.gg/"},
+  {key:"youtube",label:"YOUTUBE",color:"#e52d27",hosts:["youtube.com","youtu.be"],base:"https://www.youtube.com/@"},
+  {key:"patreon",label:"PATREON",color:"#ff424d",hosts:["patreon.com"],base:"https://www.patreon.com/"},
+  {key:"boosty",label:"BOOSTY",color:"#f15f2c",hosts:["boosty.to"],base:"https://boosty.to/"}
+];
+const linkItems=[];
+for(const item of socialDefs){
+  let raw=String(publicLinks[item.key]||"").trim();if(!raw)continue;
+  if(/^@?[A-Za-z0-9_-]{2,64}$/.test(raw))raw=item.base+raw.replace(/^@/,"");
+  else if(!/^https?:\/\//i.test(raw))raw="https://"+raw;
+  try{const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\./,"");if(!["http:","https:"].includes(u.protocol)||u.username||u.password||!item.hosts.some(h=>host===h||host.endsWith("."+h)))continue;u.protocol="https:";linkItems.push({label:item.label,url:u.href,color:item.color})}catch{}
+}
+(Array.isArray(publicLinks.custom)?publicLinks.custom:[]).slice(0,3).forEach(item=>{
+  let raw=String(item?.url||"").trim();const label=String(item?.label||"").trim().slice(0,24);if(!raw||!label)return;
+  if(!/^https?:\/\//i.test(raw))raw="https://"+raw;
+  try{const u=new URL(raw);if(!["http:","https:"].includes(u.protocol)||u.username||u.password||!u.hostname.includes("."))return;u.protocol="https:";linkItems.push({label,url:u.href,color:"#393943"})}catch{}
+});
+if(linkItems.length){
+  const linksBox=document.createElement("div");linksBox.className="profile-social-links";
+  linkItems.forEach(item=>{const a=document.createElement("a");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=item.label;a.style.backgroundColor=item.color;linksBox.appendChild(a)});
+  root.appendChild(linksBox);
+}
 if(stats){
   const section=document.createElement("section");section.className="mc-section";
   const title=document.createElement("h2");title.className="section-title";title.textContent="Статистика Minecraft";section.appendChild(title);
