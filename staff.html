@@ -247,7 +247,7 @@ input:focus{border-color:var(--yellow);box-shadow:var(--shadow-sm),0 0 0 3px rgb
 (async()=>{
 const $=id=>document.getElementById(id),db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
 window.msbSupabase=db;
-const roleNames={admin:"Администратор",support:"Поддержка",manager:"Менеджер заказов",architect:"Билдер"};
+const roleNames={admin:"Администратор",support:"Поддержка",manager:"Менеджер заказов",architect:"Архитектор",builder:"Билдер"};
 function note(s){$("notice").textContent=s}
 function openImageFullscreen(src,name){const box=$("msbLightbox"),img=$("msbLightboxImage");$("msbLightboxName").textContent=name||"";img.src=src;box.classList.add("open");document.body.style.overflow="hidden"}
 function closeImageFullscreen(){const box=$("msbLightbox");box.classList.remove("open");$("msbLightboxImage").removeAttribute("src");document.body.style.overflow=""}
@@ -304,10 +304,17 @@ if(admin){
  };
  async function manageRoles(p){
   const {data:current}=await db.from("msb_staff_roles").select("role").eq("user_id",p.id),set=new Set((current||[]).map(x=>x.role));
-  const rolesAll=["support","manager","architect"];const box=document.createElement("div");box.className="item role-edit";const heading=document.createElement("b");heading.textContent="Роли: "+(p.display_name||"Игрок");box.append(heading);
+  const rolesAll=["support","manager","architect","builder"];const box=document.createElement("div");box.className="item role-edit";const heading=document.createElement("b");heading.textContent="Роли: "+(p.display_name||"Игрок");box.append(heading);
   const checks=document.createElement("div");checks.className="role-checks";
-  rolesAll.forEach(r=>{const l=document.createElement("label");l.style.cssText="";const c=document.createElement("input");c.type="checkbox";c.checked=set.has(r);c.dataset.role=r;l.append(c,document.createTextNode(roleNames[r]||r));checks.append(l)});
-  const save=document.createElement("button");save.className="btn primary";save.textContent="Сохранить роли";const hint=document.createElement("div");hint.className="role-hint";hint.textContent="Отмеченные роли будут выданы, снятые — отозваны.";box.append(hint);save.onclick=async()=>{save.disabled=true;for(const r of rolesAll){const c=checks.querySelector(`[data-role="${r}"]`);if(c.checked&&!set.has(r)){const {error}=await db.from("msb_staff_roles").insert({user_id:p.id,role:r,granted_by:uid});if(error){note(error.message);save.disabled=false;return}}else if(!c.checked&&set.has(r)){const {error}=await db.from("msb_staff_roles").delete().eq("user_id",p.id).eq("role",r);if(error){note(error.message);save.disabled=false;return}}}note("Роли обновлены.");save.disabled=false;box.remove()};
+  rolesAll.forEach(r=>{const l=document.createElement("label");const c=document.createElement("input");c.type="checkbox";c.checked=set.has(r);c.dataset.role=r;l.append(c,document.createTextNode(roleNames[r]||r));checks.append(l)});
+  const budgetLabel=document.createElement("label");budgetLabel.className="field-label";budgetLabel.textContent="Бюджет билдера, ₽";
+  const budgetInput=document.createElement("input");budgetInput.type="number";budgetInput.min="1";budgetInput.step="100";budgetInput.placeholder="Например, 5000";
+  const {data:profileData}=await db.from("profiles").select("builder_budget").eq("id",p.id).maybeSingle();
+  if(profileData?.builder_budget)budgetInput.value=profileData.builder_budget;
+  budgetLabel.append(budgetInput);
+  const budgetHint=document.createElement("div");budgetHint.className="role-hint";budgetHint.textContent="Укажите стартовую стоимость услуг. Она будет показана в каталоге строителей.";
+  box.append(budgetLabel,budgetHint);
+  const save=document.createElement("button");save.className="btn primary";save.textContent="Сохранить роли";const hint=document.createElement("div");hint.className="role-hint";hint.textContent="Отмеченные роли будут выданы, снятые — отозваны.";box.append(hint);save.onclick=async()=>{save.disabled=true;const builderChecked=checks.querySelector('[data-role="builder"]').checked;const budget=Number(budgetInput.value);if(builderChecked&&(!Number.isFinite(budget)||budget<=0)){note("Для выдачи роли билдера укажите бюджет больше 0 ₽.");save.disabled=false;budgetInput.focus();return}for(const r of rolesAll){const c=checks.querySelector(`[data-role="${r}"]`);if(c.checked&&!set.has(r)){const {error}=await db.from("msb_staff_roles").insert({user_id:p.id,role:r,granted_by:uid});if(error){note(error.message);save.disabled=false;return}}else if(!c.checked&&set.has(r)){const {error}=await db.from("msb_staff_roles").delete().eq("user_id",p.id).eq("role",r);if(error){note(error.message);save.disabled=false;return}}}const {error:budgetError}=await db.rpc("admin_set_builder_budget",{p_user_id:p.id,p_budget:builderChecked?budget:null});if(budgetError){note("Роли сохранены, но бюджет не обновлён: "+budgetError.message);save.disabled=false;return}note("Роли и бюджет обновлены.");save.disabled=false;box.remove()};
   box.append(checks,save);$("userResults").prepend(box);
  }
 }

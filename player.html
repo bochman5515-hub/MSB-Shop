@@ -86,8 +86,15 @@ actions.appendChild(followRow);
 const shareButton=document.createElement("button");shareButton.type="button";shareButton.className="btn";shareButton.textContent="Скопировать ссылку";
 shareButton.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);shareButton.textContent="Ссылка скопирована"}catch{shareButton.textContent="Скопируйте адрес из строки браузера"}});
 actions.appendChild(shareButton);
+const {data:builderInfo}=await db.from("public_builder_directory").select("builder_budget,avg_rating,review_count").eq("id",data.id).maybeSingle();
+if(builderInfo){
+  const builderRating=document.createElement("span");builderRating.className="pill role";
+  builderRating.textContent=(Number(builderInfo.review_count)>0?Number(builderInfo.avg_rating).toFixed(1):"—")+" / 10 · "+(Number(builderInfo.review_count)||0)+" оценок";
+  meta.appendChild(builderRating);
+  if(Number(builderInfo.builder_budget)>0){const budget=document.createElement("span");budget.className="pill";budget.textContent="Бюджет от "+Number(builderInfo.builder_budget).toLocaleString("ru-RU")+" ₽";meta.appendChild(budget)}
+}
 const {data:staffRoles}=await db.from("public_profile_staff_roles").select("role").eq("user_id",data.id);
-const roleLabels={support:"Поддержка",manager:"Менеджер",architect:"Архитектор"};
+const roleLabels={support:"Поддержка",manager:"Менеджер",architect:"Архитектор",builder:"Билдер"};
 (staffRoles||[]).forEach(r=>{const badge=document.createElement("span");badge.className="pill role";badge.textContent=roleLabels[r.role]||r.role;meta.appendChild(badge)});
 root.append(avatar,name,handle,bio,meta,actions);
 const publicLinks=data.profile_links&&typeof data.profile_links==="object"?data.profile_links:{};
@@ -146,6 +153,31 @@ if(stats){
   const section=document.createElement("section");section.className="mc-section";const title=document.createElement("h2");title.className="section-title";title.textContent="Статистика Minecraft";const note=document.createElement("div");note.className="no-stats";note.textContent=statsError?"Не удалось загрузить статистику Minecraft.":"Minecraft-аккаунт пока не привязан или статистика ещё не поступила.";section.append(title,note);root.appendChild(section);
 }
 const gallery=document.createElement("section");gallery.className="build-gallery";const galleryTitle=document.createElement("h2");galleryTitle.className="section-title";galleryTitle.textContent="Постройки игрока";gallery.appendChild(galleryTitle);const photos=Array.isArray(data.build_photos)?data.build_photos.filter(Boolean):[];if(photos.length){const grid=document.createElement("div");grid.className="build-grid";photos.slice(0,3).forEach((key,i)=>{const img=document.createElement("img");img.src=window.MSBFiles.url(key);img.alt="Постройка игрока "+(i+1);img.loading="lazy";grid.appendChild(img)});gallery.appendChild(grid)}else{const empty=document.createElement("div");empty.className="build-empty";empty.textContent="Игрок пока не добавил фотографии своих построек.";gallery.appendChild(empty)}root.appendChild(gallery);
+if(viewer&&viewer.id!==data.id&&builderInfo){
+  const {data:reviewInvite}=await db.from("builder_review_invites").select("id,order_reference").eq("reviewer_id",viewer.id).eq("builder_id",data.id).is("used_at",null).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(reviewInvite){
+    const reviewBox=document.createElement("section");reviewBox.className="mc-section";
+    const reviewTitle=document.createElement("h2");reviewTitle.className="section-title";reviewTitle.textContent="Оценить работу билдера";
+    const reviewNote=document.createElement("p");reviewNote.className="notice";reviewNote.textContent="Подтверждённый заказ "+reviewInvite.order_reference+". Оценку можно отправить один раз.";
+    const reviewForm=document.createElement("form");reviewForm.style.cssText="display:grid;gap:12px";
+    const scoreLabel=document.createElement("label");scoreLabel.textContent="Оценка от 0 до 10";
+    const scoreSelect=document.createElement("select");scoreSelect.style.cssText="padding:12px;background:#17130f;color:#ece4da;border:1px solid #d9a44180;border-radius:8px";
+    for(let score=10;score>=0;score--){const option=document.createElement("option");option.value=String(score);option.textContent=score+" / 10";scoreSelect.appendChild(option)}
+    const comment=document.createElement("textarea");comment.maxLength=1000;comment.rows=3;comment.placeholder="Комментарий (необязательно)";comment.style.cssText="width:100%;padding:12px;background:#17130f;color:#ece4da;border:1px solid #d9a44180;border-radius:8px;resize:vertical";
+    const submit=document.createElement("button");submit.type="submit";submit.className="btn";submit.textContent="Отправить оценку";
+    const feedback=document.createElement("div");feedback.className="notice";
+    reviewForm.append(scoreLabel,scoreSelect,comment,submit,feedback);
+    reviewForm.addEventListener("submit",async event=>{
+      event.preventDefault();submit.disabled=true;feedback.textContent="Отправляем оценку…";
+      const {error:reviewError}=await db.rpc("submit_builder_review",{p_invite_id:reviewInvite.id,p_score:Number(scoreSelect.value),p_comment:comment.value.trim()});
+      if(reviewError){feedback.textContent="Не удалось отправить оценку: "+reviewError.message;submit.disabled=false;return}
+      feedback.textContent="Спасибо! Ваша оценка учтена в рейтинге билдера.";reviewForm.removeChild(submit);
+      const {data:updated}=await db.from("public_builder_directory").select("avg_rating,review_count").eq("id",data.id).maybeSingle();
+      if(updated){const ratingPill=meta.querySelectorAll(".pill.role");const ratingNode=[...ratingPill].find(el=>el.textContent.includes("оценок"));if(ratingNode)ratingNode.textContent=(Number(updated.review_count)>0?Number(updated.avg_rating).toFixed(1):"—")+" / 10 · "+updated.review_count+" оценок"}
+    });
+    reviewBox.append(reviewTitle,reviewNote,reviewForm);root.appendChild(reviewBox);
+  }
+}
 root.appendChild(actions);document.title=(data.display_name||"Игрок")+" — MS Builders";
 })();
 </script></body></html>

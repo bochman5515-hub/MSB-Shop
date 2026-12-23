@@ -4907,7 +4907,32 @@ select:focus {
   }
 }
 
-  </style>
+  
+/* Live builder directory */
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.builder-card-live{position:relative;isolation:isolate;min-height:390px;overflow:hidden;background:#151517;border:3px solid var(--black);box-shadow:var(--shadow-lg)}
+.builder-card-live::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--builder-bg);background-size:cover;background-position:center;opacity:.42;transform:scale(1.02);transition:transform .35s,opacity .35s}
+.builder-card-live::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,8,10,.76) 0%,rgba(8,8,10,.86) 48%,#101012 100%)}
+.builder-card-live:hover::before{opacity:.58;transform:scale(1.06)}
+.builder-card-live .builder-head{align-items:center}
+.builder-card-live .builder-person{display:flex;align-items:center;gap:12px;min-width:0}
+.builder-card-live .builder-person-copy{min-width:0}
+.builder-card-live .builder-person-copy strong{display:block;overflow-wrap:anywhere;font:800 14px var(--display);color:var(--white)}
+.builder-card-live .builder-person-copy small{display:block;margin-top:4px;color:#c4bcae;font:600 10px var(--mono)}
+.builder-rating{display:flex;align-items:baseline;gap:7px;padding:9px 11px;background:rgba(10,10,12,.78);border:1px solid rgba(214,177,94,.5);color:var(--yellow-light);width:max-content}
+.builder-rating strong{font:800 20px var(--display)}
+.builder-rating span{font:600 10px var(--mono);color:#d0c6b4}
+.builder-card-live .card-copy{color:#e2ded5;min-height:62px}
+.builder-card-live .builder-price{padding-top:12px;border-top:1px solid rgba(214,177,94,.25)}
+.builder-card-live .builder-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.builder-card-live .builder-card-actions .button{flex:1;justify-content:center;min-width:110px}
+.builder-sort{min-width:190px}
+.builder-directory-empty{grid-column:1/-1;padding:44px 24px;text-align:center;border:2px dashed var(--border);color:var(--muted);background:rgba(21,21,23,.7)}
+.builder-card-live .badge{background:rgba(10,10,12,.78)}
+@media(max-width:1150px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid-4{grid-template-columns:1fr}.builder-card-live{min-height:340px}}
+
+</style>
 </head>
 
 <body>
@@ -5082,6 +5107,10 @@ select:focus {
     Для работы сайта необходимо включить JavaScript.
   </noscript>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>window.msbSupabase = window.supabase?.createClient?.(MSB_SUPABASE.url, MSB_SUPABASE.anonKey) || null;</script>
+  <script src="msb-files.js"></script>
   <script>
 "use strict";
 
@@ -5174,80 +5203,11 @@ const categories = [
 const categoryName = key =>
   categories.find(item => item[0] === key)?.[1] || key;
 
-const builders = [
-  {
-    id: 1,
-    name: "Max_Arch",
-    role: "Архитектор",
-    price: 4500,
-    free: true,
-    skills: ["lobby", "spawn"],
-    about:
-      "Проектирую лобби, городские спавны и игровые пространства с понятной навигацией.",
-    tools: "Axiom, WorldEdit",
-    works: 24
-  },
-  {
-    id: 2,
-    name: "Delta_Ter",
-    role: "Терраформер",
-    price: 8000,
-    free: true,
-    skills: ["terra"],
-    about:
-      "Создаю рельеф, горные массивы, острова и большие миры для серверов выживания.",
-    tools: "WorldPainter, WorldEdit",
-    works: 18
-  },
-  {
-    id: 3,
-    name: "Poly_Vox",
-    role: "3D-моделлер",
-    price: 1500,
-    free: false,
-    skills: ["models"],
-    about:
-      "Делаю кастомных мобов, предметы и декор для ресурспаков Minecraft.",
-    tools: "Blockbench, Blender",
-    works: 32
-  },
-  {
-    id: 4,
-    name: "Lumen_R",
-    role: "Художник окружения",
-    price: 3500,
-    free: true,
-    skills: ["lobby", "dungeon"],
-    about:
-      "Создаю атмосферные игровые локации. Работаю со светом и интерьерами.",
-    tools: "Axiom, Blender",
-    works: 16
-  },
-  {
-    id: 5,
-    name: "NorthBlock",
-    role: "Мини-команда",
-    price: 12000,
-    free: false,
-    skills: ["spawn", "lobby", "terra"],
-    about:
-      "Строим средневековые города, деревни и природные локации.",
-    tools: "WorldEdit, Axiom",
-    works: 12
-  },
-  {
-    id: 6,
-    name: "StonePixel",
-    role: "Билдер",
-    price: 2500,
-    free: true,
-    skills: ["dungeon", "spawn"],
-    about:
-      "Специализируюсь на подземельях, небольших аренах и игровых хабах.",
-    tools: "WorldEdit, FAWE",
-    works: 21
-  }
-];
+let builders = [];
+let buildersLoaded = false;
+let buildersLoadError = "";
+let builderSort = "rating";
+
 
 const works = [
   {
@@ -6446,6 +6406,11 @@ function render() {
     updateServerStatus();
   }
 
+  if (route === "builders") {
+    if (!buildersLoaded) loadBuilderDirectory();
+    else refreshCatalog();
+  }
+
   initEffects(app, routeChanged);
 
   if (route === "home") fitGuideGap();
@@ -6720,8 +6685,6 @@ function buildersPage() {
 
       <div class="filters">
 
-        ${chips()}
-
         <button
           class="chip"
           data-action="only-free"
@@ -6729,6 +6692,12 @@ function buildersPage() {
         >
           Только свободные
         </button>
+
+        <select id="builderSort" class="builder-sort" aria-label="Сортировка строителей">
+          <option value="rating" ${builderSort==="rating"?"selected":""}>Сначала по рейтингу</option>
+          <option value="price-asc" ${builderSort==="price-asc"?"selected":""}>Сначала дешевле</option>
+          <option value="price-desc" ${builderSort==="price-desc"?"selected":""}>Сначала дороже</option>
+        </select>
 
         <select id="priceFilter" aria-label="Бюджет">
 
@@ -6745,7 +6714,7 @@ function buildersPage() {
 
       </div>
 
-      <div class="grid-3" id="catalogResults">
+      <div class="grid-4" id="catalogResults">
         ${builderResults()}
       </div>
 
@@ -6768,149 +6737,89 @@ function searchInput(placeholder) {
 }
 
 function builderResults() {
-  const result = builders.filter(builder => {
-    return (
-      (
-        selectedCategory === "all" ||
-        builder.skills.includes(selectedCategory)
-      ) &&
-      (
-        !onlyFree ||
-        builder.free
-      ) &&
-      (
-        selectedPrice === "all" ||
-        builder.price <= Number(selectedPrice)
-      ) &&
-      (
-        builder.name + " " + builder.role
-      ).toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  });
-
+  const result = builders.filter(builder =>
+    (!onlyFree || builder.free) &&
+    (selectedPrice === "all" || builder.price <= Number(selectedPrice)) &&
+    (builder.name + " " + builder.role + " " + builder.about).toLowerCase().includes(searchQuery.toLowerCase())
+  );
+  if (builderSort === "price-asc") result.sort((a,b)=>a.price-b.price);
+  else if (builderSort === "price-desc") result.sort((a,b)=>b.price-a.price);
+  else result.sort((a,b)=>(b.rating||0)-(a.rating||0) || (b.reviewCount||0)-(a.reviewCount||0));
   requestAnimationFrame(() => {
-    const counter = $("#resultCount");
-
-    if (counter) {
-      counter.textContent =
-        `${result.length} из ${builders.length}`;
-    }
+    const counter=$("#resultCount");
+    if(counter)counter.textContent=`${result.length} из ${builders.length}`;
   });
-
-  if (!result.length) return emptyResults();
-
-  return result.map(builder => `
-    <article class="card card-pad builder-card tilt">
-
-      <div class="builder-head">
-
-        ${avatar(builder.name, 75)}
-
-        <span class="badge ${builder.free ? "green" : "orange"}">
-          ${builder.free ? "Свободен" : "Занят"}
-        </span>
-
-      </div>
-
-      <h3 class="card-title">
-        ${builder.name}
-      </h3>
-
-      <span class="mono gold-text small-text">
-        ${builder.role}
-      </span>
-
-      <p class="card-copy">
-        ${builder.about}
-      </p>
-
-      <div class="row">
-
-        ${builder.skills.map(skill =>
-          `<span class="badge">${categoryName(skill)}</span>`
-        ).join("")}
-
-      </div>
-
-      <p class="builder-price">
-        от ${money(builder.price)}
-      </p>
-
-      <button
-        class="button yellow"
-        data-action="builder"
-        data-id="${builder.id}"
-      >
-        Смотреть профиль
-        ${icon("arrow", 18)}
-      </button>
-
-    </article>
-  `).join("");
+  if(!buildersLoaded)return `<div class="builder-directory-empty">Загружаем аккаунты билдеров…</div>`;
+  if(buildersLoadError)return `<div class="builder-directory-empty">Не удалось загрузить каталог. Попробуйте обновить страницу.</div>`;
+  if(!result.length)return `<div class="builder-directory-empty">Пока нет участников с ролью «Билдер» или по вашему запросу ничего не найдено.</div>`;
+  return result.map(builder=>{
+    const photo=builder.photo?`--builder-bg:url("${esc(builder.photo)}")`:"";
+    const rating=builder.reviewCount?Number(builder.rating).toFixed(1):"—";
+    const profileUrl=builder.username?`player.html?username=${encodeURIComponent(builder.username)}`:`player.html?id=${encodeURIComponent(builder.id)}`;
+    const priceLabel=builder.price>0?`от ${money(builder.price)}`:"Бюджет уточняется";
+    return `
+      <article class="card card-pad builder-card builder-card-live tilt" style="${photo}">
+        <div class="builder-head">
+          <div class="builder-person">
+            ${builder.avatar?`<img class="avatar" src="${esc(builder.avatar)}" alt="">`:avatar(builder.name,58)}
+            <div class="builder-person-copy"><strong>${esc(builder.name)}</strong><small>${esc(builder.role)}</small></div>
+          </div>
+          <span class="badge ${builder.free?"green":"orange"}">${builder.free?"Свободен":"Занят"}</span>
+        </div>
+        <div class="builder-rating"><strong>${rating}</strong><span>/ 10 · ${builder.reviewCount} оценок</span></div>
+        <p class="card-copy">${esc(builder.about||"Участник команды MS Builders. Информация о себе пока не добавлена.")}</p>
+        <p class="builder-price">${priceLabel}</p>
+        <div class="builder-card-actions">
+          <a class="button yellow" href="${profileUrl}">Профиль ${icon("arrow",16)}</a>
+          <button class="button dark" data-action="new-order" data-builder="${esc(builder.name)}">Заказать</button>
+        </div>
+      </article>`;
+  }).join("");
 }
 
 function openBuilder(id) {
-  const builder = builders.find(item => item.id === id);
-
-  if (!builder) return;
-
-  openModal(builder.name, `
+  const builder=builders.find(item=>String(item.id)===String(id));
+  if(!builder)return;
+  const profileUrl=builder.username?`player.html?username=${encodeURIComponent(builder.username)}`:`player.html?id=${encodeURIComponent(builder.id)}`;
+  openModal(builder.name,`
     <div class="stack">
-
       <div class="row">
-        ${avatar(builder.name, 80)}
-
+        ${builder.avatar?`<img class="avatar" src="${esc(builder.avatar)}" alt="">`:avatar(builder.name,80)}
         <div class="stack">
-          <strong>${builder.role}</strong>
-
-          <span class="badge ${builder.free ? "green" : "orange"}">
-            ${builder.free ? "Свободен" : "Занят"}
-          </span>
+          <strong>${esc(builder.role)}</strong>
+          <span class="badge ${builder.free?"green":"orange"}">${builder.free?"Свободен":"Занят"}</span>
+          <span class="badge yellow">Рейтинг: ${builder.reviewCount?Number(builder.rating).toFixed(1)+"/10":"Пока нет оценок"} (${builder.reviewCount})</span>
         </div>
       </div>
-
-      <p>${builder.about}</p>
-
-      <div class="row">
-
-        ${builder.skills.map(skill =>
-          `<span class="badge">${categoryName(skill)}</span>`
-        ).join("")}
-
-      </div>
-
-      <p class="mono small-text muted">
-        Инструменты: ${builder.tools}<br>
-        Работ: ${builder.works}
-      </p>
-
-      <h3 class="card-title">Примеры стилистики</h3>
-
-      <div class="product-preview">
-
-        <canvas
-          data-seed="${builder.id * 12}"
-          data-type="${builder.skills[0]}"
-        ></canvas>
-
-      </div>
-
-      <p class="builder-price">
-        от ${money(builder.price)}
-      </p>
-
-      <button
-        class="button yellow"
-        data-action="new-order"
-        data-builder="${builder.name}"
-      >
-        Оставить заявку
-      </button>
-
-    </div>
-  `);
+      <p>${esc(builder.about||"Участник команды MS Builders.")}</p>
+      <p class="builder-price">${builder.price>0?"от "+money(builder.price):"Бюджет уточняется"}</p>
+      <a class="button yellow" href="${profileUrl}">Открыть профиль ${icon("arrow",18)}</a>
+      <button class="button dark" data-action="new-order" data-builder="${esc(builder.name)}">Оставить заявку</button>
+    </div>`);
 }
 
+async function loadBuilderDirectory() {
+  if(!window.msbSupabase){buildersLoadError="Supabase client unavailable";buildersLoaded=true;refreshCatalog();return}
+  try{
+    const {data,error}=await window.msbSupabase.from("public_builder_directory")
+      .select("id,username,display_name,minecraft_username,bio,avatar_path,build_photos,builder_available,builder_budget,avg_rating,review_count")
+      .order("avg_rating",{ascending:false,nullsFirst:false}).order("review_count",{ascending:false});
+    if(error)throw error;
+    builders=(data||[]).map(p=>{
+      const photos=Array.isArray(p.build_photos)?p.build_photos:[];
+      const photoKey=photos.find(Boolean)||"";
+      return {
+        id:p.id,username:p.username||"",name:p.minecraft_username||p.display_name||p.username||"Билдер",
+        role:"Билдер MS Builders",price:Number(p.builder_budget)||0,free:p.builder_available!==false,
+        about:p.bio||"",avatar:p.avatar_path?(window.MSBFiles?.url?.(p.avatar_path)||p.avatar_path):"",
+        photo:photoKey?(window.MSBFiles?.url?.(photoKey)||photoKey):"",
+        rating:Number(p.avg_rating)||0,reviewCount:Number(p.review_count)||0
+      };
+    });
+    buildersLoadError="";
+  }catch(error){console.error("MSB builder directory:",error);buildersLoadError=error.message||String(error)}
+  finally{buildersLoaded=true;if(route==="builders")refreshCatalog()}
+}
 /* ======================================================
    SHOP / PORTFOLIO
    ====================================================== */
@@ -10248,7 +10157,7 @@ document.addEventListener("click", event => {
       break;
 
     case "builder":
-      openBuilder(id);
+      openBuilder(button.dataset.id);
       break;
 
     case "product":
@@ -10494,6 +10403,11 @@ document.addEventListener("change", event => {
 
   if (target.id === "priceFilter") {
     selectedPrice = target.value;
+    refreshCatalog();
+  }
+
+  if (target.id === "builderSort") {
+    builderSort = target.value;
     refreshCatalog();
   }
 
