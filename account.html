@@ -1075,6 +1075,191 @@ body{
  .idc-bottom{flex-wrap:wrap!important}
 }
 
+
+/* v5: разделённая боковая колонка и масштаб ID-карточки по исходному макету */
+@media (min-width: 1101px) {
+  .wrap {
+    width: min(calc(100% - 64px), 1560px) !important;
+    max-width: 1560px !important;
+    margin: 25px auto 70px !important;
+  }
+  .account-shell {
+    grid-template-columns: 247px minmax(0, 1fr) !important;
+    gap: 25px !important;
+    align-items: start !important;
+  }
+  .account-sidebar {
+    position: sticky !important;
+    top: 92px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .sidebar-user-card {
+    display: block;
+    padding: 16px !important;
+    background: #11100f !important;
+    border: 1px solid rgba(214,177,94,.38) !important;
+    box-shadow: 0 8px 22px #0006 !important;
+  }
+  .sidebar-user {
+    align-items: center !important;
+    gap: 11px !important;
+    padding: 2px 0 14px !important;
+    border-bottom: 1px solid rgba(214,177,94,.22) !important;
+  }
+  .sidebar-user .avatar {
+    width: 52px !important;
+    height: 52px !important;
+    flex: 0 0 52px !important;
+  }
+  .sidebar-user-copy strong {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+  }
+  .sidebar-user-copy span,
+  .sidebar-user-copy small {
+    font-size: 9px !important;
+    line-height: 1.35 !important;
+  }
+  .role-badges {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    margin: 11px 0 0 !important;
+  }
+  .role-chip {
+    min-height: 22px !important;
+    padding: 3px 7px !important;
+    font-size: 8px !important;
+  }
+  .account-nav {
+    display: grid !important;
+    gap: 7px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .account-nav-btn {
+    min-height: 43px !important;
+    padding: 10px 11px !important;
+    background: #1b1b1e !important;
+    border: 1px solid rgba(255,255,255,.12) !important;
+    box-shadow: 2px 2px 0 #050506 !important;
+    color: #e8e3dc !important;
+    font: 700 11px var(--body) !important;
+  }
+  .account-nav-btn:hover,
+  .account-nav-btn.active {
+    background: linear-gradient(110deg,#e8c56f,#c69a45) !important;
+    border-color: #f0d58d !important;
+    box-shadow: inset 0 -3px 0 #7b5b26, 2px 2px 0 #050506 !important;
+    color: #17130d !important;
+  }
+  .staff-link {
+    margin: 0 !important;
+  }
+  .staff-link .account-nav-btn {
+    border-color: rgba(214,177,94,.4) !important;
+  }
+  .sidebar-bottom {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    padding: 0 3px !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .sidebar-bottom .email,
+  .sidebar-bottom .joined {
+    font-size: 9px !important;
+    line-height: 1.5 !important;
+  }
+  .logout-btn {
+    min-height: 43px !important;
+    margin-top: 10px !important;
+    background: #1b1b1e !important;
+    border: 1px solid rgba(255,255,255,.12) !important;
+    box-shadow: 2px 2px 0 #050506 !important;
+  }
+
+  /* Пропорции референса: широкая карточка, высота около 550 px */
+  .account-main {
+    min-width: 0 !important;
+    gap: 20px !important;
+  }
+  #accountIdCard,
+  .idc-wrap {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .idc {
+    width: 100% !important;
+    height: 550px !important;
+    min-height: 550px !important;
+    grid-template-columns: 21% minmax(0,1fr) !important;
+    gap: 3.4% !important;
+    padding: 3% 3.4% !important;
+    align-items: center !important;
+  }
+  .idc-skin {
+    width: 100% !important;
+    height: 420px !important;
+    min-height: 420px !important;
+    aspect-ratio: auto !important;
+  }
+  .idc-skin-view {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 410px !important;
+  }
+  .idc-bottom {
+    justify-content: flex-end !important;
+    align-items: flex-end !important;
+  }
+  .idc-portfolio {
+    display: none !important;
+  }
+}
+@media (max-width: 1100px) {
+  .account-sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .sidebar-user-card {
+    padding: 14px !important;
+    background: #11100f !important;
+    border: 1px solid rgba(214,177,94,.38) !important;
+  }
+  .account-nav { margin: 0 !important; }
+  .staff-link { margin: 0 !important; }
+  .sidebar-bottom {
+    padding: 0 3px !important;
+    border: 0 !important;
+  }
+  .idc-portfolio { display: none !important; }
+}
+@media (max-width: 850px) {
+  .idc {
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+  }
+  .idc-skin,
+  .idc-skin-view {
+    height: auto !important;
+    min-height: 300px !important;
+  }
+}
+
 </style>
 </head>
 <body><header class="site-header">
@@ -1099,8 +1284,10 @@ body{
 <div id="app" hidden>
 <div class="account-shell">
   <aside class="account-sidebar">
-    <div class="sidebar-user"><div class="avatar" id="avatarPreview">MS</div><div class="sidebar-user-copy"><strong id="sidebarName">Игрок</strong><span id="sidebarRole">Участник MS Builders</span><small id="sidebarMinecraft">Minecraft не привязан</small></div></div>
-    <div id="roleBadges" class="role-badges" aria-label="Роли участника"><span class="role-chip">Участник</span></div>
+    <section class="sidebar-user-card" aria-label="Участник MS Builders">
+      <div class="sidebar-user"><div class="avatar" id="avatarPreview">MS</div><div class="sidebar-user-copy"><strong id="sidebarName">Игрок</strong><span id="sidebarRole">Участник MS Builders</span><small id="sidebarMinecraft">Minecraft не привязан</small></div></div>
+      <div id="roleBadges" class="role-badges" aria-label="Роли участника"><span class="role-chip">Участник</span></div>
+    </section>
     <nav class="account-nav" aria-label="Разделы профиля">
       <button type="button" class="account-nav-btn active" data-panel="playerPanel"><span>01</span> Статистика игрока</button>
       <button type="button" class="account-nav-btn" data-panel="builderPanel" id="builderNav" hidden><span>02</span> Информация билдера</button>
@@ -1121,7 +1308,7 @@ body{
           <div class="idc-socials" id="idcSocials"></div>
           <div class="idc-about-row"><p class="idc-about empty" id="idcAbout">Игрок пока ничего не рассказал о себе.</p><div class="idc-badge" title="Уровень профиля"><span>УР.</span><strong id="idcLevel">1</strong></div></div>
           <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ СТРОИТЕЛЬСТВА</span><span class="idc-xp-num" id="idcXpNum">0 XP</span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><p class="idc-xp-next" id="idcXpNext">Привяжите Minecraft, чтобы открыть статистику.</p></div>
-          <div class="idc-bottom"><a class="button yellow idc-portfolio" href="index.html#portfolio">Портфолио <span aria-hidden="true">→</span></a><div class="idc-code"><div class="idc-barcode" id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div></div>
+          <div class="idc-bottom"><div class="idc-code"><div class="idc-barcode" id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div></div>
         </div>
       </article>
     </div>
