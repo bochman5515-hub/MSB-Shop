@@ -1,25 +1,195 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Обращения — MS Builders</title>
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Обращения — MS Builders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#050403;--panel:#100c09;--gold:#d9a441;--text:#ece4da;--muted:#9b8d80;--line:#ffffff1c;--grad:linear-gradient(120deg,#d9a441,#b8693a)}
-*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:radial-gradient(ellipse at 15% 15%,#d9a44118,transparent 42%),var(--bg);color:var(--text);font:14px Inter,Arial}.wrap{width:min(100%,980px);margin:auto}.brand{display:block;text-align:center;margin:10px 0 24px;text-decoration:none;color:var(--gold);font:700 22px Oxanium;letter-spacing:.06em}.layout{display:grid;grid-template-columns:300px 1fr;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}.title{font:700 30px "Cormorant Garamond";color:var(--gold);margin:0 0 6px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.list{display:grid;gap:8px;margin-top:18px}.item{width:100%;text-align:left;border:1px solid var(--line);background:#ffffff08;color:var(--text);border-radius:12px;padding:13px;cursor:pointer}.item.active{border-color:#d9a441aa;background:#d9a44118}.item b{display:block;margin-bottom:4px}.item small{color:var(--muted)}.chathead{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}.messages{height:430px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:16px 2px}.msg{max-width:82%;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:#ffffff09;align-self:flex-start}.msg.mine{align-self:flex-end;background:#d9a44118;border-color:#d9a44155}.msghead{font-size:11px;color:var(--gold);margin-bottom:5px}.msgrow{display:flex;align-items:flex-end;gap:8px}.msgrow.mine{justify-content:flex-end}.ava{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#ffffff12;border:1px solid #d9a44166;flex:none}.msgrow .msg{margin:0}.msgbody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.msgtime{font-size:10px;color:var(--muted);margin-top:6px}.composer{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px}.composer textarea{flex:1;min-height:48px;max-height:120px;resize:vertical;background:#ffffff09;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:13px Inter}.btn{border:1px solid #d9a44180;border-radius:11px;padding:0 15px;min-height:42px;background:#d9a44116;color:#fff;cursor:pointer;font:600 12px Inter}.btn.primary{background:var(--grad);color:#211307;border:0}.btn:disabled{opacity:.5}.notice{padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px;margin:12px 0}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.hidden{display:none!important}.role{color:var(--gold);font-size:10px}.foot{text-align:center;margin:20px}.foot a{color:var(--gold);text-decoration:none;font-size:12px}@media(max-width:700px){.layout{grid-template-columns:1fr}.messages{height:52vh}.panel{padding:16px}}
-.msb-lightbox{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:56px 24px 24px}.msb-lightbox.open{display:flex}.msb-lightbox img{max-width:96vw;max-height:88vh;object-fit:contain;box-shadow:0 10px 50px #000}.msb-lightbox-close{position:absolute;top:16px;right:20px;border:1px solid #d9a44188;background:#17110b;color:#fff;border-radius:10px;padding:10px 15px;font-size:18px;cursor:pointer}.msb-lightbox-name{position:absolute;top:20px;left:20px;color:#eee;font:13px Inter,Arial;max-width:70vw;overflow-wrap:anywhere}@media(max-width:600px){.msb-lightbox{padding:60px 8px 12px}.msb-lightbox img{max-width:100%;max-height:88vh}}
-</style></head><body><main class="wrap">
-<a class="brand" href="index.html">MS BUILDERS</a>
-<div class="top"><div><h1 class="title">Мои обращения</h1><div class="muted">Выберите тему и напишите команде MS Builders.</div></div><a class="btn" href="account.html">Профиль</a></div>
-<div class="layout" style="margin-top:18px">
-<section class="panel"><b>Новый диалог</b><div class="list" id="newList">
-<button class="item" data-cat="support"><b>Поддержка</b><small>Аккаунт, сайт и другие вопросы</small></button>
-<button class="item" data-cat="order"><b>Заказать постройку</b><small>Обсудить проект и стоимость</small></button>
-<button class="item" data-cat="builder"><b>Стать билдером</b><small>Портфолио и вступление в команду</small></button></div>
-<div class="muted" style="margin-top:18px">Ваши диалоги</div><div class="list" id="conversationList"></div>
-<div id="staffLink" class="hidden" style="margin-top:16px"><a class="btn" href="staff.html">Панель сотрудников</a></div>
-</section>
-<section class="panel"><div class="chathead"><div><b id="chatTitle">Выберите обращение</b><div class="muted" id="chatStatus">Сообщения доступны после открытия диалога.</div></div><button class="btn" id="refresh">Обновить</button></div>
-<div id="notice" class="notice">Загружаем аккаунт…</div><div class="messages" id="messages"></div>
-<form class="composer hidden" id="composer" style="flex-wrap:wrap"><textarea id="body" maxlength="4000" placeholder="Напишите сообщение…"></textarea><input id="fileInput" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,.zip,.7z,.rar,.schem,.schematic,.litematic"><button class="btn" type="button" id="attach">Прикрепить файл</button><span id="fileName" class="muted" style="align-self:center;flex:1;min-width:100px">Файл не выбран</span><button class="btn primary" id="send">Отправить</button></form>
-</section></div><div class="foot"><a href="index.html">MS Builders — главная</a></div></main><div class="msb-lightbox" id="msbLightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения"><div class="msb-lightbox-name" id="msbLightboxName"></div><button class="msb-lightbox-close" id="msbLightboxClose" type="button" aria-label="Закрыть">✕</button><img id="msbLightboxImage" alt="Полноэкранный просмотр"></div>
+:root{
+  color-scheme:dark;
+  --bg:#0b0b0d;--panel:#151517;--panel-light:#202023;--black:#050506;--white:#f5f0e6;
+  --yellow:#d6b15e;--yellow-light:#f0d58d;--yellow-deep:#8f6a2e;--muted:#a69d8e;--line:#39332a;
+  --shadow:5px 5px 0 var(--black);--shadow-sm:3px 3px 0 var(--black);
+  --display:"Unbounded","Impact",sans-serif;--body:"Manrope",sans-serif;--mono:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:96px}
+body{min-height:100vh;background:var(--bg);color:var(--white);font:500 14px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+[hidden],.hidden{display:none!important}
+::selection{color:var(--black);background:var(--yellow)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
+::-webkit-scrollbar{width:12px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--yellow);border:3px solid var(--bg)}
+
+/* ---------- шапка (как на остальных страницах) ---------- */
+.site-header{position:sticky;top:0;z-index:50;background:rgba(11,11,13,.96);border-bottom:1px solid rgba(214,177,94,.2);backdrop-filter:blur(18px)}
+.header-inner{width:min(calc(100% - 64px),1650px);height:76px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{flex:0 0 210px;display:flex;align-items:center;gap:12px;font:800 14px var(--display);white-space:nowrap}
+.brand-symbol{width:42px;height:42px;flex:none;display:grid;place-items:center;background:#17140f;color:var(--yellow-light);border:2px solid rgba(214,177,94,.65);font:800 22px var(--display)}
+.navigation{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px;margin:0 auto;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.12);min-width:0;max-width:calc(100% - 420px)}
+.nav-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;background:#2b2e37;color:#e8e9f0;border:2px solid #17181d;box-shadow:inset 3px 3px 0 rgba(255,255,255,.12),inset -3px -3px 0 rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.07);font:800 12px var(--body);white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .16s,background .16s}
+.nav-link:hover{background:#373b47;color:#fff;transform:translateY(-1px)}
+.nav-link.active{background:linear-gradient(120deg,var(--yellow-light),var(--yellow));color:#17120a;border-color:var(--black)}
+.header-actions{flex:0 0 210px;display:flex;justify-content:flex-end}
+.account-button{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:8px 18px;max-width:220px;background:linear-gradient(135deg,var(--yellow-light),var(--yellow));color:#17130b;border:1px solid rgba(255,231,170,.5);box-shadow:0 5px 0 #725326,0 8px 18px rgba(0,0,0,.25);font:800 12px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-avatar{width:27px;height:27px;flex:none;display:grid;place-items:center;background:#29251d;color:var(--yellow-light);border:1px solid rgba(0,0,0,.4);font:800 10px var(--mono)}
+
+/* ---------- страница ---------- */
+.wrap{width:min(calc(100% - 64px),1650px);margin:28px auto 70px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.eyebrow{display:inline-flex;padding:6px 10px;margin-bottom:14px;background:var(--panel-light);border:2px solid var(--black);font:700 11px var(--mono);letter-spacing:.06em;color:var(--yellow)}
+.title{font:400 clamp(26px,3.2vw,46px) var(--display);letter-spacing:-.03em;line-height:1.2;text-transform:uppercase}
+.muted{color:var(--muted);font-size:14px;line-height:1.7}
+.small{font-size:12px}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start;margin-top:0}
+.panel{background:var(--panel);border:3px solid var(--black);border-radius:3px;box-shadow:var(--shadow);padding:clamp(18px,2vw,28px);min-width:0}
+.panel-title{font:700 15px var(--display);text-transform:uppercase;letter-spacing:-.01em;margin-bottom:14px}
+.sub-title{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:24px 0 12px}
+.list{display:grid;gap:9px}
+.item{width:100%;text-align:left;display:grid;gap:4px;padding:13px 14px;background:var(--panel-light);border:2px solid var(--black);box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s}
+.item:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--black);background:var(--white);color:var(--black)}
+.item b{font:800 14px var(--body)}
+.item small{font:500 11px var(--mono);color:var(--muted)}
+.item:hover small{color:#4a4236}
+.item.active{background:var(--yellow);color:var(--black)}
+.item.active small{color:#4a3a18}
+.item:active{transform:translate(3px,3px);box-shadow:none}
+
+.chathead{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:18px;margin-bottom:18px;border-bottom:2px solid var(--black)}
+.chathead b{display:block;font:700 18px var(--display);text-transform:uppercase;letter-spacing:-.01em;margin-bottom:4px}
+.badge{display:inline-flex;padding:5px 9px;background:var(--panel-light);border:2px solid var(--black);box-shadow:2px 2px 0 var(--black);font:800 10px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--yellow)}
+.notice{padding:13px 15px;margin-bottom:16px;border:2px solid var(--black);background:#1a1613;color:#f0c9bd;font-size:13px;line-height:1.6}
+.messages{height:460px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:6px 4px 14px;background:#0f0f11;border:2px solid var(--black);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03);padding:14px}
+.msgrow{display:flex;align-items:flex-end;gap:10px}
+.msgrow.mine{justify-content:flex-end}
+.ava{width:34px;height:34px;flex:none;object-fit:cover;background:var(--panel-light);border:2px solid var(--black);box-shadow:2px 2px 0 var(--black)}
+.msgrow .msg{margin:0}
+.msg{max-width:min(82%,640px);padding:12px 14px;background:var(--panel-light);border:2px solid var(--black);box-shadow:var(--shadow-sm)}
+.msg.mine{background:#3a2f17;border-color:var(--black)}
+.msghead{font:700 11px var(--mono);color:var(--yellow);margin-bottom:6px;letter-spacing:.02em}
+.msgbody{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+.msgtime{font:500 10px var(--mono);color:var(--muted);margin-top:8px}
+.composer{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:16px;padding-top:16px;border-top:2px solid var(--black)}
+.composer textarea{flex:1 1 100%;min-height:76px;max-height:160px;resize:vertical;padding:13px 14px;background:#17171b;color:var(--white);border:2px solid #525260;border-radius:2px;box-shadow:var(--shadow-sm);font:500 14px var(--body);outline:none}
+.composer textarea:focus{border-color:var(--yellow);box-shadow:var(--shadow-sm),0 0 0 3px rgba(214,177,94,.18)}
+.composer #fileName{align-self:center;flex:1;min-width:120px;font:500 12px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 16px;background:var(--panel-light);color:var(--white);border:3px solid var(--black);border-radius:3px;box-shadow:var(--shadow-sm);font:800 13px var(--body);cursor:pointer;transition:transform .1s,box-shadow .1s,background .12s;text-align:center}
+.btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--black)}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--yellow);color:var(--black)}
+.btn.small{min-height:38px;padding:8px 12px;font-size:12px}
+.btn.full{width:100%}
+.btn.ghost-link{background:transparent}
+.foot{text-align:center;margin-top:34px}
+.foot a{color:var(--yellow);font:600 13px var(--body)}
+
+/* ---------- вложения ---------- */
+.msg-files{display:grid;gap:8px;margin-top:10px}
+
+/* ---------- лайтбокс ---------- */
+.msb-lightbox{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:56px 24px 24px}
+.msb-lightbox.open{display:flex}
+.msb-lightbox img{max-width:96vw;max-height:88vh;object-fit:contain;border:3px solid var(--black);box-shadow:var(--shadow)}
+.msb-lightbox-close{position:absolute;top:16px;right:20px;border:3px solid var(--black);background:var(--panel-light);color:var(--white);padding:9px 15px;font-size:16px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.msb-lightbox-name{position:absolute;top:24px;left:20px;color:var(--white);font:600 13px var(--mono);max-width:70vw;overflow-wrap:anywhere}
+
+/* ---------- адаптив ---------- */
+@media (max-width:1100px){
+  .header-inner{width:calc(100% - 32px);gap:12px}
+  .brand,.header-actions{flex-basis:150px}
+  .navigation{gap:4px}
+  .nav-link{padding:0 8px;font-size:10px}
+  .wrap{width:calc(100% - 40px)}
+}
+@media (max-width:850px){
+  .header-inner{height:auto;min-height:68px;flex-wrap:wrap;padding:8px 0}
+  .brand{flex:1 1 auto}
+  .header-actions{flex:0 0 auto}
+  .navigation{order:3;width:100%;max-width:100%;overflow-x:auto;justify-content:flex-start}
+  .layout{grid-template-columns:1fr}
+  .messages{height:52vh}
+  .wrap{width:calc(100% - 28px);margin:20px auto 48px}
+}
+@media (max-width:560px){
+  .brand{font-size:12px}
+  .brand-symbol{width:36px;height:36px}
+  .account-button{min-height:42px;padding:6px 9px;font-size:10px}
+  .nav-link{min-height:34px;padding:0 9px;font-size:9px}
+  .panel{padding:16px}
+  .msg{max-width:94%}
+  .title{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html#home"><span class="brand-symbol">M</span><span>Msbuilders</span></a>
+    <nav class="navigation" aria-label="Главная навигация">
+      <a href="index.html#home" class="nav-link" data-page="home">Главная</a>
+      <a href="index.html#builders" class="nav-link" data-page="builders">Строители</a>
+      <a href="index.html#shop" class="nav-link" data-page="shop">Магазин</a>
+      <a href="index.html#portfolio" class="nav-link" data-page="portfolio">Портфолио</a>
+      <a href="index.html#server" class="nav-link" data-page="server">Сервер</a>
+      <a href="chat.html" class="nav-link active" data-page="chats">Чаты</a>
+      <a href="index.html#about" class="nav-link" data-page="about">О нас</a>
+    </nav>
+    <div class="header-actions"><a class="account-button" href="account.html"><span class="header-avatar" id="headerAvatar">MS</span><span id="headerAccountName">Личный кабинет</span></a></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">CHATS / SUPPORT</span>
+      <h1 class="title">Мои обращения</h1>
+      <p class="muted">Выберите тему и напишите команде MS Builders.</p>
+    </div>
+    <a class="btn" href="account.html">Профиль</a>
+  </div>
+
+  <div class="layout">
+    <aside class="panel">
+      <div class="panel-title">Новый диалог</div>
+      <div class="list" id="newList">
+        <button class="item" data-cat="support"><b>Поддержка</b><small>Аккаунт, сайт и другие вопросы</small></button>
+        <button class="item" data-cat="order"><b>Заказать постройку</b><small>Обсудить проект и стоимость</small></button>
+        <button class="item" data-cat="builder"><b>Стать билдером</b><small>Портфолио и вступление в команду</small></button>
+      </div>
+      <div class="sub-title">Ваши диалоги</div>
+      <div class="list" id="conversationList"></div>
+      <div id="staffLink" class="hidden" style="margin-top:18px"><a class="btn primary full" href="staff.html">Панель сотрудников</a></div>
+    </aside>
+
+    <section class="panel">
+      <div class="chathead">
+        <div>
+          <b id="chatTitle">Выберите обращение</b>
+          <div class="muted small" id="chatStatus">Сообщения доступны после открытия диалога.</div>
+        </div>
+        <button class="btn small" id="refresh">Обновить</button>
+      </div>
+      <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+      <div class="messages" id="messages"></div>
+      <form class="composer hidden" id="composer">
+        <textarea id="body" maxlength="4000" placeholder="Напишите сообщение…"></textarea>
+        <input id="fileInput" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,.zip,.7z,.rar,.schem,.schematic,.litematic">
+        <button class="btn" type="button" id="attach">Прикрепить файл</button>
+        <span id="fileName" class="muted">Файл не выбран</span>
+        <button class="btn primary" id="send">Отправить</button>
+      </form>
+    </section>
+  </div>
+  <div class="foot"><a href="index.html">← MS Builders — главная</a></div>
+</main>
+
+<div class="msb-lightbox" id="msbLightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения"><div class="msb-lightbox-name" id="msbLightboxName"></div><button class="msb-lightbox-close" id="msbLightboxClose" type="button" aria-label="Закрыть">✕</button><img id="msbLightboxImage" alt="Полноэкранный просмотр"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
 <script>
 (async()=>{
@@ -28,6 +198,7 @@ window.msbSupabase=db;
 if(!db){$("notice").textContent="Не удалось подключить Supabase.";return}
 const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
 const uid=session.user.id, names={support:"Поддержка",order:"Заказать постройку",builder:"Стать билдером"};
+$("headerAccountName").textContent=session.user.user_metadata?.username||session.user.email?.split("@")[0]||"Профиль";$("headerAvatar").textContent=$("headerAccountName").textContent.slice(0,2).toUpperCase();
 let active=null, staffRoles=[];
 const {data:roles}=await db.from("msb_staff_roles").select("role").eq("user_id",uid);staffRoles=(roles||[]).map(x=>x.role);
 if(staffRoles.length)$("staffLink").classList.remove("hidden");
@@ -92,4 +263,6 @@ $("composer").addEventListener("submit",async e=>{e.preventDefault();if(!active)
 await loadList();
 setInterval(async()=>{if(active)await loadMessages();await loadList()},12000);
 })();
-</script></body></html>
+</script>
+</body>
+</html>
