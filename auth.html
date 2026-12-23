@@ -104,7 +104,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
-    (async () => {
+    (() => {
       const $ = (id) => document.getElementById(id);
       const notice = $("notice");
       const form = $("authForm");
@@ -132,14 +132,6 @@
       const client = window.supabase.createClient(MSB_SUPABASE.url, MSB_SUPABASE.anonKey);
       const siteRoot = window.location.origin;
       const authUrl = `${siteRoot}/auth.html`;
-      const params = new URLSearchParams(window.location.search);
-      const nextPath = params.get("next");
-      const safeNext = nextPath && /^(#|account\.html|index\.html)/.test(nextPath) ? nextPath : "account.html";
-      const { data: existingSession } = await client.auth.getSession();
-      if (existingSession?.session && !params.has("mode") && !params.has("verified")) {
-        window.location.replace(safeNext);
-        return;
-      }
 
       function setMode(nextMode) {
         mode = nextMode;
@@ -168,6 +160,7 @@
       $("signupTab").addEventListener("click", () => setMode("signup"));
       $("forgotButton").addEventListener("click", () => setMode("recovery"));
 
+      const params = new URLSearchParams(window.location.search);
       if (params.get("mode") === "reset") {
         setMode("new-password");
         showNotice("Введите новый пароль.", "success");
@@ -195,15 +188,15 @@
             if (error) throw error;
             if (data.session) {
               showNotice("Аккаунт создан. Перенаправляем в личный кабинет…");
-              window.location.href = safeNext;
+              window.location.href = "account.html";
             } else {
-              setMode("login");
               showNotice("Аккаунт создан. Проверьте почту и перейдите по ссылке подтверждения, чтобы завершить регистрацию.");
+              setMode("login");
             }
           } else if (mode === "login") {
             const { data, error } = await client.auth.signInWithPassword({ email, password });
             if (error) throw error;
-            if (data.session) window.location.href = safeNext;
+            if (data.session) window.location.href = "account.html";
           } else if (mode === "recovery") {
             const { error } = await client.auth.resetPasswordForEmail(email, {
               redirectTo: `${authUrl}?mode=reset`

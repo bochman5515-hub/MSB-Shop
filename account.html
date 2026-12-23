@@ -686,6 +686,51 @@ select:focus {
 .idc-nick { overflow-wrap:anywhere; }
 @media(max-width:760px){.profile-below{grid-template-columns:1fr}.idc{grid-template-columns:25% minmax(0,1fr);gap:3%;padding:3%}.idc-skin{aspect-ratio:.62}.idc-top{flex-wrap:wrap}.idc-nick{font-size:clamp(18px,5vw,32px)}}
 
+
+/* Account dashboard: ID card + in-place sections */
+.account-shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.account-sidebar{position:sticky;top:20px;padding:18px;background:#11100f;border:1px solid #d6b15e45;box-shadow:0 10px 28px #0006}
+.sidebar-user{display:flex;align-items:center;gap:12px;padding:4px 2px 18px;border-bottom:1px solid var(--line)}
+.sidebar-user .avatar{width:52px;height:52px;border-radius:0;flex:none}
+.sidebar-user-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sidebar-user-copy strong{font:700 15px Oxanium;overflow-wrap:anywhere;color:#fff}
+.sidebar-user-copy span,.sidebar-user-copy small{font-size:10px;color:var(--muted)}
+.account-nav{display:grid;gap:7px;margin:18px 0}
+.account-nav-btn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:14px 12px;background:#1b1b1e;border:1px solid #ffffff12;color:#e8e3dc;font:600 12px Inter;cursor:pointer;transition:.15s}
+.account-nav-btn span{font:700 10px Oxanium;color:var(--gold)}
+.account-nav-btn:hover,.account-nav-btn.active{background:linear-gradient(110deg,#e8c56f,#c69a45);color:#17130d;border-color:#f0d58d;box-shadow:inset 0 -3px 0 #7b5b26}
+.account-nav-btn.active span,.account-nav-btn:hover span{color:#3b2a0e}
+.sidebar-bottom{padding-top:14px;border-top:1px solid var(--line)}
+.sidebar-bottom .email{overflow-wrap:anywhere;font-size:10px}
+.role-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.logout-btn{width:100%;margin-top:16px}
+.account-main{min-width:0;display:grid;gap:20px}
+.account-main .idc-wrap{margin-bottom:0}
+.account-panel{display:none;padding:22px;background:rgba(16,14,13,.94);border:1px solid #d6b15e40;box-shadow:0 12px 35px #0005}
+.account-panel.active{display:block;animation:panel-in .18s ease-out}
+@keyframes panel-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+.panel-heading{margin-bottom:20px}
+.panel-heading>span{font:700 10px Oxanium;letter-spacing:.18em;color:var(--gold)}
+.panel-heading h2{margin:6px 0;font:800 clamp(22px,3vw,30px) Oxanium;color:#f5eee2}
+.panel-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.builder-status-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px;border:1px solid #d6b15e55;background:#d6b15e0b}
+.builder-status-card>div{flex:1;min-width:180px}
+.builder-status-card b{font:700 14px Oxanium}
+.builder-status-card p{margin:5px 0 0}
+.builder-status-card select{min-width:135px;padding:11px;background:#171514;color:var(--text);border:1px solid #d6b15e66}
+.builder-status-card .btn{min-height:38px}
+.account-panel .minecraft-link,.account-panel .minecraft-stats,.account-panel .xp-stats,.account-panel .skin-preview,.account-panel .build-gallery{margin:14px 0}
+.account-panel .minecraft-stats,.account-panel .xp-stats,.account-panel .build-gallery{border-radius:0}
+.account-panel .section-title{font-family:Oxanium}
+#builderJoinPanel .btn{margin-top:5px}
+.profile-settings{padding:0}
+#settingsPanel .profile-identity{margin:0 0 16px;padding:0;border:0;background:none}
+#settingsPanel .profile-settings .grid{gap:14px}
+#settingsPanel .field{min-width:0}
+[hidden]{display:none!important}
+@media(max-width:850px){.account-shell{grid-template-columns:1fr}.account-sidebar{position:static}.sidebar-user{padding-bottom:12px}.account-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-bottom{display:grid;grid-template-columns:1fr 1fr;gap:5px}.logout-btn{grid-column:1/-1}}
+@media(max-width:560px){body{padding:14px 10px}.account-sidebar,.account-panel{padding:14px}.account-nav{grid-template-columns:1fr 1fr}.account-nav-btn{padding:12px 9px;font-size:10px}.build-slots,.stats-grid{grid-template-columns:1fr 1fr}.builder-status-card select,.builder-status-card .btn{width:100%}}
+
 </style>
 </head>
 <body><main class="wrap">
@@ -696,90 +741,56 @@ select:focus {
 <div id="loading" class="sub">Загружаем профиль…</div>
 <div id="app" hidden>
 <div id="staffLink" class="hint" style="display:none;margin-bottom:14px"><a class="btn" href="staff.html">Панель сотрудников</a></div>
-<div class="idc-wrap" id="accountIdCard">
-  <article class="idc" style="--rank:#c9aa62" aria-label="ID-карточка MS Builders">
-    <div class="idc-skin" id="idcSkinFrame">
-      <div class="idc-skin-view" id="idcSkinView">
-        <div class="idc-skin-flat">MS</div>
-        <span class="idc-skin-hint">Скин Minecraft</span>
-      </div>
+<div class="account-shell">
+  <aside class="account-sidebar">
+    <div class="sidebar-user"><div class="avatar" id="avatarPreview">MS</div><div class="sidebar-user-copy"><strong id="sidebarName">Игрок</strong><span id="sidebarRole">Участник MS Builders</span><small id="sidebarMinecraft">Minecraft не привязан</small></div></div>
+    <nav class="account-nav" aria-label="Разделы профиля">
+      <button type="button" class="account-nav-btn active" data-panel="playerPanel"><span>01</span> Статистика игрока</button>
+      <button type="button" class="account-nav-btn" data-panel="builderPanel" id="builderNav" hidden><span>02</span> Информация билдера</button>
+      <button type="button" class="account-nav-btn" data-panel="builderJoinPanel" id="builderJoinNav" hidden><span>02</span> Стать билдером</button>
+      <button type="button" class="account-nav-btn" data-panel="settingsPanel"><span>03</span> Настройки профиля</button>
+    </nav>
+    <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><div id="roleBadges" class="role-badges"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
+  </aside>
+  <main class="account-main">
+    <div class="idc-wrap" id="accountIdCard">
+      <article class="idc" style="--rank:#c9aa62" aria-label="ID-карточка MS Builders">
+        <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat">MS</div><span class="idc-skin-hint">Потяните, чтобы повернуть</span></div></div>
+        <div class="idc-body">
+          <div class="idc-top"><h2 class="idc-nick" id="idcNick">Игрок</h2><span class="idc-status" id="idcRank">ИГРОК</span></div>
+          <div class="idc-socials" id="idcSocials"></div>
+          <div class="idc-about-row"><p class="idc-about empty" id="idcAbout">Игрок пока ничего не рассказал о себе.</p><div class="idc-badge" title="Уровень профиля"><span>УР.</span><strong id="idcLevel">1</strong></div></div>
+          <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ СТРОИТЕЛЬСТВА</span><span class="idc-xp-num" id="idcXpNum">0 XP</span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><p class="idc-xp-next" id="idcXpNext">Привяжите Minecraft, чтобы открыть статистику.</p></div>
+          <div class="idc-bottom"><div class="idc-code"><div class="idc-barcode" id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div></div>
+        </div>
+      </article>
     </div>
-    <div class="idc-body">
-      <div class="idc-top">
-        <h2 class="idc-nick" id="idcNick">Игрок</h2>
-        <span class="idc-status" id="idcRank">ИГРОК</span>
-      </div>
-      <div class="idc-socials" id="idcSocials"></div>
-      <div class="idc-about-row">
-        <p class="idc-about empty" id="idcAbout">Игрок пока ничего не рассказал о себе.</p>
-        <div class="idc-badge" title="Уровень профиля"><span>УР.</span><strong id="idcLevel">1</strong></div>
-      </div>
-      <div class="idc-xp">
-        <div class="idc-xp-head"><span class="idc-label">Опыт профиля</span><span class="idc-xp-num" id="idcXpNum">0 XP</span></div>
-        <div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-        <p class="idc-xp-next" id="idcXpNext">Игровая статистика появится после привязки Minecraft.</p>
-      </div>
-      <div class="idc-bottom">
-        <div class="idc-code"><div class="idc-barcode" id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div>
-      </div>
-    </div>
-  </article>
+    <section class="account-panel active" id="playerPanel">
+      <div class="panel-heading"><span>PLAYER / DATA</span><h2>Статистика игрока</h2><p>Игровые показатели и прогресс на сервере MS Builders.</p></div>
+      <div class="minecraft-link"><label>Привязка Minecraft</label><div id="minecraftStatus" class="link-status">Проверяем привязку…</div><div class="hint">Для подтверждения получите одноразовый код и введите на сервере: <code>/link MSB-XXXXX</code>. Код действует 5 минут.</div><div id="minecraftCodeBox" class="code-box" hidden><div class="code-label">Ваш код привязки</div><div id="minecraftCode" class="link-code"></div><div id="minecraftCommand" class="hint"></div><div class="actions"><button class="btn" type="button" id="copyMinecraftCommand">Копировать команду</button></div><div id="minecraftCountdown" class="hint"></div></div><button class="btn primary" type="button" id="requestMinecraftCode">Получить код привязки</button></div>
+      <section class="minecraft-stats" id="minecraftStats" hidden><h2 class="section-title">Статистика Minecraft</h2><div class="stats-grid"><div class="stat-card"><span>PlayerPoints</span><strong id="statPoints">—</strong><small>Основная валюта сервера</small></div><div class="stat-card"><span>Баланс Vault</span><strong id="statVault">—</strong><small>Экономика сервера</small></div><div class="stat-card"><span>Время на сервере</span><strong id="statPlaytime">—</strong><small id="statPlaytimeNote">—</small></div><div class="stat-card"><span>Достижения</span><strong id="statAdvancements">—</strong><small id="statAdvancementsNote">—</small></div></div><div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div><div class="hint" id="statsUpdated"></div></section>
+      <section class="xp-stats" id="builderXpSection" hidden><h2 class="section-title">Опыт сообщества</h2><div class="stats-grid"><div class="stat-card"><span>Уровень</span><strong id="builderXpLevel">—</strong><small id="builderXpRank">Ранг Discord</small></div><div class="stat-card"><span>Постоянный опыт</span><strong id="builderXpTotal">—</strong><small>XP</small></div><div class="stat-card"><span>До следующего уровня</span><strong id="builderXpRemaining">—</strong><small>Опыт до повышения</small></div><div class="stat-card"><span>Недельный опыт</span><strong id="builderXpWeekly">—</strong><small id="builderXpPlace">Место в рейтинге: —</small></div></div><div class="stats-progress"><div><span id="builderXpProgressLabel">Прогресс уровня</span><b id="builderXpProgressText">—</b></div><div class="stats-track"><i id="builderXpProgressBar"></i></div></div><div class="hint" id="builderXpStatus">Загрузка опыта…</div></section>
+      <div class="skin-preview" id="minecraftSkinBox" hidden><div class="skin-viewer-wrap"><canvas id="minecraftSkinCanvas" aria-label="Интерактивная 3D-модель скина Minecraft"></canvas></div><span id="minecraftSkinLabel">Скин привязанного игрока</span><div class="skin-controls"><button class="btn" type="button" id="skinRotate">Автовращение: выкл.</button><button class="btn" type="button" id="skinReset">Сбросить вид</button></div><div class="hint" id="skinViewerStatus">Загрузка 3D-модели…</div></div>
+    </section>
+    <section class="account-panel" id="builderPanel">
+      <div class="panel-heading"><span>BUILDER / PROFILE</span><h2>Информация билдера</h2><p>Портфолио работ и текущая доступность для заказов.</p></div>
+      <div class="builder-status-card"><div><b>Статус для заказчиков</b><p class="hint">Укажите, готовы ли вы сейчас принимать новые проекты.</p></div><select id="builderStatus"><option value="available">Свободен</option><option value="busy">Занят</option></select><button class="btn primary" id="saveBuilderStatus" type="button">Сохранить статус</button></div>
+      <section class="build-gallery" id="buildGallery"><h2 class="section-title">Мои работы</h2><p class="hint">До 3 фотографий в формате PNG, JPG или WEBP. Каждая фотография автоматически сжимается до 1 МБ.</p><div class="build-slots" id="buildSlots"></div></section>
+    </section>
+    <section class="account-panel" id="builderJoinPanel"><div class="panel-heading"><span>MSB / BUILDERS</span><h2>Станьте частью команды</h2><p>Получите роль билдера, чтобы публиковать работы и показывать доступность для заказов.</p></div><a class="btn primary" href="chat.html">Подать заявку в чат</a></section>
+    <section class="account-panel" id="settingsPanel">
+      <div class="panel-heading"><span>ACCOUNT / SETTINGS</span><h2>Настройки профиля</h2><p>Изменение публичного имени, адреса страницы и описания.</p></div>
+      <div class="profile-identity"><div><div class="hint">Email виден только вам и не публикуется в профиле.</div></div></div>
+      <form id="profileForm"><div class="profile-settings"><div class="grid">
+        <div class="field"><label for="displayName">Отображаемое имя</label><input id="displayName" maxlength="40" required placeholder="Например, Builder"></div>
+        <div class="field"><label for="username">Адрес профиля</label><input id="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="например, builder_01"><div class="hint">3–20 символов: латинские буквы, цифры и _ . Должно быть уникальным.</div></div>
+        <div class="field"><label for="avatarFile">Аватар профиля</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
+        <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div></div>
+      </div><div class="actions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
+    </section>
+  </main>
 </div>
-<div class="profile-identity">
-  <div class="avatar" id="avatarPreview">MS</div>
-  <div><div id="email" class="email"></div><div id="joined" class="joined"></div><div id="roleBadges" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"></div><div class="hint">Email виден только вам и не публикуется в профиле.</div></div>
-</div>
-
-<form id="profileForm"><div class="profile-settings">
-<h2 class="section-title">Основная информация</h2>
-<div class="grid">
-<div class="field"><label for="displayName">Отображаемое имя</label><input id="displayName" maxlength="40" required placeholder="Например, Builder"></div>
-<div class="field"><label for="username">Адрес профиля</label><input id="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="например, builder_01"><div class="hint">3–20 символов: латинские буквы, цифры и _ . Должно быть уникальным.</div></div>
-<div class="field minecraft-link">
-<label>Привязка Minecraft</label>
-<div id="minecraftStatus" class="link-status">Проверяем привязку…</div>
-<div class="hint">Для подтверждения владения аккаунтом получите одноразовый код и введите его на сервере: <code>/link MSB-XXXXX</code>. Код действует 5 минут.</div>
-<div id="minecraftCodeBox" class="code-box" hidden>
-  <div class="code-label">Ваш код привязки</div>
-  <div id="minecraftCode" class="link-code"></div>
-  <div id="minecraftCommand" class="hint"></div>
-  <div class="actions">
-    <button class="btn" type="button" id="copyMinecraftCommand">Копировать команду</button>
-  </div>
-  <div id="minecraftCountdown" class="hint"></div>
-</div>
-<button class="btn primary" type="button" id="requestMinecraftCode">Получить код привязки</button>
-</div>
-<section class="minecraft-stats" id="minecraftStats" hidden>
-  <h2 class="section-title">Статистика Minecraft</h2>
-  <div class="stats-grid">
-    <div class="stat-card"><span>PlayerPoints</span><strong id="statPoints">—</strong><small>Основная валюта сервера</small></div>
-    <div class="stat-card"><span>Баланс Vault</span><strong id="statVault">—</strong><small>Экономика сервера</small></div>
-    <div class="stat-card"><span>Время на сервере</span><strong id="statPlaytime">—</strong><small id="statPlaytimeNote">—</small></div>
-    <div class="stat-card"><span>Достижения</span><strong id="statAdvancements">—</strong><small id="statAdvancementsNote">—</small></div>
-  </div>
-  <div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div>
-  <div class="hint" id="statsUpdated"></div>
-</section>
-<section class="xp-stats" id="builderXpSection" hidden>
-  <h2 class="section-title">Опыт строителя</h2>
-  <div class="stats-grid">
-    <div class="stat-card"><span>Уровень</span><strong id="builderXpLevel">—</strong><small id="builderXpRank">Ранг Discord</small></div>
-    <div class="stat-card"><span>Постоянный опыт</span><strong id="builderXpTotal">—</strong><small>XP строителя</small></div>
-    <div class="stat-card"><span>До следующего уровня</span><strong id="builderXpRemaining">—</strong><small>Опыт до повышения</small></div>
-    <div class="stat-card"><span>Недельный опыт</span><strong id="builderXpWeekly">—</strong><small id="builderXpPlace">Место в рейтинге: —</small></div>
-  </div>
-  <div class="stats-progress"><div><span id="builderXpProgressLabel">Прогресс уровня</span><b id="builderXpProgressText">—</b></div><div class="stats-track"><i id="builderXpProgressBar"></i></div></div>
-  <div class="hint" id="builderXpStatus">Загрузка опыта…</div>
-</section>
-<div class="skin-preview" id="minecraftSkinBox" hidden><div class="skin-viewer-wrap"><canvas id="minecraftSkinCanvas" aria-label="Интерактивная 3D-модель скина Minecraft"></canvas></div><span id="minecraftSkinLabel">Скин привязанного игрока · перетаскивайте мышью, чтобы вращать</span><div class="skin-controls"><button class="btn" type="button" id="skinRotate">Автовращение: выкл.</button><button class="btn" type="button" id="skinReset">Сбросить вид</button></div><div class="hint" id="skinViewerStatus">Загрузка 3D-модели…</div></div>
-<section class="build-gallery" id="buildGallery"><h2 class="section-title">Мои постройки</h2><p class="hint">До 3 фотографий в формате PNG, JPG или WEBP. Каждая фотография автоматически сжимается до 1 МБ. При замене старая фотография удаляется из хранилища.</p><div class="build-slots" id="buildSlots"></div></section>
-<div class="field"><label for="avatarFile"><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
-</div>
-<div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div></div>
-<div class="actions"><a class="btn" href="chat.html">Мои обращения</a><button class="btn primary" id="save" type="submit">Сохранить профиль</button><button class="btn" id="logout" type="button">Выйти</button></div>
-</div></form>
-</div></section><div class="foot"><a href="index.html">← Вернуться на главную</a></div>
+</div></section></section><div class="foot"><a href="index.html">← Вернуться на главную</a></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
 <script>
@@ -795,6 +806,7 @@ function updateIdCard(){
   const nick=$("username").value.trim();
   const bio=$("bio").value.trim();
   $("idcNick").textContent=name;
+  if($("sidebarName")) $("sidebarName").textContent=name;
   $("idcAbout").textContent=bio||"Игрок пока ничего не рассказал о себе.";
   $("idcAbout").classList.toggle("empty",!bio);
   $("idcCodeNum").textContent="MSB · "+(nick||user.id.slice(0,8)).toUpperCase();
@@ -806,7 +818,40 @@ const {data:sessionData,error:sessionError}=await db.auth.getSession();
 if(sessionError||!sessionData.session){location.replace("auth.html");return}
 const user=sessionData.session.user;
 
+
 $("email").textContent=user.email||"Email не указан";
+let isBuilder=false;
+document.querySelectorAll(".account-nav-btn").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const target=button.dataset.panel;
+    document.querySelectorAll(".account-nav-btn").forEach(item=>item.classList.toggle("active",item===button));
+    document.querySelectorAll(".account-panel").forEach(panel=>panel.classList.toggle("active",panel.id===target));
+  });
+});
+async function loadBuilderRole(){
+  const {data:roles,error}=await db.from("msb_staff_roles").select("role").eq("user_id",user.id);
+  if(error) throw error;
+  isBuilder=(roles||[]).some(item=>item.role==="architect");
+  $("builderNav").hidden=!isBuilder;
+  $("builderJoinNav").hidden=isBuilder;
+  $("builderPanel").hidden=!isBuilder;
+  $("builderJoinPanel").hidden=isBuilder;
+  $("sidebarRole").textContent=isBuilder?"Билдер MS Builders":"Участник MS Builders";
+  $("idcRank").textContent=isBuilder?"СТРОИТЕЛЬ":"ИГРОК";
+  $("sidebarMinecraft").textContent="Minecraft не привязан";
+}
+$("saveBuilderStatus").addEventListener("click",async()=>{
+  if(!isBuilder)return;
+  const button=$("saveBuilderStatus");button.disabled=true;
+  try{
+    const {error}=await db.from("profiles").update({builder_status:$("builderStatus").value}).eq("id",user.id);
+    if(error)throw error;
+    if(profile)profile.builder_status=$("builderStatus").value;
+    message("Статус билдера сохранён.","success");
+  }catch(error){message("Не удалось сохранить статус: "+error.message,"error")}
+  finally{button.disabled=false}
+});
+
 const MSB_WORKER_BASE="https://msbuilders-files.bochman5515.workers.dev";
 let activeLinkCode=null, countdownTimer=null;
 async function bridgeRequest(path, options={}){
@@ -825,11 +870,13 @@ function renderMinecraftStatus(linked, stats){
   const status=$("minecraftStatus"), button=$("requestMinecraftCode");
   if(linked){
     status.textContent="Привязан: "+(stats?.minecraft_username||"Minecraft аккаунт");
+    $("sidebarMinecraft").textContent=stats?.minecraft_username||"Minecraft привязан";
     status.style.color="#9bd6a7";
     button.hidden=true;
     $("minecraftCodeBox").hidden=true;
   }else{
     status.textContent="Minecraft аккаунт не привязан";
+    $("sidebarMinecraft").textContent="Minecraft не привязан";
     status.style.color="var(--muted)";
     button.hidden=false;
   }
@@ -991,6 +1038,7 @@ const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single
 if(error)throw error;profile=data;
 $("displayName").value=data.display_name||"Игрок";$("username").value=data.username||"";
 $("bio").value=data.bio||"";
+$("builderStatus").value=data.builder_status==="busy"?"busy":"available";
 $("joined").textContent="Участник с "+new Date(data.created_at).toLocaleDateString("ru-RU");
 avatar(data.avatar_path);
 updateIdCard();
@@ -1040,7 +1088,7 @@ async function deleteBuildPhoto(index,button){
     renderBuildSlots();message("Фотография удалена.","success");
   }catch(error){button.disabled=false;message("Не удалось удалить фотографию: "+error.message,"error")}
 }
-try{await loadProfile();loading.hidden=true;app.hidden=false;renderBuildSlots();await loadMinecraftLink()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
+try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;if(isBuilder)renderBuildSlots();await loadMinecraftLink()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{
 const file=$("avatarFile").files[0];if(!file)return;
 if(file.size>10*1024*1024){message("Исходный файл больше 10 МБ. Выберите изображение поменьше.","error");$("avatarFile").value="";return}
