@@ -11,10 +11,10 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg:#050403; --panel:rgba(15,11,8,.88); --gold:#d6b15e;
+      --bg:#050403; --panel:rgba(15,11,8,.88); --gold:#d9a441;
       --gold2:#c96a3c; --text:#ece4da; --muted:#9b8d80;
       --line:rgba(255,255,255,.11);
-      --gradient:linear-gradient(120deg,#d6b15e,#b88a43);
+      --gradient:linear-gradient(120deg,#d9a441,#b8693a);
     }
     * { box-sizing:border-box; }
     body {
@@ -58,17 +58,8 @@
     .fine { margin:20px 0 0;text-align:center;color:#6f655c;font-size:10px;line-height:1.6; }
     [hidden] { display:none !important; }
     @media(max-width:420px) { h1{font-size:30px}.card{border-radius:20px} }
-  
-/* MSB Retro Edition — shared black/gold design tokens */
-:root{--bg:#0b0b0d;--panel:#151517;--panel-light:#202023;--line:#39332a;--gold:#d6b15e;--text:#f5f0e6;--muted:#a69d8e;--grad:linear-gradient(120deg,#d6b15e,#b88a43);--yellow:#d6b15e;--orange:#b88a43;color-scheme:dark}
-body{background:radial-gradient(ellipse at 12% 8%,#d6b15e12,transparent 42%),#0b0b0d!important;color:#f5f0e6;font-family:Manrope,Arial,sans-serif}
-h1,.brand-name,.brandname,.mark,.brand-mark{font-family:Unbounded,Impact,sans-serif}
-.card,.panel{background:#151517;border-color:#39332a;box-shadow:5px 5px 0 #050506;border-radius:4px}
-button,.btn,.submit{font-family:Manrope,Arial,sans-serif}
-.btn.primary,.submit,.profile-tab.active{background:linear-gradient(120deg,#d6b15e,#b88a43);color:#0b0b0d;border-radius:3px}
-input,textarea,select{border-radius:3px!important;border-color:#39332a!important;background:#202023!important;color:#f5f0e6!important}
-</style>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head>
+  </style>
+</head>
 <body>
   <main class="wrap">
     <a class="brand" href="index.html" aria-label="MS Builders — главная">
@@ -113,7 +104,7 @@ input,textarea,select{border-radius:3px!important;border-color:#39332a!important
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
-    (() => {
+    (async () => {
       const $ = (id) => document.getElementById(id);
       const notice = $("notice");
       const form = $("authForm");
@@ -141,6 +132,14 @@ input,textarea,select{border-radius:3px!important;border-color:#39332a!important
       const client = window.supabase.createClient(MSB_SUPABASE.url, MSB_SUPABASE.anonKey);
       const siteRoot = window.location.origin;
       const authUrl = `${siteRoot}/auth.html`;
+      const params = new URLSearchParams(window.location.search);
+      const nextPath = params.get("next");
+      const safeNext = nextPath && /^(#|account\.html|index\.html)/.test(nextPath) ? nextPath : "account.html";
+      const { data: existingSession } = await client.auth.getSession();
+      if (existingSession?.session && !params.has("mode") && !params.has("verified")) {
+        window.location.replace(safeNext);
+        return;
+      }
 
       function setMode(nextMode) {
         mode = nextMode;
@@ -169,7 +168,6 @@ input,textarea,select{border-radius:3px!important;border-color:#39332a!important
       $("signupTab").addEventListener("click", () => setMode("signup"));
       $("forgotButton").addEventListener("click", () => setMode("recovery"));
 
-      const params = new URLSearchParams(window.location.search);
       if (params.get("mode") === "reset") {
         setMode("new-password");
         showNotice("Введите новый пароль.", "success");
@@ -197,15 +195,15 @@ input,textarea,select{border-radius:3px!important;border-color:#39332a!important
             if (error) throw error;
             if (data.session) {
               showNotice("Аккаунт создан. Перенаправляем в личный кабинет…");
-              window.location.href = "account.html";
+              window.location.href = safeNext;
             } else {
-              showNotice("Аккаунт создан. Проверьте почту и перейдите по ссылке подтверждения, чтобы завершить регистрацию.");
               setMode("login");
+              showNotice("Аккаунт создан. Проверьте почту и перейдите по ссылке подтверждения, чтобы завершить регистрацию.");
             }
           } else if (mode === "login") {
             const { data, error } = await client.auth.signInWithPassword({ email, password });
             if (error) throw error;
-            if (data.session) window.location.href = "account.html";
+            if (data.session) window.location.href = safeNext;
           } else if (mode === "recovery") {
             const { error } = await client.auth.resetPasswordForEmail(email, {
               redirectTo: `${authUrl}?mode=reset`
