@@ -731,11 +731,64 @@ select:focus {
 @media(max-width:850px){.account-shell{grid-template-columns:1fr}.account-sidebar{position:static}.sidebar-user{padding-bottom:12px}.account-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-bottom{display:grid;grid-template-columns:1fr 1fr;gap:5px}.logout-btn{grid-column:1/-1}}
 @media(max-width:560px){body{padding:14px 10px}.account-sidebar,.account-panel{padding:14px}.account-nav{grid-template-columns:1fr 1fr}.account-nav-btn{padding:12px 9px;font-size:10px}.build-slots,.stats-grid{grid-template-columns:1fr 1fr}.builder-status-card select,.builder-status-card .btn{width:100%}}
 
+
+/* ======================================================
+   MS BUILDERS — ACCOUNT PAGE INTEGRATION
+   Keep the global website header and restore full-width ID card proportions.
+   ====================================================== */
+:root{--gold:#d6b15e;--gold-light:#f0d58d;--gold-deep:#8f6a2e;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+html{background:#090909;scroll-behavior:smooth}
+body{padding:0!important;margin:0;min-height:100vh;background:#090909;color:#eee9df;font-family:Inter,Arial,sans-serif}
+.site-header{position:sticky;top:0;z-index:50;background:rgba(11,11,13,.94);border-bottom:1px solid rgba(214,177,94,.2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.header-inner{width:min(100% - 48px,1660px);min-height:78px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr) 190px;align-items:center;gap:22px}
+.site-header .brand{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0;color:#f3eee5;text-decoration:none;font-weight:800;font-size:16px;letter-spacing:-.03em}
+.brand-symbol{width:42px;height:42px;display:grid;place-items:center;border:2px solid rgba(214,177,94,.65);color:var(--gold-light);background:linear-gradient(145deg,#282117,#100f0d);font:800 24px Oxanium,Arial,sans-serif}
+.navigation{display:flex;justify-content:center;align-items:center;gap:7px;padding:7px;border:1px solid rgba(214,177,94,.15);background:#171719;min-width:0}
+.navigation a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 13px;color:#eee9df;text-decoration:none;white-space:nowrap;font-size:12px;font-weight:700;background:#24252b;border:1px solid #3a3b43;box-shadow:inset 0 0 0 2px #151519}
+.navigation a:hover,.navigation a.active{color:#17120a;border-color:var(--gold);background:linear-gradient(120deg,#f0d58d,#c99b43)}
+.header-actions{display:flex;justify-content:flex-end}
+.header-actions .account-button{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 18px;text-decoration:none;color:#17120a;font-size:13px;font-weight:800}
+.header-avatar{width:28px;height:28px;display:grid;place-items:center;border:1px solid #8f6a2e;background:#17130e;color:#f0d58d;font:700 11px Oxanium}
+.wrap{width:min(calc(100% - 64px),1660px)!important;max-width:none!important;margin:28px auto 70px!important}
+.account-page{padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.account-page>h1{margin:0 0 5px;text-align:left;color:#f5f0e7;background:none;-webkit-text-fill-color:currentColor;font:800 clamp(28px,3vw,40px) Oxanium,Inter,sans-serif;letter-spacing:-.035em}
+.account-page>.sub{text-align:left;margin:0 0 22px;color:#a79c8e;font-size:13px}
+.account-shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;align-items:start;width:100%}
+.account-sidebar{position:sticky;top:98px;padding:18px;background:linear-gradient(145deg,#171614,#101011);border:1px solid rgba(214,177,94,.3);box-shadow:0 10px 28px #0008}
+.account-main{min-width:0;width:100%}
+#accountIdCard{width:100%;margin:0 0 20px}
+.idc-wrap{width:100%;filter:drop-shadow(7px 7px 0 #000)}
+.idc{width:100%;min-height:clamp(430px,35vw,555px)}
+.idc-skin-view{background-color:#e9dfc5!important;background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 55%)!important}
+.idc-skin-view canvas{background:transparent!important}
+.idc-skin-hint{color:#655b49!important}
+.account-panel{margin-top:20px;padding:24px;background:#11100f;border:1px solid rgba(214,177,94,.25);box-shadow:0 10px 28px #0006}
+.panel-heading h2{color:#f4eee3}
+.account-nav-btn{border-radius:0!important}
+.btn,.account-nav-btn{font-family:Inter,Arial,sans-serif}
+@media(max-width:1150px){.header-inner{grid-template-columns:190px minmax(0,1fr) 160px;gap:12px}.navigation{gap:4px}.navigation a{padding:0 8px;font-size:10px}.account-shell{grid-template-columns:220px minmax(0,1fr);gap:18px}}
+@media(max-width:850px){.header-inner{width:calc(100% - 28px);grid-template-columns:1fr auto;min-height:68px}.navigation{grid-column:1/-1;grid-row:2;overflow-x:auto;justify-content:flex-start;margin-bottom:10px}.header-actions{grid-column:2;grid-row:1}.wrap{width:calc(100% - 28px)!important;margin:22px auto 50px!important}.account-shell{grid-template-columns:1fr}.account-sidebar{position:static}.idc{min-height:0}}
+@media(max-width:560px){.header-inner{grid-template-columns:1fr auto}.site-header .brand{font-size:14px}.brand-symbol{width:36px;height:36px}.header-actions .account-button{min-height:42px;padding:0 9px;font-size:11px}.header-avatar{width:24px;height:24px}.navigation a{min-height:36px;padding:0 10px}.account-page>h1{font-size:26px}.account-panel{padding:15px}.idc{grid-template-columns:minmax(0,1fr);gap:14px;padding:22px}.idc-skin{width:min(44%,180px);justify-self:center;aspect-ratio:.72}.idc-top{gap:10px}.idc-nick{font-size:clamp(20px,7vw,32px)}}
+
 </style>
 </head>
-<body><main class="wrap">
-<a class="brand" href="index.html"><span class="mark">MS</span><span class="brand-name">MS BUILDERS</span></a>
-<section class="card">
+<body><header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html#home"><span class="brand-symbol">M</span><span>Msbuilders</span></a>
+    <nav class="navigation" aria-label="Главная навигация">
+      <a href="index.html#home">Главная</a>
+      <a href="index.html#builders">Строители</a>
+      <a href="index.html#shop">Магазин</a>
+      <a href="index.html#portfolio">Портфолио</a>
+      <a href="index.html#server">Сервер</a>
+      <a href="chat.html">Чаты</a>
+      <a href="index.html#about">О нас</a>
+    </nav>
+    <div class="header-actions"><a class="button yellow account-button" href="account.html"><span class="header-avatar" id="headerAvatar">MS</span><span id="headerAccountName">Личный кабинет</span></a></div>
+  </div>
+</header>
+<main class="wrap">
+<section class="account-page">
 <h1>Личный кабинет</h1><p class="sub">Настройте аккаунт MS Builders и просматривайте игровую статистику</p>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <div id="loading" class="sub">Загружаем профиль…</div>
@@ -752,7 +805,7 @@ select:focus {
     </nav>
     <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><div id="roleBadges" class="role-badges"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
   </aside>
-  <main class="account-main">
+  <div class="account-main">
     <div class="idc-wrap" id="accountIdCard">
       <article class="idc" style="--rank:#c9aa62" aria-label="ID-карточка MS Builders">
         <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat">MS</div><span class="idc-skin-hint">Потяните, чтобы повернуть</span></div></div>
@@ -788,7 +841,7 @@ select:focus {
         <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div></div>
       </div><div class="actions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
     </section>
-  </main>
+  </div>
 </div>
 </div></section></section><div class="foot"><a href="index.html">← Вернуться на главную</a></div>
 </main>
@@ -820,6 +873,8 @@ const user=sessionData.session.user;
 
 
 $("email").textContent=user.email||"Email не указан";
+$("headerAccountName").textContent=user.user_metadata?.username||user.email?.split("@")[0]||"Профиль";
+$("headerAvatar").textContent=String($("headerAccountName").textContent||"MS").slice(0,2).toUpperCase();
 let isBuilder=false;
 document.querySelectorAll(".account-nav-btn").forEach(button=>{
   button.addEventListener("click",()=>{
@@ -897,7 +952,7 @@ function initMinecraftSkinViewer(playerName){
   if(window.msbSkinViewer){window.msbSkinViewer.dispose();window.msbSkinViewer=null;}
   try{
     const viewer=new skinview3d.SkinViewer({canvas,width:300,height:330,skin:"https://minotar.net/skin/"+encodeURIComponent(playerName),
-      background:0x100c08,alpha:true, fov:35, zoom:0.82});
+      background:0xe9dfc5,alpha:false, fov:35, zoom:0.82});
     viewer.controls.enableRotate=true; viewer.controls.enableZoom=true; viewer.controls.enablePan=false;
     viewer.autoRotate=false; viewer.cameraLight.intensity=0.65; viewer.globalLight.intensity=2.2;
     viewer.nameTag=playerName;
