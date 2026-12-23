@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050403">
 <title>Личный кабинет — MS Builders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050403;--panel:rgba(15,11,8,.9);--gold:#d9a441;--text:#ece4da;--muted:#9b8d80;--line:rgba(255,255,255,.11);--grad:linear-gradient(120deg,#d9a441,#b8693a)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;color:var(--text);background:radial-gradient(ellipse at 15% 15%,#d9a44118,transparent 42%),radial-gradient(ellipse at 85% 85%,#c96a3c14,transparent 40%),var(--bg);font-family:Inter,Arial,sans-serif}.wrap{width:min(100%,1240px);margin:auto}.brand{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0 25px;text-decoration:none}.mark{width:42px;height:42px;border:1px solid #d9a44180;border-radius:13px;display:grid;place-items:center;color:var(--gold);font:800 17px Oxanium}.brand-name{font:700 23px Oxanium;letter-spacing:.06em;background:var(--grad);-webkit-background-clip:text;color:transparent}.card{padding:clamp(22px,5vw,36px);border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 24px 80px #0007;margin-bottom:18px}h1{margin:0 0 6px;text-align:center;font:700 34px "Cormorant Garamond",Georgia,serif;background:var(--grad);-webkit-background-clip:text;color:transparent}.sub{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 25px}.identity{display:flex;align-items:center;gap:18px;margin-bottom:24px}.avatar{width:88px;height:88px;border-radius:50%;border:1px solid #d9a44188;background:#ffffff0a;object-fit:cover;display:grid;place-items:center;color:var(--gold);font:700 26px Oxanium;overflow:hidden;flex:none}.email{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.joined{font-size:11px;color:#81766d;margin-top:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{margin-bottom:15px}label{display:block;margin-bottom:7px;color:#d9cfc4;font-size:12px;font-weight:600}input,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#ffffff08;color:var(--text);font:13px Inter;outline:none}input:focus,textarea:focus{border-color:#d9a441aa}textarea{min-height:90px;resize:vertical}.hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:6px}.check{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.check input{width:auto}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0 17px;border-radius:11px;border:1px solid #d9a44180;color:#fff3e2;background:#d9a44112;text-decoration:none;font:600 12px Inter;cursor:pointer}.btn.primary{background:var(--grad);color:#211307;border:0}.btn:disabled{opacity:.55;cursor:wait}.notice{display:none;padding:12px 13px;border-radius:11px;margin-bottom:16px;font-size:12px;line-height:1.5}.notice.show{display:block}.notice.error{color:#ffb3a6;background:#aa36231a;border:1px solid #dc5a7040}.notice.success{color:#bde5c5;background:#37824b1a;border:1px solid #5ab46e40}.minecraft-link{padding:15px;border:1px solid #d9a44155;border-radius:13px;background:#d9a4410a}.link-status{font-size:13px;font-weight:600}.code-box{margin:12px 0;padding:13px;border:1px dashed #d9a44188;border-radius:11px;background:#0003}.code-label{font-size:10px;color:var(--muted)}.link-code{font:800 25px Oxanium;letter-spacing:.12em;color:var(--gold);margin:5px 0}.minecraft-link code{color:var(--gold)}.section-title{font:700 21px "Cormorant Garamond",Georgia,serif;color:var(--gold);margin:0 0 17px}.foot{text-align:center;margin:20px 0}.foot a{color:var(--gold);font-size:12px;text-decoration:none}@media(max-width:560px){.grid{grid-template-columns:1fr}.identity{align-items:flex-start}.avatar{width:72px;height:72px}}
@@ -748,7 +748,7 @@ body{padding:0!important;margin:0;min-height:100vh;background:#090909;color:#eee
 .navigation a:hover,.navigation a.active{color:#17120a;border-color:var(--gold);background:linear-gradient(120deg,#f0d58d,#c99b43)}
 .header-actions{display:flex;justify-content:flex-end}
 .header-actions .account-button{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 18px;text-decoration:none;color:#17120a;font-size:13px;font-weight:800}
-.header-avatar{width:28px;height:28px;display:grid;place-items:center;border:1px solid #8f6a2e;background:#17130e;color:#f0d58d;font:700 11px Oxanium}
+.header-avatar{width:28px;height:28px;display:grid;place-items:center;overflow:hidden;border:1px solid #8f6a2e;background:#17130e;color:#f0d58d;font:700 11px Oxanium}
 .wrap{width:min(calc(100% - 64px),1660px)!important;max-width:none!important;margin:28px auto 70px!important}
 .account-page{padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .account-page>h1{margin:0 0 5px;text-align:left;color:#f5f0e7;background:none;-webkit-text-fill-color:currentColor;font:800 clamp(28px,3vw,40px) Oxanium,Inter,sans-serif;letter-spacing:-.035em}
@@ -770,6 +770,63 @@ body{padding:0!important;margin:0;min-height:100vh;background:#090909;color:#eee
 @media(max-width:850px){.header-inner{width:calc(100% - 28px);grid-template-columns:1fr auto;min-height:68px}.navigation{grid-column:1/-1;grid-row:2;overflow-x:auto;justify-content:flex-start;margin-bottom:10px}.header-actions{grid-column:2;grid-row:1}.wrap{width:calc(100% - 28px)!important;margin:22px auto 50px!important}.account-shell{grid-template-columns:1fr}.account-sidebar{position:static}.idc{min-height:0}}
 @media(max-width:560px){.header-inner{grid-template-columns:1fr auto}.site-header .brand{font-size:14px}.brand-symbol{width:36px;height:36px}.header-actions .account-button{min-height:42px;padding:0 9px;font-size:11px}.header-avatar{width:24px;height:24px}.navigation a{min-height:36px;padding:0 10px}.account-page>h1{font-size:26px}.account-panel{padding:15px}.idc{grid-template-columns:minmax(0,1fr);gap:14px;padding:22px}.idc-skin{width:min(44%,180px);justify-self:center;aspect-ratio:.72}.idc-top{gap:10px}.idc-nick{font-size:clamp(20px,7vw,32px)}}
 
+
+/* ======================================================
+   ACCOUNT — TEMPLATE MATCH / SCALE FIX
+   ====================================================== */
+:root{
+  --bg:#0b0b0d;--panel:#151517;--panel-light:#202023;--black:#050506;--white:#f5f0e6;
+  --gold:#d6b15e;--gold-light:#f0d58d;--gold-deep:#8f6a2e;--muted:#a69d8e;
+  --display:"Unbounded",Impact,sans-serif;--body:"Manrope",sans-serif;--mono:"JetBrains Mono",monospace;
+}
+body{font-family:var(--body);background:#0b0b0d;color:var(--white)}
+.header-inner{width:min(calc(100% - 64px),1580px);min-height:78px;grid-template-columns:250px minmax(0,1fr) 190px;gap:18px}
+.site-header .brand,.header-actions .account-button{font-family:var(--display)}
+.navigation a{font-family:var(--body);font-size:12px;min-height:42px;padding-inline:13px}
+.wrap{width:min(calc(100% - 64px),1560px)!important;max-width:1560px!important;margin:28px auto 70px!important}
+.account-page{width:100%;padding:0!important;margin:0!important}
+.account-page>.sub{display:none!important}
+.account-shell{grid-template-columns:250px minmax(0,1fr);gap:26px;align-items:start}
+.account-sidebar{top:98px;padding:16px;background:linear-gradient(145deg,#171614,#101011);border:1px solid rgba(214,177,94,.32);box-shadow:5px 5px 0 #050506}
+.sidebar-user{align-items:center;gap:12px;padding:0 0 14px;border-bottom:1px solid rgba(214,177,94,.22)}
+.sidebar-user .avatar{width:52px;height:52px;border:2px solid #c9aa62;background:#e9dfc5;color:#17130e}
+.sidebar-user-copy strong{font:700 14px var(--display);font-size:12px;line-height:1.45;color:#f5f0e6}
+.sidebar-user-copy span,.sidebar-user-copy small{font:500 10px var(--body);line-height:1.45;color:#a69d8e}
+.role-badges{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px;padding-bottom:13px;border-bottom:1px solid rgba(214,177,94,.22)}
+.role-chip{display:inline-flex;align-items:center;min-height:24px;padding:3px 8px;border:1px solid rgba(214,177,94,.38);background:rgba(214,177,94,.1);color:#e8ca82;font:700 9px var(--mono);letter-spacing:.02em;text-transform:uppercase}
+.role-chip-0{background:linear-gradient(120deg,#f0d58d,#c99b43);color:#17120a;border-color:#f0d58d}
+.account-nav{display:grid;gap:7px;margin:0 0 14px}
+.account-nav-btn{min-height:43px;padding:11px 12px;border:1px solid rgba(255,255,255,.1);background:#1b1b1e;color:#eee9df;text-decoration:none;font:700 11px var(--body);border-radius:0!important}
+.account-nav-btn span{font:700 10px var(--mono);color:#d6b15e}
+.account-nav-btn:hover,.account-nav-btn.active{background:linear-gradient(110deg,#f0d58d,#c99b43);color:#17120a;border-color:#f0d58d;box-shadow:inset 0 -3px 0 #725326}
+.account-nav-btn:hover span,.account-nav-btn.active span{color:#3b2a0e}
+.staff-link{margin:-3px 0 14px}
+.staff-link .account-nav-btn{border-color:rgba(214,177,94,.4)}
+.sidebar-bottom{padding-top:13px;border-top:1px solid rgba(214,177,94,.22)}
+.sidebar-bottom .email,.sidebar-bottom .joined{font:500 9px var(--body);line-height:1.6;color:#a69d8e}
+.logout-btn{width:100%;min-height:42px;margin-top:13px;border-radius:0!important;background:#1b1b1e;border:1px solid rgba(214,177,94,.35);font:700 11px var(--body)}
+.account-main{gap:20px}
+#accountIdCard{width:100%;margin:0}
+.idc-wrap{width:100%;filter:drop-shadow(7px 7px 0 #050506)}
+.idc{width:100%;min-height:550px;grid-template-columns:21% minmax(0,1fr);gap:3.4%;padding:3% 3.4%;align-items:center}
+.idc-skin{width:100%;height:100%;min-height:420px;aspect-ratio:auto;padding:4px}
+.idc-skin-view{width:100%;height:100%;min-height:410px;background:#e9dfc5!important;background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 55%)!important}
+.idc-skin-view canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important}
+.idc-skin-hint{font:600 9px var(--mono);color:#655b49!important}
+.idc-body{gap:18px}
+.idc-nick{font:700 clamp(26px,2.8vw,46px) var(--display);letter-spacing:-.045em;line-height:1.15;color:#19191d}
+.idc-status{background:#c9aa62;color:#19191d;font:800 clamp(10px,.95vw,14px) var(--mono);letter-spacing:.07em;padding:10px 17px}
+.idc-about{font:500 clamp(12px,1vw,16px) var(--body);min-height:86px;padding:14px 16px}
+.idc-xp-head,.idc-xp-num,.idc-xp-next,.idc-label,.idc-code-num{font-family:var(--mono)}
+.idc-bar{height:28px;gap:2px;padding:3px}
+.account-panel{margin:0;padding:24px;background:#11100f;border:1px solid rgba(214,177,94,.25);box-shadow:5px 5px 0 #050506}
+.panel-heading h2{font-family:var(--display);font-size:clamp(20px,2vw,27px);color:#f5f0e6}
+.panel-heading p{font-family:var(--body)}
+.btn,.account-nav-btn,input,textarea,select{font-family:var(--body)}
+@media(max-width:1150px){.header-inner{grid-template-columns:190px minmax(0,1fr) 160px;gap:12px}.navigation{gap:4px}.navigation a{padding:0 8px;font-size:10px}.account-shell{grid-template-columns:220px minmax(0,1fr);gap:18px}.idc{min-height:500px}.idc-skin{min-height:390px}.idc-skin-view{min-height:380px}}
+@media(max-width:850px){.header-inner{width:calc(100% - 28px);grid-template-columns:1fr auto;min-height:68px}.navigation{grid-column:1/-1;grid-row:2;overflow-x:auto;justify-content:flex-start;margin-bottom:10px}.header-actions{grid-column:2;grid-row:1}.wrap{width:calc(100% - 28px)!important;margin:22px auto 50px!important}.account-shell{grid-template-columns:1fr}.account-sidebar{position:static}.idc{min-height:0}.idc-skin{min-height:360px}.idc-skin-view{min-height:350px}}
+@media(max-width:560px){.header-inner{grid-template-columns:1fr auto}.site-header .brand{font-size:14px}.brand-symbol{width:36px;height:36px}.header-actions .account-button{min-height:42px;padding:0 9px;font-size:11px}.header-avatar{width:24px;height:24px}.navigation a{min-height:36px;padding:0 10px}.account-sidebar,.account-panel{padding:14px}.account-nav{grid-template-columns:1fr 1fr}.account-nav-btn{padding:11px 9px;font-size:10px}.idc{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px}.idc-skin{width:min(58%,210px);height:300px;min-height:300px;justify-self:center}.idc-skin-view{min-height:292px}.idc-top{gap:10px;flex-wrap:wrap}.idc-nick{font-size:clamp(20px,7vw,32px)}.idc-status{font-size:10px}.build-slots,.stats-grid{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body><header class="site-header">
@@ -789,28 +846,29 @@ body{padding:0!important;margin:0;min-height:100vh;background:#090909;color:#eee
 </header>
 <main class="wrap">
 <section class="account-page">
-<h1>Личный кабинет</h1><p class="sub">Настройте аккаунт MS Builders и просматривайте игровую статистику</p>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <div id="loading" class="sub">Загружаем профиль…</div>
 <div id="app" hidden>
-<div id="staffLink" class="hint" style="display:none;margin-bottom:14px"><a class="btn" href="staff.html">Панель сотрудников</a></div>
 <div class="account-shell">
   <aside class="account-sidebar">
     <div class="sidebar-user"><div class="avatar" id="avatarPreview">MS</div><div class="sidebar-user-copy"><strong id="sidebarName">Игрок</strong><span id="sidebarRole">Участник MS Builders</span><small id="sidebarMinecraft">Minecraft не привязан</small></div></div>
+    <div id="roleBadges" class="role-badges" aria-label="Роли участника"><span class="role-chip">Участник</span></div>
     <nav class="account-nav" aria-label="Разделы профиля">
       <button type="button" class="account-nav-btn active" data-panel="playerPanel"><span>01</span> Статистика игрока</button>
       <button type="button" class="account-nav-btn" data-panel="builderPanel" id="builderNav" hidden><span>02</span> Информация билдера</button>
       <button type="button" class="account-nav-btn" data-panel="builderJoinPanel" id="builderJoinNav" hidden><span>02</span> Стать билдером</button>
       <button type="button" class="account-nav-btn" data-panel="settingsPanel"><span>03</span> Настройки профиля</button>
+      <a class="account-nav-btn chat-nav-btn" href="chat.html"><span>04</span> Чаты</a>
     </nav>
-    <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><div id="roleBadges" class="role-badges"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
+    <div id="staffLink" class="staff-link" hidden><a class="account-nav-btn" href="staff.html"><span>+</span> Чаты поддержки</a></div>
+    <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
   </aside>
   <div class="account-main">
     <div class="idc-wrap" id="accountIdCard">
       <article class="idc" style="--rank:#c9aa62" aria-label="ID-карточка MS Builders">
         <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat">MS</div><span class="idc-skin-hint">Потяните, чтобы повернуть</span></div></div>
         <div class="idc-body">
-          <div class="idc-top"><h2 class="idc-nick" id="idcNick">Игрок</h2><span class="idc-status" id="idcRank">ИГРОК</span></div>
+          <div class="idc-top"><h2 class="idc-nick" id="idcNick">Игрок</h2><span class="idc-status" id="idcRank">СТРОИТЕЛЬ I</span></div>
           <div class="idc-socials" id="idcSocials"></div>
           <div class="idc-about-row"><p class="idc-about empty" id="idcAbout">Игрок пока ничего не рассказал о себе.</p><div class="idc-badge" title="Уровень профиля"><span>УР.</span><strong id="idcLevel">1</strong></div></div>
           <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ СТРОИТЕЛЬСТВА</span><span class="idc-xp-num" id="idcXpNum">0 XP</span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><p class="idc-xp-next" id="idcXpNext">Привяжите Minecraft, чтобы открыть статистику.</p></div>
@@ -854,11 +912,12 @@ if(!window.MSB_SUPABASE?.url||!window.MSB_SUPABASE?.anonKey||!window.supabase?.c
 const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
 
 window.msbSupabase=db;
+let linkedMinecraftNick="";
 function updateIdCard(){
   const name=$("displayName").value.trim()||"Игрок";
   const nick=$("username").value.trim();
   const bio=$("bio").value.trim();
-  $("idcNick").textContent=name;
+  $("idcNick").textContent=linkedMinecraftNick||name;
   if($("sidebarName")) $("sidebarName").textContent=name;
   $("idcAbout").textContent=bio||"Игрок пока ничего не рассказал о себе.";
   $("idcAbout").classList.toggle("empty",!bio);
@@ -886,14 +945,22 @@ document.querySelectorAll(".account-nav-btn").forEach(button=>{
 async function loadBuilderRole(){
   const {data:roles,error}=await db.from("msb_staff_roles").select("role").eq("user_id",user.id);
   if(error) throw error;
-  isBuilder=(roles||[]).some(item=>item.role==="architect");
+  const roleSet=new Set((roles||[]).map(item=>item.role));
+  const isAdmin=roleSet.has("admin");
+  const isSupport=roleSet.has("support")||isAdmin;
+  isBuilder=roleSet.has("architect")||isAdmin;
   $("builderNav").hidden=!isBuilder;
   $("builderJoinNav").hidden=isBuilder;
   $("builderPanel").hidden=!isBuilder;
   $("builderJoinPanel").hidden=isBuilder;
-  $("sidebarRole").textContent=isBuilder?"Билдер MS Builders":"Участник MS Builders";
-  $("idcRank").textContent=isBuilder?"СТРОИТЕЛЬ":"ИГРОК";
-  $("sidebarMinecraft").textContent="Minecraft не привязан";
+  $("staffLink").hidden=!isSupport;
+  $("sidebarRole").textContent=isAdmin?"Администратор MS Builders":isSupport?"Поддержка MS Builders":isBuilder?"Билдер MS Builders":"Участник MS Builders";
+  const labels=["Участник"];
+  if(linkedMinecraftNick) labels.push("Игрок");
+  if(isBuilder) labels.push("Билдер");
+  if(isSupport) labels.push("Поддержка");
+  if(isAdmin) labels.push("Администратор");
+  $("roleBadges").innerHTML=labels.map((label,index)=>`<span class="role-chip role-chip-${index}">${label}</span>`).join("");
 }
 $("saveBuilderStatus").addEventListener("click",async()=>{
   if(!isBuilder)return;
@@ -924,18 +991,22 @@ async function bridgeRequest(path, options={}){
 function renderMinecraftStatus(linked, stats){
   const status=$("minecraftStatus"), button=$("requestMinecraftCode");
   if(linked){
-    status.textContent="Привязан: "+(stats?.minecraft_username||"Minecraft аккаунт");
+    linkedMinecraftNick=String(stats?.minecraft_username||"").trim();
+    status.textContent="Привязан: "+(linkedMinecraftNick||"Minecraft аккаунт");
     $("sidebarMinecraft").textContent=stats?.minecraft_username||"Minecraft привязан";
     status.style.color="#9bd6a7";
     button.hidden=true;
     $("minecraftCodeBox").hidden=true;
   }else{
+    linkedMinecraftNick="";
     status.textContent="Minecraft аккаунт не привязан";
     $("sidebarMinecraft").textContent="Minecraft не привязан";
     status.style.color="var(--muted)";
     button.hidden=false;
   }
   renderMinecraftStats(linked ? stats : null);
+  updateIdCard();
+  loadBuilderRole().catch(error=>console.warn("Не удалось обновить роли после привязки:",error));
   const skinBox=$("minecraftSkinBox");
   const playerName=String(stats?.minecraft_username||"").trim();
   const cardSkin=$("idcSkinView");
@@ -951,16 +1022,16 @@ function initMinecraftSkinViewer(playerName){
   if(!window.skinview3d){status.textContent="3D-просмотрщик не загрузился. Обновите страницу или проверьте соединение.";return;}
   if(window.msbSkinViewer){window.msbSkinViewer.dispose();window.msbSkinViewer=null;}
   try{
-    const viewer=new skinview3d.SkinViewer({canvas,width:300,height:330,skin:"https://minotar.net/skin/"+encodeURIComponent(playerName),
-      background:0xe9dfc5,alpha:false, fov:35, zoom:0.82});
+    const portrait=canvas.parentElement;
+  const viewer=new skinview3d.SkinViewer({canvas,width:Math.max(220,portrait.clientWidth),height:Math.max(300,portrait.clientHeight),skin:"https://minotar.net/skin/"+encodeURIComponent(playerName),
+      background:0xe9dfc5,alpha:false, fov:32, zoom:0.78});
     viewer.controls.enableRotate=true; viewer.controls.enableZoom=true; viewer.controls.enablePan=false;
     viewer.autoRotate=false; viewer.cameraLight.intensity=0.65; viewer.globalLight.intensity=2.2;
-    viewer.nameTag=playerName;
     window.msbSkinViewer=viewer;
     viewer.loadSkin("https://minotar.net/skin/"+encodeURIComponent(playerName)).then(()=>{status.textContent="Готово. Перетаскивайте модель для вращения, используйте колесо мыши или жест масштабирования.";}).catch(()=>{status.textContent="Не удалось получить исходную текстуру скина по нику. Проверьте, что у аккаунта есть доступная Mojang-скин-текстура.";});
     $("skinRotate").onclick=()=>{viewer.autoRotate=!viewer.autoRotate;$("skinRotate").textContent="Автовращение: "+(viewer.autoRotate?"вкл.":"выкл.")};
     $("skinReset").onclick=()=>{viewer.autoRotate=false;viewer.zoom=0.82;viewer.camera.position.set(0,0,35);viewer.controls.reset();$("skinRotate").textContent="Автовращение: выкл."};
-    const resize=()=>{const w=Math.max(220,Math.min(320,canvas.parentElement.clientWidth));viewer.width=w;viewer.height=330};
+    const resize=()=>{const w=Math.max(220,canvas.parentElement.clientWidth);const h=Math.max(300,canvas.parentElement.clientHeight);viewer.width=w;viewer.height=h};
     if(window.ResizeObserver){const ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);viewer.__msbResizeObserver=ro;}
   }catch(e){status.textContent="Ошибка запуска 3D-просмотра: "+(e?.message||e);}
 
@@ -1035,7 +1106,7 @@ async function loadMinecraftLink(){
     $("idcBar").innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<Math.round(pct/5)?"on":""}"></i>`).join("");
     $("idcBar").setAttribute("aria-valuenow",String(Math.round(pct)));
     $("idcXpNext").textContent=result.linked?(result.xp?.available?`До следующего уровня: ${Number(result.xp.xp_to_next_level||0).toLocaleString("ru-RU")} XP`:"Опыт Discord пока недоступен."):"Привяжите Minecraft, чтобы открыть статистику.";
-    $("idcRank").textContent=result.linked?"ИГРОК":"НЕ ПРИВЯЗАН";
+    $("idcRank").textContent="СТРОИТЕЛЬ I";
     if(result.stats?.minecraft_username) $("idcCodeNum").textContent="MSB · "+result.stats.minecraft_username.toUpperCase();
   }catch(error){
     $("minecraftStatus").textContent="Не удалось проверить привязку: "+error.message;
@@ -1086,7 +1157,12 @@ async function compressAvatar(file){
   }
   return await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.35));
 }
-function avatar(path){if(!path){$("avatarPreview").textContent="MS";return}const {data}=({data:{publicUrl:window.MSBFiles.url(path)}});$("avatarPreview").innerHTML="";const img=document.createElement("img");img.src=data.publicUrl;img.alt="Аватар";img.style.cssText="width:100%;height:100%;object-fit:cover";$("avatarPreview").appendChild(img)}
+function avatar(path){
+  const targets=[$("avatarPreview"),$("headerAvatar")];
+  if(!path){targets[0].textContent="MS";targets[1].textContent=String($("headerAccountName").textContent||"MS").slice(0,2).toUpperCase();return}
+  const publicUrl=window.MSBFiles.url(path);
+  targets.forEach((target,index)=>{target.innerHTML="";const img=document.createElement("img");img.src=publicUrl;img.alt="Аватар";img.style.cssText="width:100%;height:100%;object-fit:cover;display:block";target.appendChild(img);});
+}
 let profile;
 async function loadProfile(){
 const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
@@ -1143,7 +1219,7 @@ async function deleteBuildPhoto(index,button){
     renderBuildSlots();message("Фотография удалена.","success");
   }catch(error){button.disabled=false;message("Не удалось удалить фотографию: "+error.message,"error")}
 }
-try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;if(isBuilder)renderBuildSlots();await loadMinecraftLink()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
+try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;if(isBuilder)renderBuildSlots();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{
 const file=$("avatarFile").files[0];if(!file)return;
 if(file.size>10*1024*1024){message("Исходный файл больше 10 МБ. Выберите изображение поменьше.","error");$("avatarFile").value="";return}
