@@ -58,6 +58,7 @@ body{margin:0;min-height:100vh;padding:28px 20px 60px;color:var(--text);backgrou
 .profile-below{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:20px;align-items:start}
 .profile-panel{min-width:0;padding:22px;border:1px solid #d9a44140;background:linear-gradient(145deg,#15120e,#0d0c0b);box-shadow:4px 4px 0 #000}
 .panel-title{margin:0 0 18px;color:#d9a441;font:800 20px Oxanium,Inter,sans-serif;letter-spacing:.02em}
+.gallery-divider{height:1px;margin:22px 0;background:linear-gradient(90deg,transparent,#d9a44166,transparent)}
 .build-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .build-item{position:relative;overflow:hidden;border:1px solid #d9a44155;background:#080807;box-shadow:3px 3px 0 #000;cursor:zoom-in}
 .build-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .3s}
@@ -130,7 +131,7 @@ body{padding:calc(var(--header-height) + 28px) 0 0;background:#0b0b0d;color:#ece
   <div class="header-inner">
     <a class="site-brand" href="index.html#home"><span class="site-brand-symbol">M</span><span>Msbuilders</span></a>
     <nav class="site-navigation" aria-label="Главная навигация">
-      <a href="index.html#home">Главная</a><a class="active" href="index.html#builders">Строители</a><a href="index.html#shop">Магазин</a><a href="index.html#portfolio">Портфолио</a><a href="index.html#server">Сервер</a><a href="index.html#chats">Чаты</a><a href="index.html#about">О нас</a>
+      <a href="index.html#home">Главная</a><a class="active" href="index.html#builders">Строители</a><a href="index.html#shop">Магазин</a><a href="index.html#portfolio">Портфолио</a><a href="index.html#server">Сервер</a><a href="chat.html">Чаты</a><a href="index.html#about">О нас</a>
     </nav>
     <a class="site-account" href="account.html">Личный кабинет</a>
   </div>
@@ -143,7 +144,7 @@ body{padding:calc(var(--header-height) + 28px) 0 0;background:#0b0b0d;color:#ece
     <div class="footer-grid">
       <div><a class="footer-brand" href="index.html#home"><span class="footer-brand-mark">M</span>Msbuilders</a><p class="footer-description">Строим миры, в которые хочется возвращаться.</p></div>
       <div><h3>Платформа</h3><a href="index.html#builders">Строители</a><a href="index.html#shop">Магазин</a><a href="index.html#portfolio">Портфолио</a><a href="index.html#about">О студии</a></div>
-      <div><h3>Игрокам</h3><a href="index.html#server">Сервер</a><a href="index.html#chats">Центр связи</a><a href="account.html">Личный кабинет</a></div>
+      <div><h3>Игрокам</h3><a href="index.html#server">Сервер</a><a href="chat.html">Центр связи</a><a href="account.html">Личный кабинет</a></div>
       <div><h3>IP сервера</h3><p class="mono">play.msbuilders.ru</p><a href="index.html#server">Информация о сервере</a></div>
     </div>
     <div class="footer-bottom"><span>© <span id="profileYear"></span> Msbuilders</span><span>Не является официальным продуктом Mojang или Microsoft.</span><span>MSB / V.2.0</span></div>
@@ -168,9 +169,17 @@ const showError=(message)=>{root.innerHTML="";const box=document.createElement("
 if(!window.MSB_SUPABASE?.url||!window.MSB_SUPABASE?.anonKey||!window.supabase?.createClient){showError("Не удалось подключить сервис профилей.");return}
 const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);window.msbSupabase=db;
 const params=new URLSearchParams(location.search);
-let query=db.from("profiles").select("id,username,display_name,minecraft_username,bio,avatar_path,build_photos,profile_links,created_at,is_public,profile_level");
+const profileFields="id,username,display_name,minecraft_username,bio,avatar_path,build_photos,builder_work_photos,profile_links,created_at,is_public,profile_level";
+const legacyProfileFields="id,username,display_name,minecraft_username,bio,avatar_path,build_photos,profile_links,created_at,is_public,profile_level";
+let query=db.from("profiles").select(profileFields);
 if(params.get("id"))query=query.eq("id",params.get("id"));else if(params.get("username"))query=query.ilike("username",params.get("username"));else{showError("Не указан адрес профиля.");return}
-const {data,error}=await query.maybeSingle();
+let {data,error}=await query.maybeSingle();
+// Совместимость на случай, если миграция отдельной галереи ещё не выполнена.
+if(error&&/builder_work_photos/i.test(error.message||"")){
+ let legacy=db.from("profiles").select(legacyProfileFields);
+ if(params.get("id"))legacy=legacy.eq("id",params.get("id"));else legacy=legacy.ilike("username",params.get("username"));
+ const result=await legacy.maybeSingle();data=result.data;error=result.error;if(data)data.builder_work_photos=[];
+}
 if(error||!data||!data.is_public){showError("Профиль не найден или скрыт владельцем.");return}
 const [{data:stats,error:statsError},{data:builderInfo},{data:directoryRecord},{data:staffRoles},{data:authResult}]=await Promise.all([
  db.from("minecraft_stats").select("minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,updated_at").eq("user_id",data.id).maybeSingle(),
@@ -241,23 +250,28 @@ if(/^[A-Za-z0-9_]{3,16}$/.test(skinName)&&window.skinview3d){
 function fallbackAvatar(){if(data.avatar_path){const img=document.createElement("img");img.className="idc-skin-fallback";img.src=fileUrl(data.avatar_path);img.alt="Аватар участника";skinView.appendChild(img)}else{const mark=document.createElement("strong");mark.textContent="MS";mark.style.cssText="position:absolute;inset:0;display:grid;place-items:center;font:800 56px Oxanium;color:#77694e";skinView.appendChild(mark)}}
 const below=document.createElement("div");below.className="profile-below";
 const workPanel=document.createElement("section");workPanel.className="profile-panel";
-const workTitle=document.createElement("h2");workTitle.className="panel-title";workTitle.textContent="РАБОТЫ БИЛДЕРА";
-const photos=Array.isArray(data.build_photos)?data.build_photos.filter(Boolean):[];
-workPanel.appendChild(workTitle);
-if(photos.length){
+function appendWorkGallery(titleText,photoKeys,emptyText,limit){
+ const title=document.createElement("h2");title.className="panel-title";title.textContent=titleText;workPanel.appendChild(title);
+ const photos=Array.isArray(photoKeys)?photoKeys.filter(Boolean).slice(0,limit):[];
+ if(!photos.length){const empty=document.createElement("div");empty.className="build-empty";empty.textContent=emptyText;workPanel.appendChild(empty);return}
  const grid=document.createElement("div");grid.className="build-grid";
- photos.slice(0,3).forEach((key,i)=>{
+ photos.forEach((key,i)=>{
   const url=fileUrl(key);if(!url)return;
   const item=document.createElement("div");item.className="build-item";
-  const img=document.createElement("img");img.src=url;img.alt="Работа "+(i+1);img.loading="lazy";
+  const img=document.createElement("img");img.src=url;img.alt=titleText.toLowerCase()+" "+(i+1);img.loading="lazy";
   img.addEventListener("error",()=>{item.remove()});
   item.addEventListener("click",()=>{lightboxImg.src=url;lightboxImg.alt=img.alt;lightbox.classList.add("open")});
-  const caption=document.createElement("div");caption.className="build-caption";caption.textContent="РАБОТА / 0"+(i+1);
+  const caption=document.createElement("div");caption.className="build-caption";caption.textContent="РАБОТА / "+String(i+1).padStart(2,"0");
   item.append(img,caption);grid.appendChild(item);
  });
  if(grid.children.length)workPanel.appendChild(grid);
- else{const empty=document.createElement("div");empty.className="build-empty";empty.textContent="Не удалось загрузить изображения работ.";workPanel.appendChild(empty)}
-}else{const empty=document.createElement("div");empty.className="build-empty";empty.textContent="Участник пока не добавил фотографии своих построек.";workPanel.appendChild(empty)}
+ else{const empty=document.createElement("div");empty.className="build-empty";empty.textContent="Не удалось загрузить изображения.";workPanel.appendChild(empty)}
+}
+appendWorkGallery("ПОСТРОЙКИ ГОРДОСТИ",data.build_photos,"Участник пока не добавил постройки гордости.",3);
+if(isBuilder){
+ const divider=document.createElement("div");divider.className="gallery-divider";workPanel.appendChild(divider);
+ appendWorkGallery("РАБОТЫ БИЛДЕРА",data.builder_work_photos,"Билдер пока не добавил отдельные работы.",6);
+}
 const infoPanel=document.createElement("section");infoPanel.className="profile-panel";
 const infoTitle=document.createElement("h2");infoTitle.className="panel-title";infoTitle.textContent="ИНФОРМАЦИЯ О СТРОИТЕЛЕ";
 const infoStack=document.createElement("div");infoStack.className="info-stack";

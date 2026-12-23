@@ -2156,7 +2156,7 @@ section.account-page a.idc-social.custom-social{background:#8f6a2e!important;col
     <section class="account-panel" id="builderPanel">
       <div class="panel-heading"><span>BUILDER / PROFILE</span><h2>Информация билдера</h2><p>Портфолио работ и текущая доступность для заказов.</p></div>
       <div class="builder-status-card"><div><b>Статус для заказчиков</b><p class="hint">Укажите, готовы ли вы сейчас принимать новые проекты.</p></div><select id="builderStatus"><option value="available">Свободен</option><option value="busy">Занят</option></select><button class="btn primary" id="saveBuilderStatus" type="button">Сохранить статус</button></div>
-      <section class="build-gallery" id="buildGallery"><h2 class="section-title">Мои работы</h2><p class="hint">До 3 фотографий в формате PNG, JPG или WEBP. Каждая фотография автоматически сжимается до 1 МБ.</p><div class="build-slots" id="buildSlots"></div></section>
+      <section class="build-gallery" id="buildGallery"><h2 class="section-title">Мои работы</h2><p class="hint">До 6 отдельных работ билдера. Они не связаны с «Постройками гордости» и отображаются в публичном профиле отдельной галереей. PNG, JPG или WEBP; каждое изображение автоматически сжимается до 1 МБ.</p><div class="build-slots" id="buildSlots"></div></section>
     </section>
     <section class="account-panel" id="ordersPanel"><div class="panel-heading"><span>ORDERS / MY</span><h2>Мои заказы</h2><p>Заказы, которые вы оформили у строителей, и их статусы.</p></div><div class="orders-empty"><strong>Заказов пока нет</strong><p>Когда вы оформите заказ у строителя, он появится в этом разделе.</p></div></section>
     <section class="account-panel" id="settingsPanel">
@@ -2478,7 +2478,7 @@ async function loadBuilderRole(){
   const roleSet=new Set((roles||[]).map(item=>item.role));
   const isAdmin=roleSet.has("admin");
   const isSupport=roleSet.has("support")||isAdmin;
-  isBuilder=roleSet.has("architect")||isAdmin;
+  isBuilder=roleSet.has("builder")||roleSet.has("architect")||isAdmin;
   $("builderNav").hidden=!isBuilder;
   $("builderPanel").hidden=!isBuilder;
   $("sidebarRole").textContent=isAdmin?"Администратор MS Builders":isSupport?"Поддержка MS Builders":isBuilder?"Билдер MS Builders":"Участник MS Builders";
@@ -2713,21 +2713,22 @@ refreshProfileShare(data);
 
 }
 function renderBuildSlots(){
-  const photos=Array.isArray(profile?.build_photos)?profile.build_photos:[];
-  fillBuildSlots($("buildSlots"),photos,true);
-  fillBuildSlots($("settingsBuildSlots"),photos,true);
-  fillBuildSlots($("prideShowcase"),photos,false);
+  const pridePhotos=Array.isArray(profile?.build_photos)?profile.build_photos:[];
+  const builderPhotos=Array.isArray(profile?.builder_work_photos)?profile.builder_work_photos:[];
+  fillBuildSlots($("buildSlots"),builderPhotos,true,6,replaceBuilderWorkPhoto,deleteBuilderWorkPhoto,"Работа билдера");
+  fillBuildSlots($("settingsBuildSlots"),pridePhotos,true,3,replaceBuildPhoto,deleteBuildPhoto,"Постройка гордости");
+  fillBuildSlots($("prideShowcase"),pridePhotos,false,3,null,null,"Постройка гордости");
 }
-function fillBuildSlots(host,photos,editable){
+function fillBuildSlots(host,photos,editable,count=3,onReplace=null,onDelete=null,labelText="Постройка"){
   if(!host) return;
   host.innerHTML="";
-  for(let i=0;i<3;i++){
+  for(let i=0;i<count;i++){
     const key=photos[i]||""; const slot=document.createElement("div"); slot.className="build-slot";
-    if(key){const img=document.createElement("img");img.src=window.MSBFiles.url(key);img.alt="Постройка "+(i+1);slot.appendChild(img)}
+    if(key){const img=document.createElement("img");img.src=window.MSBFiles.url(key);img.alt=labelText+" "+(i+1);slot.appendChild(img)}
     if(editable){
-      const input=document.createElement("input");input.type="file";input.accept="image/png,image/jpeg,image/webp";input.setAttribute("aria-label","Фотография постройки "+(i+1));
-      input.addEventListener("change",()=>replaceBuildPhoto(i,input));slot.appendChild(input);
-      if(key){const del=document.createElement("button");del.type="button";del.className="btn";del.textContent="Удалить фото";del.addEventListener("click",()=>deleteBuildPhoto(i,del));slot.appendChild(del)}
+      const input=document.createElement("input");input.type="file";input.accept="image/png,image/jpeg,image/webp";input.setAttribute("aria-label",labelText+" "+(i+1));
+      input.addEventListener("change",()=>onReplace?.(i,input));slot.appendChild(input);
+      if(key){const del=document.createElement("button");del.type="button";del.className="btn";del.textContent="Удалить фото";del.addEventListener("click",()=>onDelete?.(i,del));slot.appendChild(del)}
       const label=document.createElement("div");label.className="hint";label.textContent=key?"Фото загружено":"Свободное место";slot.appendChild(label);
     }else if(!key){
       const empty=document.createElement("div");empty.className="build-slot-empty";empty.textContent="Свободно";slot.appendChild(empty);
@@ -2765,6 +2766,28 @@ async function deleteBuildPhoto(index,button){
     profile.build_photos=photos;try{await window.MSBFiles.remove(old)}catch(e){console.warn("Файл удалён из профиля, но R2 не подтвердил удаление:",e)}
     renderBuildSlots();message("Фотография удалена.","success");
   }catch(error){button.disabled=false;message("Не удалось удалить фотографию: "+error.message,"error")}
+}
+async function replaceBuilderWorkPhoto(index,input){
+  const file=input.files?.[0];if(!file)return;
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type)){message("Поддерживаются только PNG, JPG и WEBP.","error");input.value="";return}
+  const old=(profile.builder_work_photos||[])[index]||"";let newKey="";
+  try{
+    const blob=await compressBuildPhoto(file);
+    const uploaded=await window.MSBFiles.upload(new File([blob],"builder-work-"+(index+1)+".webp",{type:"image/webp"}),"portfolio");newKey=uploaded.key;
+    const photos=[...(profile.builder_work_photos||[])];while(photos.length<=index)photos.push("");photos[index]=newKey;
+    const {error}=await db.from("profiles").update({builder_work_photos:photos}).eq("id",user.id);if(error)throw error;
+    profile.builder_work_photos=photos;
+    if(old&&old!==newKey){try{await window.MSBFiles.remove(old)}catch(e){console.warn("Не удалось удалить предыдущую работу:",e)}}
+    renderBuildSlots();message("Работа билдера сохранена.","success");
+  }catch(error){if(newKey){try{await window.MSBFiles.remove(newKey)}catch{}}message("Не удалось сохранить работу: "+error.message,"error");input.value=""}
+}
+async function deleteBuilderWorkPhoto(index,button){
+  const photos=[...(profile.builder_work_photos||[])],old=photos[index];if(!old)return;button.disabled=true;photos.splice(index,1);
+  try{
+    const {error}=await db.from("profiles").update({builder_work_photos:photos}).eq("id",user.id);if(error)throw error;
+    profile.builder_work_photos=photos;try{await window.MSBFiles.remove(old)}catch(e){console.warn("Работа удалена из профиля, но R2 не подтвердил удаление:",e)}
+    renderBuildSlots();message("Работа билдера удалена.","success");
+  }catch(error){button.disabled=false;message("Не удалось удалить работу: "+error.message,"error")}
 }
 try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;renderBuildSlots();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{

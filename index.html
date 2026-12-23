@@ -5044,7 +5044,7 @@ select:focus {
           <h3>Игрокам</h3>
 
           <a href="#server">Сервер</a>
-          <a href="#chats">Центр связи</a>
+          <a href="chat.html">Центр связи</a>
           <a href="account.html">Личный кабинет</a>
 
         </div>
@@ -6257,11 +6257,13 @@ function renderHeader() {
     nav.innerHTML =
       '<span class="nav-pill" aria-hidden="true"></span>' +
       pages.map(([key, title]) =>
-        `<a href="#${key}" class="nav-link" data-page="${key}">${title}</a>`
+        `<a href="${key === "chats" ? "chat.html" : "#" + key}" class="nav-link" data-page="${key}">${title}</a>`
       ).join("");
   }
 
   nav.dataset.route = route;
+  const chatLink = nav.querySelector('.nav-link[data-page="chats"]');
+  if (chatLink) chatLink.href = "chat.html";
 
   nav.querySelectorAll(".nav-link").forEach((link, i) => {
     const active = pages[i][0] === route;
@@ -6350,6 +6352,13 @@ function getRoute() {
 
 function render() {
   const next = getRoute();
+
+  // Старый hash #chats был локальной демонстрационной заглушкой.
+  // Все входы в чаты теперь ведут в отдельное приложение с Supabase.
+  if (next === "chats") {
+    window.location.replace("chat.html");
+    return;
+  }
 
   const routeChanged = route !== next;
 
@@ -7307,7 +7316,7 @@ function serverPage() {
           </p>
 
           <div>
-            <a class="button yellow" href="#chats">
+            <a class="button yellow" href="chat.html">
               Открыть чаты
             </a>
           </div>
@@ -9084,7 +9093,7 @@ function profilePage() {
             </button>
           `).join("")}
 
-          <a class="button dark small" href="#chats">
+          <a class="button dark small" href="chat.html">
             Чаты
           </a>
 
@@ -10259,30 +10268,8 @@ document.addEventListener("click", event => {
     }
 
     case "order-chat": {
-      const orderId = button.dataset.order;
-
-      selectedChat = orderId === "MS-4217"
-        ? "order"
-        : "chat-" + orderId;
-
-      if (!account.chats.some(item => item.id === selectedChat)) {
-        account.chats.push({
-          id: selectedChat,
-          name: "Заказ " + orderId,
-          sender: "Msbuilders",
-          messages: []
-        });
-
-        saveAccount();
-      }
-
-      go("chats");
-
-      setTimeout(() => {
-        $("#chatLayout")?.classList.add("open");
-        scrollChat();
-      }, 50);
-
+      // Переписка по заказам ведётся в настоящем чате, а не в локальной демо-модели.
+      window.location.href = "chat.html";
       break;
     }
 
