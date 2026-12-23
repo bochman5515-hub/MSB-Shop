@@ -5016,7 +5016,7 @@ select:focus {
 
           <a href="#server">Сервер</a>
           <a href="#chats">Центр связи</a>
-          <a href="#profile">Личный кабинет</a>
+          <a href="account.html">Личный кабинет</a>
 
         </div>
 
@@ -6606,7 +6606,7 @@ function entryCard(key, title) {
     <article class="entry ${key} interactive">
 
       <a
-        href="#${key}"
+        href="${key === "profile" ? "account.html" : "#" + key}"
         class="entry-link"
         aria-label="Открыть ${title}"
       ></a>
@@ -10213,10 +10213,7 @@ document.addEventListener("click", event => {
       break;
 
     case "profile":
-      requireUser(() => {
-        dashboardTab = "orders";
-        go("profile");
-      });
+      window.location.assign("account.html");
       break;
 
     case "google-login":

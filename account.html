@@ -1329,6 +1329,324 @@ a.idc-social:hover { transform:translateY(-2px); }
 }
 
 </style>
+<style>
+
+/* ======================================================
+   ID CARD — EXACT TEMPLATE GEOMETRY
+   Values copied from the V25 ID-card rules in the supplied
+   msbuilders-black-gold(3).html reference. No guessed fixed height.
+   ====================================================== */
+.idc-wrap {
+  container-type: inline-size !important;
+  width: 100% !important;
+  max-width: none !important;
+  filter: drop-shadow(7px 7px 0 var(--black)) !important;
+}
+.idc {
+  --u: 1cqw !important;
+  --c: 8px !important;
+  --c2: 16px !important;
+  --ink: #19191d !important;
+  --paper: #fff9ed !important;
+  --dim: #6d6a78 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  grid-template-columns: calc(var(--u) * 21) minmax(0, 1fr) !important;
+  gap: calc(var(--u) * 3.4) !important;
+  align-items: center !important;
+  padding: calc(var(--u) * 3) calc(var(--u) * 3.4) !important;
+  overflow: hidden !important;
+  color: var(--ink) !important;
+  background: var(--paper) !important;
+}
+.idc::before {
+  inset: 0 !important;
+  background: radial-gradient(circle, rgba(25,25,29,.15) 1.2px, transparent 1.7px) 0 0 / 7px 7px !important;
+  -webkit-mask-image: linear-gradient(105deg, transparent 50%, #000 98%) !important;
+  mask-image: linear-gradient(105deg, transparent 50%, #000 98%) !important;
+}
+.idc-skin {
+  --n: max(6px, calc(var(--u) * 1.4)) !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: .62 !important;
+  padding: 4px !important;
+  background: var(--ink) !important;
+}
+.idc-skin-view {
+  --n: max(4px, calc(var(--u) * 1)) !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  background-color: color-mix(in srgb, var(--rank) 42%, var(--paper)) !important;
+  background-image: linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,0) 55%) !important;
+}
+.idc-skin-view canvas,
+.idc-skin-canvas {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+}
+.idc-skin-flat {
+  position: absolute !important;
+  left: 18% !important;
+  right: 18% !important;
+  top: 22% !important;
+  aspect-ratio: 1 !important;
+}
+.idc-skin-hint {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 2.5% !important;
+  font-family: var(--mono) !important;
+  font-size: clamp(8px, calc(var(--u) * 1.05), 11px) !important;
+  color: rgba(25,25,29,.62) !important;
+}
+.idc-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: calc(var(--u) * 1.8) !important;
+  min-width: 0 !important;
+}
+.idc-top {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: calc(var(--u) * 2) !important;
+}
+.idc-nick {
+  flex: 1 !important;
+  min-width: 0 !important;
+  font-family: var(--display) !important;
+  font-size: clamp(20px, calc(var(--u) * 3.6), 52px) !important;
+  letter-spacing: -.03em !important;
+  line-height: 1.2 !important;
+  color: var(--ink) !important;
+}
+.idc-status {
+  flex: none !important;
+  padding: calc(var(--u) * .9) calc(var(--u) * 1.8) !important;
+  background: var(--rank) !important;
+  color: var(--ink) !important;
+  font-family: var(--mono) !important;
+  font-size: clamp(10px, calc(var(--u) * 1.5), 18px) !important;
+  font-weight: 800 !important;
+  letter-spacing: .08em !important;
+}
+.idc-socials {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: calc(var(--u) * 1.3) !important;
+  min-height: calc(var(--u) * 3.6) !important;
+}
+a.idc-social {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: calc(var(--u) * .9) !important;
+  padding: calc(var(--u) * .7) calc(var(--u) * 1.5) calc(var(--u) * .7) calc(var(--u) * .8) !important;
+  border: 0 !important;
+  background: var(--brand, #999) !important;
+  color: #fff !important;
+  text-shadow: 1px 1px 0 rgba(0,0,0,.35) !important;
+  font-family: var(--mono) !important;
+  font-size: clamp(9px, calc(var(--u) * 1.3), 14px) !important;
+  font-weight: 800 !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase !important;
+  box-shadow:
+    0 -2px 0 0 var(--ink),
+    0 2px 0 0 var(--ink),
+    -2px 0 0 0 var(--ink),
+    2px 0 0 0 var(--ink),
+    inset -3px -3px 0 0 rgba(0,0,0,.25),
+    inset 3px 3px 0 0 rgba(255,255,255,.3) !important;
+}
+a.idc-social:hover { transform: translateY(-2px) !important; }
+.idc-nolinks {
+  font-family: var(--mono) !important;
+  font-size: clamp(9px, calc(var(--u) * 1.2), 13px) !important;
+  color: var(--dim) !important;
+}
+.idc-about-row {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: calc(var(--u) * 1.6) !important;
+}
+.idc-about {
+  flex: 1 !important;
+  min-width: 0 !important;
+  min-height: calc(var(--u) * 8.6) !important;
+  margin: 0 !important;
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6) !important;
+  background: rgba(25,25,29,.06) !important;
+  box-shadow: inset 0 0 0 max(2px, calc(var(--u) * .28)) var(--ink) !important;
+  font-family: var(--body) !important;
+  font-size: clamp(12px, calc(var(--u) * 1.55), 18px) !important;
+  line-height: 1.4 !important;
+}
+.idc-badge {
+  flex: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: calc(var(--u) * 8.6) !important;
+  min-height: calc(var(--u) * 8.6) !important;
+  background: var(--rank) !important;
+  box-shadow:
+    0 -2px 0 0 var(--ink),
+    0 2px 0 0 var(--ink),
+    -2px 0 0 0 var(--ink),
+    2px 0 0 0 var(--ink),
+    inset -4px -4px 0 0 rgba(0,0,0,.2),
+    inset 4px 4px 0 0 rgba(255,255,255,.35) !important;
+}
+.idc-badge span {
+  font-family: var(--mono) !important;
+  font-size: clamp(8px, calc(var(--u) * 1.1), 12px) !important;
+}
+.idc-badge strong {
+  font-family: var(--display) !important;
+  font-size: clamp(16px, calc(var(--u) * 3.6), 46px) !important;
+  line-height: 1 !important;
+}
+.idc-xp-head {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.idc-label {
+  font-family: var(--mono) !important;
+  font-size: clamp(8px, calc(var(--u) * 1.15), 12px) !important;
+  font-weight: 700 !important;
+  letter-spacing: .1em !important;
+  text-transform: uppercase !important;
+  color: var(--dim) !important;
+}
+.idc-xp-num,
+.idc-xp-next {
+  font-family: var(--mono) !important;
+  font-size: clamp(9px, calc(var(--u) * 1.3), 14px) !important;
+  font-weight: 700 !important;
+}
+.idc-xp-next {
+  margin: calc(var(--u) * .7) 0 0 !important;
+  color: var(--dim) !important;
+}
+.idc-bar {
+  display: grid !important;
+  grid-template-columns: repeat(20, 1fr) !important;
+  gap: 2px !important;
+  height: clamp(12px, calc(var(--u) * 2.6), 30px) !important;
+  margin-top: calc(var(--u) * .7) !important;
+  padding: 3px !important;
+  background: var(--ink) !important;
+}
+.idc-bar i { background: #3a3a46 !important; }
+.idc-bar i.on { background: var(--rank) !important; }
+.idc-bottom {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: calc(var(--u) * 2) !important;
+}
+.idc .idc-portfolio { display: none !important; }
+.idc-code {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: calc(var(--u) * .5) !important;
+  min-width: 0 !important;
+  margin-left: auto !important;
+}
+.idc-barcode {
+  width: calc(var(--u) * 28) !important;
+  height: calc(var(--u) * 5.2) !important;
+  color: var(--ink) !important;
+}
+.idc-code-num {
+  font-family: var(--mono) !important;
+  font-size: clamp(8px, calc(var(--u) * 1.05), 11px) !important;
+  font-weight: 700 !important;
+  letter-spacing: .12em !important;
+  color: var(--dim) !important;
+}
+@container (max-width: 760px) {
+  .idc {
+    --u: 1.7cqw !important;
+    --c: 6px !important;
+    --c2: 12px !important;
+    grid-template-columns: 1fr !important;
+    gap: calc(var(--u) * 2.4) !important;
+    padding: calc(var(--u) * 2.4) !important;
+  }
+  .idc-skin {
+    width: min(58%, 230px) !important;
+    margin-inline: auto !important;
+  }
+  .idc-bottom { flex-wrap: wrap !important; }
+}
+@container (max-width: 520px) {
+  a.idc-social span { display: none !important; }
+  a.idc-social { padding: calc(var(--u) * .8) !important; }
+  .idc-barcode { width: calc(var(--u) * 24) !important; }
+}
+/* Exact reference content frame at 1920×1080:
+   page starts at x≈110, sidebar 228px, gap 24px,
+   ID card width 1166px. */
+@media (min-width: 1101px) {
+  .header-inner {
+    width: min(calc(100% - 220px), 1700px) !important;
+    max-width: 1700px !important;
+    grid-template-columns: 260px minmax(0, 1fr) 210px !important;
+    gap: 22px !important;
+  }
+  .wrap {
+    width: min(calc(100% - 220px), 1700px) !important;
+    max-width: 1700px !important;
+    margin: 24px auto 70px !important;
+  }
+  .account-shell {
+    grid-template-columns: 228px minmax(0, 1166px) !important;
+    gap: 24px !important;
+    align-items: start !important;
+  }
+  .account-main {
+    width: 100% !important;
+    max-width: 1166px !important;
+    min-width: 0 !important;
+  }
+  #accountIdCard { width: 100% !important; max-width: none !important; }
+}
+@media (max-width: 1100px) {
+  .account-shell { grid-template-columns: 220px minmax(0, 1fr) !important; }
+  .account-main { max-width: none !important; }
+  .idc { min-height: 0 !important; }
+}
+@media (max-width: 850px) {
+  .idc {
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+  }
+  .idc-skin { width: min(58%, 230px) !important; height: auto !important; min-height: 0 !important; }
+}
+@media (max-width: 560px) {
+  .idc { grid-template-columns: 1fr !important; gap: 16px !important; padding: 22px !important; }
+  .idc-skin { width: min(58%, 210px) !important; height: auto !important; aspect-ratio: .62 !important; }
+  .idc-top { flex-wrap: wrap !important; }
+  .idc-bottom { flex-wrap: wrap !important; }
+}
+
+</style>
 </head>
 <body><header class="site-header">
   <div class="header-inner">
