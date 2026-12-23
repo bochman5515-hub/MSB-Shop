@@ -1685,6 +1685,66 @@ a.idc-social:hover { transform: translateY(-2px) !important; }
   }
 }
 
+
+
+/* V9 — wider account sidebar + centered, full-color social buttons */
+@media (min-width: 1101px) {
+  .account-shell {
+    grid-template-columns: 260px minmax(0, 1fr) !important;
+    column-gap: 26px !important;
+  }
+  .account-sidebar {
+    width: 260px !important;
+    min-width: 260px !important;
+  }
+  .account-sidebar > *,
+  .sidebar-user-card,
+  .account-nav,
+  .sidebar-bottom {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+.idc-socials {
+  display: flex !important;
+  width: 100% !important;
+  min-height: 56px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 14px !important;
+  margin: 4px 0 8px !important;
+}
+a.idc-social {
+  display: inline-flex !important;
+  min-height: 48px !important;
+  padding: 10px 22px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 11px !important;
+  background: var(--brand, #777) !important;
+  color: #fff !important;
+  font-size: clamp(11px, calc(var(--u) * 1.45), 15px) !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: 0 -2px 0 var(--ink), 0 2px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink), inset -3px -3px 0 #0004, inset 3px 3px 0 #fff4 !important;
+}
+a.idc-social .idc-social-icon {
+  display: block !important;
+  width: 23px !important;
+  height: 23px !important;
+  flex: 0 0 23px !important;
+  fill: currentColor !important;
+}
+@media (max-width: 850px) {
+  .idc-socials { justify-content: center !important; }
+  a.idc-social { min-height: 44px !important; padding: 9px 16px !important; }
+}
+@media (max-width: 560px) {
+  .idc-socials { gap: 10px !important; }
+  a.idc-social { min-height: 42px !important; padding: 8px 13px !important; }
+  a.idc-social .idc-social-icon { width: 19px !important; height: 19px !important; flex-basis: 19px !important; }
+}
 </style>
 </head>
 <body><header class="site-header">
@@ -1879,11 +1939,33 @@ function renderIdCardLinks(links) {
   if(!entries.length) {
     const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Соцсети не указаны";host.appendChild(empty);return;
   }
+  const glyphs={
+    telegram:["..........#","........###","......#####","....#######","..#########","...###.####","....#..####",".......###."],
+    discord:[".##...##.","#########","##.###.##","##.###.##","#########",".##.#.##.","..#...#.."],
+    youtube:[".#####.","#######","##.####","##..###","##.####","#######",".#####."],
+    patreon:["#...####.","#..######","#.#######","#.#######","#.#######","#..######","#...####.","#........"],
+    boosty:["...####.","..####..",".####...","#######.","..####..","..###...",".###....",".##....."]
+  };
   entries.forEach(item=>{
     const link=document.createElement("a");
     link.className="idc-social"+(item.custom?" custom-social":"");
     link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
-    link.textContent=item.label;link.style.backgroundColor=item.color;
+    link.setAttribute("aria-label",item.label);
+    link.style.setProperty("--brand",item.color);
+    const key=PROFILE_SOCIALS.find(s=>s.label===item.label)?.key;
+    const rows=!item.custom&&key?glyphs[key]:null;
+    if(rows){
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      svg.setAttribute("viewBox",`0 0 ${rows[0].length} ${rows.length}`);
+      svg.setAttribute("shape-rendering","crispEdges");
+      svg.setAttribute("aria-hidden","true");
+      svg.setAttribute("class","idc-social-icon");
+      rows.forEach((line,y)=>[...line].forEach((cell,x)=>{
+        if(cell==="#"){const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");rect.setAttribute("x",x);rect.setAttribute("y",y);rect.setAttribute("width","1");rect.setAttribute("height","1");svg.appendChild(rect);}
+      }));
+      link.appendChild(svg);
+    }
+    const label=document.createElement("span");label.textContent=item.label;link.appendChild(label);
     host.appendChild(link);
   });
 }
