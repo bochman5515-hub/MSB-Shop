@@ -1328,6 +1328,191 @@ a.idc-social:hover { transform:translateY(-2px); }
   .profile-link-grid { grid-template-columns:1fr; }
 }
 
+
+
+/* V10 — геометрия по исходному референсу 1640×900 */
+@media (min-width: 1101px) {
+  .header-inner {
+    width: min(calc(100% - 220px), 1420px) !important;
+    max-width: 1420px !important;
+  }
+  .wrap {
+    width: min(calc(100% - 64px), 1420px) !important;
+    max-width: 1420px !important;
+    margin: 24px auto 70px !important;
+  }
+  .account-shell {
+    display: grid !important;
+    width: 1418px !important;
+    max-width: 100% !important;
+    grid-template-columns: 228px 1166px !important;
+    column-gap: 24px !important;
+    row-gap: 0 !important;
+    justify-content: start !important;
+    align-items: start !important;
+  }
+  .account-sidebar {
+    width: 228px !important;
+    min-width: 228px !important;
+    max-width: 228px !important;
+    position: sticky !important;
+    top: 94px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+  }
+  .sidebar-user-card {
+    width: 228px !important;
+    min-height: 212px !important;
+    box-sizing: border-box !important;
+    padding: 16px !important;
+    background: #11100f !important;
+    border: 1px solid rgba(214,177,94,.38) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 8px 22px #0006 !important;
+  }
+  .sidebar-user {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    padding: 2px 0 14px !important;
+    border-bottom: 1px solid rgba(214,177,94,.22) !important;
+  }
+  .sidebar-user .avatar {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    flex: 0 0 52px !important;
+  }
+  .sidebar-user-copy { min-width: 0 !important; gap: 3px !important; }
+  .sidebar-user-copy strong { font-size: 13px !important; line-height: 1.3 !important; }
+  .sidebar-user-copy span, .sidebar-user-copy small { font-size: 9px !important; line-height: 1.35 !important; }
+  .role-badges {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    margin: 11px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  .role-chip { min-height: 22px !important; padding: 3px 7px !important; font-size: 8px !important; }
+  .account-nav {
+    display: grid !important;
+    width: 228px !important;
+    gap: 7px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .account-nav-btn {
+    width: 228px !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    padding: 10px 11px !important;
+    border: 1px solid #34343a !important;
+    border-radius: 0 !important;
+    background: #1b1b1e !important;
+    color: #e8e9f0 !important;
+    box-shadow: 2px 2px 0 #050506 !important;
+    font: 800 10px var(--body) !important;
+  }
+  .account-nav-btn:hover, .account-nav-btn.active {
+    background: linear-gradient(110deg,#f0d58d,#c99b43) !important;
+    color: #17120a !important;
+    border-color: #f0d58d !important;
+    box-shadow: inset 0 -3px 0 #725326, 2px 2px 0 #050506 !important;
+  }
+  .sidebar-bottom {
+    width: 228px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    padding: 0 3px !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .sidebar-bottom .email, .sidebar-bottom .joined { font-size: 9px !important; line-height: 1.5 !important; }
+  .logout-btn { width: 228px !important; min-height: 42px !important; margin-top: 10px !important; }
+  .account-main {
+    width: 1166px !important;
+    max-width: 1166px !important;
+    min-width: 0 !important;
+    gap: 20px !important;
+  }
+  #accountIdCard, .account-main .idc-wrap, .account-main .account-panel {
+    width: 1166px !important;
+    max-width: 1166px !important;
+    box-sizing: border-box !important;
+  }
+  .id-card-heading { margin: 0 0 14px !important; }
+  .idc-wrap { width: 1166px !important; max-width: 1166px !important; }
+  .idc {
+    width: 1166px !important;
+    height: 505px !important;
+    min-height: 505px !important;
+    max-height: 505px !important;
+    box-sizing: border-box !important;
+    grid-template-columns: 22.5% minmax(0,1fr) !important;
+    gap: 3.7% !important;
+    padding: 3.4% !important;
+    align-items: center !important;
+  }
+  .idc-skin {
+    width: 100% !important;
+    height: 395px !important;
+    min-height: 395px !important;
+    max-height: 395px !important;
+    aspect-ratio: auto !important;
+    box-sizing: border-box !important;
+  }
+  .idc-skin-view { width: 100% !important; height: 100% !important; min-height: 0 !important; }
+  .idc-body { min-width: 0 !important; gap: 16px !important; }
+  .idc-top { justify-content: space-between !important; align-items: flex-start !important; gap: 18px !important; }
+  .idc-nick { font-size: 44px !important; line-height: 1.12 !important; }
+  .idc-socials {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 16px !important;
+    margin: -1px 0 2px !important;
+    padding: 0 !important;
+  }
+  a.idc-social {
+    min-height: 44px !important;
+    padding: 9px 17px !important;
+    gap: 10px !important;
+    border: 0 !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    text-shadow: 1px 1px 0 rgba(0,0,0,.35) !important;
+  }
+  a.idc-social[data-social="telegram"] { background: #2aabee !important; }
+  a.idc-social[data-social="youtube"] { background: #e52d27 !important; }
+  a.idc-social[data-social="discord"] { background: #5865f2 !important; }
+  a.idc-social[data-social="patreon"] { background: #ff424d !important; }
+  a.idc-social[data-social="boosty"] { background: #f15f2c !important; }
+  a.idc-social[data-social="custom"] { background: #393943 !important; }
+  a.idc-social .idc-social-icon { width: 22px !important; height: 22px !important; flex: 0 0 22px !important; }
+  .idc-about-row { gap: 16px !important; }
+}
+@media (max-width: 1100px) {
+  .wrap { width: min(calc(100% - 32px), 100%) !important; }
+  .account-shell { width: 100% !important; grid-template-columns: 220px minmax(0,1fr) !important; }
+  .account-sidebar, .sidebar-user-card, .account-nav, .account-nav-btn, .sidebar-bottom, .logout-btn { width: 100% !important; min-width: 0 !important; }
+  .account-main, #accountIdCard, .account-main .idc-wrap, .account-main .account-panel { width: 100% !important; max-width: 100% !important; }
+  .idc { width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important; }
+  .idc-skin { height: auto !important; min-height: 0 !important; }
+  .idc-socials { justify-content: flex-start !important; }
+}
+
 </style>
 <style>
 
@@ -1949,6 +2134,7 @@ function renderIdCardLinks(links) {
   entries.forEach(item=>{
     const link=document.createElement("a");
     link.className="idc-social"+(item.custom?" custom-social":"");
+    link.dataset.social=(PROFILE_SOCIALS.find(s=>s.label===item.label)?.key)||"custom";
     link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
     link.setAttribute("aria-label",item.label);
     link.style.setProperty("--brand",item.color);
@@ -1974,7 +2160,7 @@ function updateIdCard(){
   const nick=$("username").value.trim();
   const bio=$("bio").value.trim();
   $("idcNick").textContent=linkedMinecraftNick||name;
-  if($("sidebarName")) $("sidebarName").textContent=name;
+  if($("sidebarName")) $("sidebarName").textContent=linkedMinecraftNick||name;
   $("idcAbout").textContent=bio||"Игрок пока ничего не рассказал о себе.";
   $("idcAbout").classList.toggle("empty",!bio);
   const linkDraft=readProfileLinksForm();
@@ -2051,11 +2237,13 @@ function renderMinecraftStatus(linked, stats){
     linkedMinecraftNick=String(stats?.minecraft_username||"").trim();
     status.textContent="Привязан: "+(linkedMinecraftNick||"Minecraft аккаунт");
     $("sidebarMinecraft").textContent=stats?.minecraft_username||"Minecraft привязан";
+    $("sidebarName").textContent=linkedMinecraftNick||$("displayName").value.trim()||"Игрок";
     status.style.color="#9bd6a7";
     button.hidden=true;
     $("minecraftCodeBox").hidden=true;
   }else{
     linkedMinecraftNick="";
+    $("sidebarName").textContent=$("displayName").value.trim()||"Игрок";
     status.textContent="Minecraft аккаунт не привязан";
     $("sidebarMinecraft").textContent="Minecraft не привязан";
     status.style.color="var(--muted)";
