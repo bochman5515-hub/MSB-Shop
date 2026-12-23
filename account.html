@@ -1282,11 +1282,11 @@ body{
     margin: 25px auto 70px !important;
   }
   .account-shell {
-    grid-template-columns: 228px minmax(0, 1166px) !important;
+    grid-template-columns: 228px minmax(0, 1fr) !important;
     gap: 24px !important;
     justify-content: start !important;
   }
-  .account-main { width: 100% !important; max-width: 1166px !important; }
+  .account-main { width: 100% !important; max-width: none !important; }
   .account-sidebar { width: 228px !important; }
   .idc { min-height: 506px !important; }
   .idc-skin {
@@ -1615,13 +1615,13 @@ a.idc-social:hover { transform: translateY(-2px) !important; }
     margin: 24px auto 70px !important;
   }
   .account-shell {
-    grid-template-columns: 228px minmax(0, 1166px) !important;
+    grid-template-columns: 228px minmax(0, 1fr) !important;
     gap: 24px !important;
     align-items: start !important;
   }
   .account-main {
     width: 100% !important;
-    max-width: 1166px !important;
+    max-width: none !important;
     min-width: 0 !important;
   }
   #accountIdCard { width: 100% !important; max-width: none !important; }
@@ -1644,6 +1644,45 @@ a.idc-social:hover { transform: translateY(-2px) !important; }
   .idc-skin { width: min(58%, 210px) !important; height: auto !important; aspect-ratio: .62 !important; }
   .idc-top { flex-wrap: wrap !important; }
   .idc-bottom { flex-wrap: wrap !important; }
+}
+
+
+/* ======================================================
+   V8 — restore full desktop content width
+   The ID-card's V25 styles above are retained unchanged.
+   The previous 1166px cap left unused space on the right.
+   ====================================================== */
+@media (min-width: 1101px) {
+  .wrap {
+    width: min(calc(100% - 64px), 1698px) !important;
+    max-width: 1698px !important;
+  }
+  .account-shell {
+    display: grid !important;
+    width: 100% !important;
+    grid-template-columns: 228px minmax(0, 1fr) !important;
+    gap: 24px !important;
+    justify-content: stretch !important;
+    align-items: start !important;
+  }
+  .account-sidebar {
+    width: 228px !important;
+    min-width: 0 !important;
+  }
+  .account-main {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  #accountIdCard,
+  .account-main .idc-wrap {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .account-main .account-panel {
+    width: 100% !important;
+    max-width: none !important;
+  }
 }
 
 </style>
