@@ -6787,7 +6787,7 @@ function builderResults() {
         </div>
         <div class="builder-card-actions">
           <a class="button yellow" href="${profileUrl}">Профиль ${icon("arrow",16)}</a>
-          <button class="button dark" data-action="new-order" data-builder="${esc(builder.name)}">Заказать</button>
+          <button class="button dark" data-action="new-order" data-builder="${esc(builder.name)}" data-builder-id="${esc(builder.id)}">Заказать</button>
         </div>
       </article>`;
   }).join("");
@@ -6810,7 +6810,7 @@ function openBuilder(id) {
       <p>${esc(builder.about||"Участник команды MS Builders.")}</p>
       <p class="builder-price">${builder.price>0?"от "+money(builder.price):"Бюджет уточняется"}</p>
       <a class="button yellow" href="${profileUrl}">Открыть профиль ${icon("arrow",18)}</a>
-      <button class="button dark" data-action="new-order" data-builder="${esc(builder.name)}">Оставить заявку</button>
+      <button class="button dark" data-action="new-order" data-builder="${esc(builder.name)}" data-builder-id="${esc(builder.id)}">Оставить заявку</button>
     </div>`);
 }
 
@@ -10184,14 +10184,14 @@ document.addEventListener("click", event => {
       openProduct(id, false);
       break;
 
-    case "new-order":
-      selectedBuilder = button.dataset.builder || "Msbuilders";
-
-      requireUser(() => {
-        dashboardTab = "new";
-        go("profile");
-      });
+    case "new-order": {
+      const builderId=button.dataset.builderId||"";
+      const studio=button.dataset.builder==="Msbuilders"||!builderId;
+      const params=new URLSearchParams({newOrder:"1",mode:studio?"studio":"direct"});
+      if(builderId)params.set("builder",builderId);
+      location.href="account.html?"+params.toString();
       break;
+    }
 
     case "open-studio":
       requireUser(() => {

@@ -125,6 +125,7 @@ a{color:inherit;text-decoration:none}
   .msg{max-width:94%}
   .title{font-size:24px}
 }
+.order-chat-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}.order-chat-actions .btn{min-height:34px;padding:7px 11px;font-size:11px}.order-chat-actions input{width:150px;min-height:34px;padding:7px 9px;background:#111;color:#f4eee3;border:1px solid #b9924c}
 </style>
 </head>
 <body>
@@ -171,14 +172,14 @@ a{color:inherit;text-decoration:none}
       <div class="chathead">
         <div>
           <b id="chatTitle">Выберите обращение</b>
-          <div class="muted small" id="chatStatus">Сообщения доступны после открытия диалога.</div>
+          <div class="muted small" id="chatStatus">Сообщения доступны после открытия диалога.</div><div id="orderActions" class="order-chat-actions" hidden></div>
         </div>
         <button class="btn small" id="refresh">Обновить</button>
       </div>
       <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
       <div class="messages" id="messages"></div>
       <form class="composer hidden" id="composer">
-        <textarea id="body" maxlength="4000" placeholder="Напишите сообщение…"></textarea>
+        <textarea id="body" maxlength="4000" placeholder="Напишите сообщение… Для финальной сдачи приложите архив и файл .schem/.litematic."></textarea>
         <input id="fileInput" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,.zip,.7z,.rar,.schem,.schematic,.litematic">
         <button class="btn" type="button" id="attach">Прикрепить файл</button>
         <span id="fileName" class="muted">Файл не выбран</span>
@@ -199,7 +200,7 @@ if(!db){$("notice").textContent="Не удалось подключить Supaba
 const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
 const uid=session.user.id, names={support:"Поддержка",order:"Заказать постройку",builder:"Стать билдером"};
 $("headerAccountName").textContent=session.user.user_metadata?.username||session.user.email?.split("@")[0]||"Профиль";$("headerAvatar").textContent=$("headerAccountName").textContent.slice(0,2).toUpperCase();
-let active=null, staffRoles=[];
+let active=null, staffRoles=[], chatItems=[];
 const {data:roles}=await db.from("msb_staff_roles").select("role").eq("user_id",uid);staffRoles=(roles||[]).map(x=>x.role);
 if(staffRoles.length)$("staffLink").classList.remove("hidden");
 function notice(s){$("notice").textContent=s;$("notice").classList.remove("hidden")}
@@ -207,14 +208,37 @@ function openImageFullscreen(src,name){const box=$("msbLightbox"),img=$("msbLigh
 function closeImageFullscreen(){const box=$("msbLightbox");box.classList.remove("open");$("msbLightboxImage").removeAttribute("src");document.body.style.overflow=""}
 $("msbLightboxClose").onclick=closeImageFullscreen;$("msbLightbox").addEventListener("click",e=>{if(e.target.id==="msbLightbox")closeImageFullscreen()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeImageFullscreen()});
 async function loadList(){
- const {data,error}=await db.from("chat_conversations").select("id,category,status,updated_at").eq("user_id",uid).order("updated_at",{ascending:false});
- if(error){notice("Не удалось загрузить обращения. Выполните chats-setup.sql. "+error.message);return}
+ const {data:own,error}=await db.from("chat_conversations").select("id,category,status,updated_at,subject").eq("user_id",uid).order("updated_at",{ascending:false});
+ if(error){notice("Не удалось загрузить обращения. Выполните chats-setup.sql. "+error.message);return []}
+ let orders=[];
+ const {data:orderRows,error:orderError}=await db.from("msb_orders").select("id,code,customer_id,builder_id,conversation_id,status,mode,updated_at").not("conversation_id","is",null);
+ if(!orderError){
+  const relevant=(orderRows||[]).filter(o=>o.customer_id===uid||o.builder_id===uid||staffRoles.some(r=>["admin","manager"].includes(r))||(o.mode==="studio"&&o.status==="studio_open"&&staffRoles.some(r=>["builder","architect"].includes(r))));
+  const ids=relevant.map(o=>o.conversation_id).filter(Boolean);
+  if(ids.length){const {data:convs}=await db.from("chat_conversations").select("id,category,status,updated_at,subject").in("id",ids);orders=(convs||[]).map(c=>{const o=relevant.find(x=>x.conversation_id===c.id);return {...c,orderCode:o?.code,orderId:o?.id}})}
+ }
+ const map=new Map();[...(own||[]),...orders].forEach(c=>map.set(c.id,c));
+ chatItems=[...map.values()].sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
  $("conversationList").innerHTML="";
- (data||[]).forEach(c=>{const b=document.createElement("button");b.className="item"+(active?.id===c.id?" active":"");b.innerHTML=`<b>${names[c.category]}</b><small>${c.status==="open"?"Открыто":"Закрыто"} · ${new Date(c.updated_at).toLocaleString("ru-RU")}</small>`;b.onclick=()=>openConversation(c);$("conversationList").append(b)});
+ chatItems.forEach(c=>{const b=document.createElement("button");b.className="item"+(active?.id===c.id?" active":"");const title=c.orderCode?"Заказ "+c.orderCode:(names[c.category]||c.subject||"Диалог");b.innerHTML=`<b>${title}</b><small>${c.status==="open"?"Открыто":"Закрыто"} · ${new Date(c.updated_at).toLocaleString("ru-RU")}</small>`;b.onclick=()=>openConversation(c);$("conversationList").append(b)});
+ return chatItems;
 }
 async function openConversation(c){
- active=c;$("chatTitle").textContent=names[c.category];$("chatStatus").textContent=c.status==="open"?"Диалог открыт":"Диалог закрыт";
+ active=c;$("chatTitle").textContent=c.orderCode?"Заказ "+c.orderCode:(names[c.category]||c.subject||"Диалог");$("chatStatus").textContent=c.status==="open"?"Диалог открыт":"Диалог закрыт";
+ await loadOrderControls();
  $("composer").classList.toggle("hidden",c.status!=="open");await loadMessages();await loadList();
+}
+async function loadOrderControls(){
+ const host=$("orderActions");host.replaceChildren();host.hidden=true;
+ if(!active?.orderId)return;
+ const {data:o,error}=await db.from("msb_orders").select("id,code,mode,status,builder_id,customer_id,payout_min,payout_max,builder_payout,customer_price_confirmed").eq("id",active.orderId).maybeSingle();
+ if(error||!o)return;
+ const addButton=(label,cls,handler)=>{const b=document.createElement("button");b.type="button";b.className="btn "+(cls||"");b.textContent=label;b.addEventListener("click",async()=>{b.disabled=true;try{await handler();await loadList();await loadOrderControls();await loadMessages()}catch(e){notice(e.message||String(e))}finally{b.disabled=false}});host.appendChild(b)};
+ if(o.mode==="direct"&&o.status==="pending_builder"&&o.builder_id===uid){addButton("Принять заказ","primary",async()=>{const {error}=await db.rpc("msb_direct_order_reply",{p_order:o.id,p_accept:true,p_note:""});if(error)throw error;notice("Заказ принят. Ожидается оплата заказчика.")});addButton("Отказаться","",async()=>{if(!confirm("Отказаться от этого заказа?"))return;const {error}=await db.rpc("msb_direct_order_reply",{p_order:o.id,p_accept:false,p_note:""});if(error)throw error;notice("Вы отказались от заказа.")})}
+ if(o.mode==="studio"&&o.status==="studio_open"&&staffRoles.some(r=>["builder","architect","admin"].includes(r))){const input=document.createElement("input");input.type="number";input.min=String(o.payout_min);input.max=String(o.payout_max);input.step="0.01";input.value=Number(o.payout_min).toFixed(2);input.setAttribute("aria-label","Вознаграждение билдера после комиссии");host.appendChild(input);addButton("Взять заказ","primary",async()=>{const {error}=await db.rpc("msb_claim_studio_order",{p_order:o.id,p_payout:Number(input.value)});if(error)throw error;notice("Заказ закреплён за вами. Ожидается подтверждение стоимости заказчиком.")})}
+ if(o.status==="awaiting_payment"&&o.customer_id===uid&&o.customer_price_confirmed){addButton("Я оплатил","primary",async()=>{if(!confirm("Отправить отметку об оплате на проверку?"))return;const {error}=await db.rpc("msb_customer_report_order_payment",{p_order:o.id});if(error)throw error;notice("Оплата отмечена и ожидает проверки.")})}
+ if(o.status==="in_progress"||o.status==="stage_review"||o.status==="revision"||o.status==="completed"){const link=document.createElement("a");link.className="btn";link.href="account.html";link.textContent="Этапы и таймер в профиле";host.appendChild(link)}
+ host.hidden=host.childElementCount===0;
 }
 async function loadMessages(){
  if(!active)return;
@@ -260,7 +284,9 @@ $("composer").addEventListener("submit",async e=>{e.preventDefault();if(!active)
  $("body").value="";fileInput.value="";$("fileName").textContent="Файл не выбран";await loadMessages();await loadList();
  }catch(err){notice(err.message||String(err))}finally{$("send").disabled=false;$("attach").disabled=false}
 });
-await loadList();
+const loadedChats=await loadList();
+const orderParam=new URLSearchParams(location.search).get("order");
+if(orderParam){const target=loadedChats.find(c=>c.orderId===orderParam);if(target)await openConversation(target);else notice("Чат заказа пока недоступен: проверьте участие в заказе и миграцию orders-system-setup.sql.")}
 setInterval(async()=>{if(active)await loadMessages();await loadList()},12000);
 })();
 </script>

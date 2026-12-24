@@ -285,7 +285,7 @@ if(rolesText.length){const block=document.createElement("div");block.className="
 const joinedBlock=infoBlock("В MS Builders с",dateText(data.created_at));
 const mcBlock=infoBlock("Minecraft",stats?.minecraft_username||data.minecraft_username||"Аккаунт не привязан","info-text");
 const actionBlock=document.createElement("div");actionBlock.className="info-block";const actionLabel=document.createElement("div");actionLabel.className="info-label";actionLabel.textContent="ДЕЙСТВИЯ";const actions=document.createElement("div");actions.className="action-row";
-if(isBuilder){const order=document.createElement("a");order.className="action-btn primary";order.href="index.html#builders";order.textContent="Заказать работу";actions.appendChild(order)}
+if(isBuilder){const order=document.createElement("a");order.className="action-btn primary";order.href="account.html?newOrder=1&mode=direct&builder="+encodeURIComponent(data.id);order.textContent="Заказать работу";actions.appendChild(order)}
 const share=document.createElement("button");share.type="button";share.className="action-btn";share.textContent="Скопировать ссылку";share.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);share.textContent="Ссылка скопирована"}catch{share.textContent="Скопируйте адрес из браузера"}});actions.appendChild(share);
 const followCount=document.createElement("span");followCount.className="pill";followCount.textContent="★ "+number(directoryRecord?.follower_count)+" подписчиков";actions.appendChild(followCount);
 if(viewer&&viewer.id!==data.id){
