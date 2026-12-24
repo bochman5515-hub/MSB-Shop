@@ -205,6 +205,13 @@ input:focus{border-color:var(--yellow);box-shadow:var(--shadow-sm),0 0 0 3px rgb
       <div class="tabs" id="filters" aria-label="Категории обращений"></div>
       <div class="list" id="list" data-empty="В этой категории пока нет обращений."></div>
 
+      <div id="adminOrdersBox" class="rolebox hidden">
+        <div class="panel-title">Управление заказами</div>
+        <p class="muted small">Администратор может удалить любой заказ вместе с чатом и вложениями. Действие необратимо.</p>
+        <button class="btn" id="reloadAdminOrders" type="button">Обновить заказы</button>
+        <div id="adminOrdersList" class="list" data-empty="Заказов пока нет."></div>
+      </div>
+
       <div id="adminBox" class="rolebox hidden">
         <div class="panel-title">Управление ролями</div>
         <p class="muted small">Только администратор может выдавать и отзывать роли. Сначала найдите игрока, затем отметьте нужные роли.</p>
@@ -261,6 +268,7 @@ if(re){note("Не найдена таблица ролей. Выполните c
 const roles=(rr||[]).map(x=>x.role);if(!roles.length){note("У вас нет доступа к панели сотрудников.");return}
 const admin=roles.includes("admin");if(admin)$("adminBox").classList.remove("hidden");
 if(admin)$("deleteConversation").classList.remove("hidden");
+if(admin){$("adminOrdersBox").classList.remove("hidden");$("deleteConversation").textContent="Удалить обращение";}
 note("Ваши роли: "+roles.map(r=>roleNames[r]||r).join(", "));
 let category=roles.includes("admin")?"support":roles.includes("support")?"support":roles.includes("manager")?"order":"builder",active=null;
 function permitted(c){return allowed[c].some(r=>roles.includes(r))}
@@ -274,6 +282,8 @@ async function loadList(){
  $("list").innerHTML="";
  (data||[]).forEach(c=>{const p=pm.get(c.user_id)||{},b=document.createElement("button");b.className="item"+(active?.id===c.id?" active":"");const title=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");b.innerHTML=`<div class="person"><img class="ava" alt=""><div><b></b><small>${c.status==="open"?"Открыто":"Закрыто"} · ${new Date(c.updated_at).toLocaleString("ru-RU")}</small></div></div>`;b.querySelector("b").textContent=title;const av=b.querySelector("img");if(p.avatar_path)av.src=window.MSBFiles.url(p.avatar_path);else av.src="";b.onclick=()=>open(c,p);$("list").append(b)});
 }
+async function loadAdminOrders(){if(!admin)return;const box=$("adminOrdersList");box.innerHTML="<div class=\"muted small\">Загрузка…</div>";const {data,error}=await db.from("msb_orders").select("id,code,title,status,mode,customer_id,builder_id,conversation_id,created_at").order("created_at",{ascending:false}).limit(1000);if(error){box.textContent="Не удалось загрузить заказы: "+error.message;return}box.innerHTML="";const ids=[...new Set((data||[]).flatMap(o=>[o.customer_id,o.builder_id].filter(Boolean)))];const {data:profiles}=ids.length?await db.from("profiles").select("id,display_name,username").in("id",ids):{data:[]};const names=new Map((profiles||[]).map(p=>[p.id,p.display_name||p.username||"Участник"]));(data||[]).forEach(o=>{const row=document.createElement("div");row.className="item";const title=document.createElement("b");title.textContent=o.code+" · "+o.title;const meta=document.createElement("small");meta.textContent=(o.mode==="direct"?"Прямой":"Студия")+" · "+o.status+" · Заказчик: "+(names.get(o.customer_id)||"—")+" · Билдер: "+(names.get(o.builder_id)||"не назначен");const del=document.createElement("button");del.className="btn danger";del.type="button";del.textContent="Удалить заказ";del.style.marginTop="8px";del.onclick=async()=>{if(!confirm("Удалить заказ "+o.code+", переписку и все вложения? Это нельзя отменить."))return;del.disabled=true;try{const {data:{session}}=await db.auth.getSession();const response=await fetch("https://msbuilders-files.bochman5515.workers.dev/admin/order/"+encodeURIComponent(o.id),{method:"DELETE",headers:{Authorization:"Bearer "+session.access_token}});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Не удалось удалить заказ");note("Заказ удалён. Удалено файлов: "+(result.filesDeleted||0));await loadAdminOrders();if(active?.id===o.conversation_id){active=null;$("messages").innerHTML="";$("chatTitle").textContent="Выберите обращение";$("composer").classList.add("hidden")}await loadList()}catch(e){note(e.message)}finally{del.disabled=false}};row.append(title,meta,del);box.append(row)});if(!data?.length)box.textContent="Заказов пока нет."}
+$("reloadAdminOrders")?.addEventListener("click",loadAdminOrders);
 async function open(c,p){
  active=c;$("chatTitle").textContent=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");$("chatMeta").textContent=catNames[c.category]+" · "+(c.status==="open"?"открыто":"закрыто");$("composer").classList.toggle("hidden",c.status!=="open");await loadMessages();
 }
@@ -296,7 +306,7 @@ const fileInput=$("fileInput");$("attach").onclick=()=>fileInput.click();fileInp
 $("composer").onsubmit=async e=>{e.preventDefault();if(!active)return;const text=$("body").value.trim(),file=fileInput.files[0];if(!text&&!file){note("Введите сообщение или выберите файл.");return}if(file){const archive=/\.(zip|7z|rar|schem|schematic|litematic)$/i.test(file.name),limit=archive?30*1024*1024:5*1024*1024;if(file.size>limit){note(`Размер файла превышает лимит ${archive?30:5} МБ.`);return}}
  $("send").disabled=true;$("attach").disabled=true;try{let uploaded=null;if(file){const archive=/\.(zip|7z|rar|schem|schematic|litematic)$/i.test(file.name);uploaded=await window.MSBFiles.upload(file,archive?"archive":"attachment",active.id)}const {data:message,error}=await db.from("chat_messages").insert({conversation_id:active.id,sender_id:uid,body:text||(file?`Файл: ${file.name}`:"")}).select("id").single();if(error)throw error;if(uploaded){const {error:metaError}=await db.from("chat_attachments").insert({message_id:message.id,conversation_id:active.id,uploaded_by:uid,object_key:uploaded.key,original_name:file.name,content_type:file.type||"application/octet-stream",size_bytes:file.size,kind:uploaded.kind});if(metaError)throw new Error("Файл загружен, но запись вложения не сохранена: "+metaError.message)}$("body").value="";fileInput.value="";$("fileName").textContent="Файл не выбран";await loadMessages();await loadList()}catch(err){note(err.message||String(err))}finally{$("send").disabled=false;$("attach").disabled=false}};
 $("reload").onclick=async()=>{await loadList();await loadMessages()};
-renderFilters();await loadList();setInterval(async()=>{await loadList();await loadMessages()},12000);
+renderFilters();await loadList();if(admin)await loadAdminOrders();setInterval(async()=>{await loadList();await loadMessages()},12000);
 if(admin){
  $("findUser").onclick=async()=>{const term=$("userSearch").value.trim();if(!term)return;const {data,error}=await db.from("profiles").select("id,display_name,username").or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).limit(10);const box=$("userResults");box.innerHTML="";if(error){note(error.message);return}
  (data||[]).forEach(p=>{const b=document.createElement("button");b.className="item";b.innerHTML="<b></b><small>Нажмите, чтобы изменить роли</small>";b.querySelector("b").textContent=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");b.onclick=()=>manageRoles(p);box.append(b)});

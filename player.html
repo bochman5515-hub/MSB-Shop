@@ -183,7 +183,7 @@ if(error&&/builder_work_photos/i.test(error.message||"")){
 if(error||!data||!data.is_public){showError("Профиль не найден или скрыт владельцем.");return}
 const [{data:stats,error:statsError},{data:builderInfo},{data:directoryRecord},{data:staffRoles},{data:authResult}]=await Promise.all([
  db.from("minecraft_stats").select("minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,updated_at").eq("user_id",data.id).maybeSingle(),
- db.from("public_builder_directory").select("builder_budget,avg_rating,review_count,builder_available").eq("id",data.id).maybeSingle(),
+ db.from("public_builder_directory").select("builder_budget,avg_rating,review_count,builder_available,completed_orders_count").eq("id",data.id).maybeSingle(),
  db.from("public_profile_directory").select("profile_level,follower_count").eq("id",data.id).maybeSingle(),
  db.from("public_profile_staff_roles").select("role").eq("user_id",data.id),
  db.auth.getSession()
@@ -279,6 +279,7 @@ function infoBlock(label,value,cls="info-value"){const block=document.createElem
 if(isBuilder){
  infoBlock("Стоимость услуг",Number(builderInfo.builder_budget)>0?"от "+number(builderInfo.builder_budget)+" ₽":"Не указана");
  infoBlock("Рейтинг заказчиков",Number(builderInfo.review_count)>0?Number(builderInfo.avg_rating).toFixed(1)+" / 10 · "+number(builderInfo.review_count)+" оценок":"Нет оценок");
+ infoBlock("Выполненные заказы",number(builderInfo.completed_orders_count));
  infoBlock("Статус заказов",builderInfo.builder_available===false?"Сейчас занят":"Принимает заказы");
 }else infoBlock("Статус аккаунта","Участник MS Builders");
 if(rolesText.length){const block=document.createElement("div");block.className="info-block";const l=document.createElement("div");l.className="info-label";l.textContent="РОЛИ";const pills=document.createElement("div");pills.className="meta-pills";rolesText.forEach(role=>{const span=document.createElement("span");span.className="pill gold";span.textContent=role;pills.appendChild(span)});block.append(l,pills);infoStack.appendChild(block)}

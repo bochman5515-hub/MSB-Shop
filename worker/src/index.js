@@ -309,6 +309,49 @@ export default {
       return json(request, { key, size: file.size, contentType: file.type, kind, originalName: file.name }, 201);
     }
 
+    if (request.method === "DELETE" && parts[0] === "order-chat" && parts.length === 2) {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const orderId = parts[1];
+      const allowed = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/msb_can_delete_order_chat`, {
+        method: "POST", headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "", "Content-Type": "application/json" }, body: JSON.stringify({ p_order: orderId })
+      });
+      if (!allowed.ok || (await allowed.json()) !== true) return json(request, { error: "Удаление истории недоступно: дождитесь 30 дней после завершения заказа." }, 403);
+      const orderResponse = await fetch(`${env.SUPABASE_URL}/rest/v1/msb_orders?id=eq.${encodeURIComponent(orderId)}&select=conversation_id`, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "" } });
+      const orders = orderResponse.ok ? await orderResponse.json() : [];
+      const conversationId = orders?.[0]?.conversation_id;
+      if (!conversationId) return json(request, { error: "Чат заказа не найден" }, 404);
+      const filesResponse = await fetch(`${env.SUPABASE_URL}/rest/v1/chat_attachments?conversation_id=eq.${encodeURIComponent(conversationId)}&select=object_key`, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "" } });
+      if (!filesResponse.ok) return json(request, { error: "Не удалось получить вложения чата" }, 500);
+      const files = await filesResponse.json();
+      for (const file of files || []) if (safeKey(file.object_key)) await env.MSB_FILES.delete(file.object_key);
+      const deleted = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/msb_delete_order_chat`, { method: "POST", headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "", "Content-Type": "application/json" }, body: JSON.stringify({ p_order: orderId }) });
+      if (!deleted.ok) return json(request, { error: "Не удалось удалить чат", detail: await deleted.text() }, 400);
+      return json(request, { deleted: true, filesDeleted: (files || []).length });
+    }
+
+    if (request.method === "DELETE" && parts[0] === "admin" && parts[1] === "order" && parts.length === 3) {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const orderId = parts[2];
+      const orderResponse = await fetch(`${env.SUPABASE_URL}/rest/v1/msb_orders?id=eq.${encodeURIComponent(orderId)}&select=conversation_id`, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "" } });
+      if (!orderResponse.ok) return json(request, { error: "Нет доступа к заказу" }, 403);
+      const orders = await orderResponse.json();
+      if (!orders?.length) return json(request, { error: "Заказ не найден" }, 404);
+      const conversationId = orders[0].conversation_id;
+      let files = [];
+      if (conversationId) {
+        const filesResponse = await fetch(`${env.SUPABASE_URL}/rest/v1/chat_attachments?conversation_id=eq.${encodeURIComponent(conversationId)}&select=object_key`, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "" } });
+        if (!filesResponse.ok) return json(request, { error: "Не удалось получить вложения чата" }, 500);
+        files = await filesResponse.json();
+      }
+      // RPC verifies administrator role before any database deletion.
+      const deleted = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/msb_admin_delete_order`, { method: "POST", headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "", "Content-Type": "application/json" }, body: JSON.stringify({ p_order: orderId }) });
+      if (!deleted.ok) return json(request, { error: "Не удалось удалить заказ", detail: await deleted.text() }, 403);
+      for (const file of files || []) if (safeKey(file.object_key)) await env.MSB_FILES.delete(file.object_key);
+      return json(request, { deleted: true, filesDeleted: (files || []).length });
+    }
+
     if (request.method === "DELETE" && parts[0] === "object" && parts.length >= 2) {
       const user = await getUser(request, env);
       if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
