@@ -2887,7 +2887,22 @@ function orderPreview(){
  if(min<500||max<min){host.textContent="Укажите корректный бюджет: минимум 500 ₽, верхняя граница не меньше нижней.";return}
  host.innerHTML=`Вознаграждение билдера: <b>${moneyOrder(payoutFor(min))} – ${moneyOrder(payoutFor(max))}</b><br>Комиссия платформы: ${moneyOrder(feeFor(min))} – ${moneyOrder(feeFor(max))}. Для студии билдер выбирает сумму вознаграждения внутри этого диапазона.`;
 }
-function updateOrderMode(){const direct=orderMode.value==="direct";$("orderBuilderField").hidden=!direct;orderBuilder.required=direct;$("orderBudgetMax").readOnly=direct;if(direct)$("orderBudgetMax").value=$("orderBudgetMin").value;$("orderBudgetMax").min=$("orderBudgetMin").value||"500";orderPreview()}
+function updateOrderMode(){
+ const direct=orderMode.value==="direct";
+ $("orderBuilderField").hidden=!direct;
+ orderBuilder.required=direct;
+ $("orderBudgetMax").readOnly=direct;
+ const minLabel=document.querySelector('label[for="orderBudgetMin"]');
+ const maxLabel=document.querySelector('label[for="orderBudgetMax"]');
+ if(minLabel)minLabel.textContent=direct?"Стоимость заказа, ₽":"Бюджет от, ₽";
+ if(maxLabel){
+   maxLabel.textContent=direct?"Фиксированная стоимость, ₽":"Бюджет до, ₽";
+   maxLabel.closest(".field").hidden=direct;
+ }
+ if(direct)$("orderBudgetMax").value=$("orderBudgetMin").value;
+ $("orderBudgetMax").min=$("orderBudgetMin").value||"500";
+ orderPreview();
+}
 async function loadOrderBuilders(){
  const select=orderBuilder;select.innerHTML='<option value="">Выберите билдера</option>';
  const {data,error}=await db.from("msb_public_builders").select("id,username,display_name,builder_status").order("display_name");
@@ -2940,7 +2955,11 @@ async function runOrderAction(name,id,button){
 $("showOrderForm")?.addEventListener("click",async()=>{orderForm.hidden=!orderForm.hidden;if(!orderForm.hidden)await loadOrderBuilders()});
 $("cancelOrderForm")?.addEventListener("click",()=>orderForm.hidden=true);
 orderMode?.addEventListener("change",updateOrderMode);
-["orderBudgetMin","orderBudgetMax"].forEach(id=>$(id)?.addEventListener("input",orderPreview));
+$("orderBudgetMin")?.addEventListener("input",()=>{
+ if(orderMode.value==="direct")$("orderBudgetMax").value=$("orderBudgetMin").value;
+ orderPreview();
+});
+$("orderBudgetMax")?.addEventListener("input",orderPreview);
 $("orderBudgetMin")?.addEventListener("change",()=>{$("orderBudgetMax").min=$("orderBudgetMin").value; if(Number($("orderBudgetMax").value)<Number($("orderBudgetMin").value))$("orderBudgetMax").value=$("orderBudgetMin").value;orderPreview()});
 $("refreshOrders")?.addEventListener("click",loadOrdersSystem);
 orderForm?.addEventListener("submit",async e=>{e.preventDefault();const button=$("submitMsbOrder");button.disabled=true;try{const mode=orderMode.value,min=Number($("orderBudgetMin").value),max=Number($("orderBudgetMax").value);if(max<min||min<500)throw new Error("Проверьте диапазон бюджета.");const {data,error}=await db.rpc("msb_create_order",{p_mode:mode,p_builder_id:mode==="direct"?orderBuilder.value:null,p_title:$("orderTitle").value.trim(),p_build_type:$("orderType").value,p_width:Number($("orderWidth").value)||null,p_length:Number($("orderLength").value)||null,p_budget_min:min,p_budget_max:max,p_description:$("orderDescription").value.trim(),p_references:$("orderReferences").value.trim(),p_duration_days:Number($("orderDuration").value)});if(error)throw error;orderForm.reset();orderForm.hidden=true;orderMode.value="direct";updateOrderMode();message("Заявка создана. Перейдите в чат заказа для обсуждения деталей.","success");await loadOrdersSystem();}catch(error){message("Не удалось создать заказ: "+(error.message||String(error)),"error")}finally{button.disabled=false}});
