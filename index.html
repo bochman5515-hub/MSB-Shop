@@ -12,7 +12,7 @@
 
   <meta
     name="description"
-    content="Каталог Minecraft-строителей, готовые карты, схематики, портфолио студии Msbuilders и игровой сервер play.msbuilders.ru."
+    content="Каталог Minecraft-строителей, готовые карты, схематики, портфолио студии Msbuilders и игровой сервер play.msbuilders.name."
   >
 
   <meta name="theme-color" content="#0B0B0D">
@@ -4936,6 +4936,329 @@ select:focus {
 @media(max-width:1150px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.grid-4{grid-template-columns:1fr}.builder-card-live{min-height:340px}.builder-card-live:hover{transform:translateY(-3px) scale(1.01)}.builder-price-row{align-items:flex-start}.builder-rating{font-size:13px}.builder-rating strong{font-size:15px}}
 
+/* ==========================================
+   SERVER v2 — три режима, вкладки и каталоги
+   ========================================== */
+
+.sv-intro { margin-bottom: 26px; }
+.sv-back { margin-bottom: 18px; }
+.sv-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.6; }
+.sv-meta b { color: var(--white); font-weight: 700; }
+.sv-empty,
+.sv-count { color: var(--muted); margin: 10px 0 18px; }
+.sv-toolbar { margin: 18px 0; }
+.sv-tabs { margin: 8px 0 24px; }
+.sv-subhead { margin: 30px 0 14px; }
+.sv-filter-group { margin-bottom: 14px; }
+.sv-filter-label {
+  display: block;
+  margin-bottom: 8px;
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sv-join-extra { margin-top: 18px; }
+.sv-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.sv-more { margin: 22px 0 0; color: var(--muted); font-size: 15px; }
+.sv-more b { color: var(--white); }
+
+/* Главные карточки выбора сервера */
+.sv-mode {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  justify-items: start;
+  width: 100%;
+  min-height: 260px;
+  padding: 26px;
+  text-align: left;
+  cursor: pointer;
+  border: 4px solid var(--black);
+  border-top: 14px solid var(--tone);
+  box-shadow: var(--shadow);
+  transition: transform .15s, box-shadow .15s;
+}
+.sv-mode:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--black); }
+.sv-mode:active { transform: translate(5px, 5px); box-shadow: none; }
+.sv-mode-no { color: var(--tone); font-size: 13px; }
+.sv-mode-title {
+  font: 800 clamp(18px, 1.8vw, 23px)/1.25 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  color: var(--white);
+}
+.sv-mode-text { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.sv-mode-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: auto;
+}
+.sv-open { font: 800 13px var(--body); color: var(--tone); }
+
+.sv-hero-creative { background: var(--blue); }
+.sv-hero-modded { background: var(--purple); }
+.sv-cmd-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 20px;
+  background: var(--black);
+  color: var(--yellow);
+  border: 3px solid var(--black);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, .5);
+  font: 700 18px var(--mono);
+  cursor: pointer;
+}
+.sv-cmd-big:hover { transform: translate(-2px, -2px); }
+.server-hero .section-description { color: #2a1f0c; opacity: 1; }
+.sv-hero-creative .section-description,
+.sv-hero-modded .section-description { color: inherit; opacity: .9; }
+.sv-build .sv-build-img { display: flex; align-items: center; justify-content: center; position: relative; }
+.sv-build-img img { position: absolute; inset: 0; }
+.sv-build-img:empty::after,
+.sv-build-img:not(:has(img))::after {
+  content: "Фото скоро";
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sv-craft-img:not(:has(img))::after {
+  content: "Нет фото";
+  font: 700 11px var(--mono);
+  color: var(--muted);
+}
+
+.sv-plot { gap: 10px; }
+.sv-plot-size { font: 800 28px var(--display); color: var(--yellow); }
+
+/* Команды */
+.sv-cmd-group { padding: 0; margin-bottom: 16px; overflow: hidden; }
+.sv-cmd-title {
+  padding: 16px 20px;
+  background: var(--panel-light);
+  border-bottom: 2px solid var(--black);
+  font: 700 14px var(--display);
+  text-transform: uppercase;
+}
+.sv-cmd-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 260px) 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 20px;
+  border-bottom: 1px solid #2a2722;
+}
+.sv-cmd-row:last-child { border-bottom: 0; }
+.sv-cmd {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--black);
+  color: var(--yellow);
+  border: 2px solid var(--black);
+  font: 700 13px var(--mono);
+  cursor: pointer;
+}
+.sv-cmd:hover { background: var(--yellow); color: var(--black); }
+.sv-cmd-desc { color: var(--white); font-size: 14px; line-height: 1.5; }
+
+/* Зачарования */
+.sv-ench { display: grid; gap: 12px; align-content: start; }
+.sv-ench .card-copy { margin: 0; }
+.sv-ench-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.sv-ench-name { font: 800 15px var(--display); color: var(--yellow); text-transform: uppercase; }
+
+/* Постройки */
+.sv-build {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.sv-build:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--black); }
+.sv-build-img {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--panel-light);
+  border-bottom: 3px solid var(--black);
+}
+.sv-build-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sv-build-body { display: grid; gap: 8px; padding: 16px; }
+.sv-build-title { font: 800 16px var(--display); text-transform: uppercase; color: var(--white); }
+.sv-build-detail { margin-bottom: 26px; }
+.sv-build-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.sv-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.sv-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 3px solid var(--black);
+  background: var(--panel-light);
+}
+
+/* Крафты */
+.sv-craft { display: grid; padding: 0; overflow: hidden; }
+.sv-craft-img {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--panel-light);
+  border-bottom: 3px solid var(--black);
+}
+.sv-craft-img img { width: 62%; height: 62%; object-fit: contain; image-rendering: pixelated; }
+.sv-craft-body { display: grid; gap: 8px; padding: 16px; }
+.sv-craft-name { font: 800 14px var(--display); text-transform: uppercase; color: var(--white); }
+
+/* Фичи */
+.sv-feature { display: grid; gap: 12px; align-content: start; }
+.sv-feature .card-copy { margin: 0; }
+.sv-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sv-source { justify-self: start; font: 700 13px var(--body); color: var(--yellow); }
+.sv-source:hover { text-decoration: underline; }
+
+/* Правила */
+.sv-rules { display: grid; gap: 8px; margin: 6px 0 4px 20px; color: var(--white); }
+
+/* Бета */
+.sv-beta .card-copy { margin: 0; }
+
+@media (max-width: 760px) {
+  .sv-cmd-row { grid-template-columns: 1fr; gap: 8px; }
+  .sv-mode { min-height: 0; }
+}
+
+/* ==========================================
+   ВИКИ
+   ========================================== */
+.wiki-tabs { margin: 8px 0 18px; }
+.wiki-grid { margin-top: 6px; }
+.wiki-card {
+  display: grid;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.wiki-card:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--black); }
+.wiki-card-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--panel-light);
+  border-bottom: 3px solid var(--black);
+}
+.wiki-card-img img,
+.wiki-main-img img,
+.wiki-mini img,
+.wiki-gallery-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-card-img:not(:has(img))::after,
+.wiki-main-img:not(:has(img)) .wiki-placeholder {
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wiki-card-img:not(:has(img))::after { content: "Фото скоро"; }
+.wiki-placeholder { display: none; }
+.wiki-main-img:not(:has(img)) .wiki-placeholder { display: block; }
+.wiki-card-body { display: grid; gap: 10px; padding: 16px 18px 20px; }
+.wiki-card-title { font: 800 17px var(--display); text-transform: uppercase; color: var(--white); }
+
+.wiki-head { margin-bottom: 22px; }
+.wiki-head .badge { margin-bottom: 14px; }
+.wiki-main-img {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  margin-bottom: 26px;
+  background: var(--panel-light);
+  border: 4px solid var(--black);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wiki-main-img .wiki-placeholder { position: absolute; }
+.wiki-layout { align-items: start; }
+.wiki-section { display: grid; gap: 14px; }
+.wiki-section .section-title { margin: 0; }
+.wiki-section-body { display: grid; gap: 16px; }
+.wiki-mini {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--panel-light);
+  border: 3px solid var(--black);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.wiki-facts { display: grid; gap: 0; margin: 0; }
+.wiki-fact {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 2px solid #2a2722;
+}
+.wiki-fact:last-child { border-bottom: 0; }
+.wiki-fact dt { font: 700 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.wiki-fact dd { margin: 0; color: var(--white); font-weight: 700; }
+.wiki-mini { display: flex; align-items: center; justify-content: center; position: relative; }
+.wiki-mini:not(:has(img))::after {
+  content: "Иллюстрация скоро";
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wiki-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.wiki-gallery-item {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--panel-light);
+  border: 3px solid var(--black);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.nav-link[data-page="wiki"] { --tone: #7a5a22; --on-tone: #fff; }
+.navigation[data-route="wiki"] .nav-pill { background: #7a5a22; }
+.navigation[data-route="wiki"] .nav-link.active { color: #fff; }
 </style>
 </head>
 
@@ -5053,7 +5376,7 @@ select:focus {
 
           <h3>IP сервера</h3>
 
-          <p class="mono">play.msbuilders.ru</p>
+          <p class="mono">play.msbuilders.name</p>
 
           <button
             class="button yellow small"
@@ -5122,7 +5445,7 @@ select:focus {
    MSBUILDERS — APPLICATION
    ====================================================== */
 
-const IP = "play.msbuilders.ru";
+const IP = "play.msbuilders.name";
 
 const $ = selector => document.querySelector(selector);
 
@@ -5191,6 +5514,7 @@ const pages = [
   ["shop", "Магазин"],
   ["portfolio", "Портфолио"],
   ["server", "Сервер"],
+  ["wiki", "Вики"],
   ["chats", "Чаты"],
   ["about", "О нас"]
 ];
@@ -5443,7 +5767,7 @@ const guide = [
     action: "Узнать, как зайти",
     paragraphs: [
       "Скриншот не всегда передаёт масштаб постройки. На сервере-витрине можно пройтись по картам и увидеть работу строителей от первого лица.",
-      "Откройте Minecraft Java Edition, выберите сетевую игру и добавьте play.msbuilders.ru. Перемещайтесь между локациями с помощью варпов."
+      "Откройте Minecraft Java Edition, выберите сетевую игру и добавьте play.msbuilders.name. Перемещайтесь между локациями с помощью варпов."
     ],
     features: [
       "Постройки в игровом масштабе 1:1.",
@@ -6371,6 +6695,14 @@ function render() {
   }
 
   route = next;
+  if (routeChanged && route === "wiki") {
+    wikiEntry = null;
+  }
+  if (routeChanged && route === "server") {
+    serverView = "hub";
+    serverTab = "builds";
+    serverBuild = null;
+  }
 
   closeModal();
 
@@ -6385,6 +6717,7 @@ function render() {
     shop: shopPage,
     portfolio: portfolioPage,
     server: serverPage,
+    wiki: wikiPage,
     chats: chatsPage,
     about: aboutPage,
     profile: profilePage,
@@ -7171,186 +7504,2748 @@ function displayServerStatus() {
   });
 }
 
+/* ======================================================
+   SERVER — данные из архива ms-builders-site
+   ====================================================== */
+
+const SERVER_DATA = {
+ "commands": [
+  {
+   "title": "Команды для всех игроков",
+   "items": [
+    [
+     "/menu",
+     "Открывает меню игрока"
+    ],
+    [
+     "/prefix",
+     "Открывает меню префиксов"
+    ],
+    [
+     "/shop",
+     "Открывает магазин"
+    ],
+    [
+     "/infoo",
+     "Показывает информацию о сервере и игроке"
+    ],
+    [
+     "/buypets",
+     "Приобрести питомца"
+    ],
+    [
+     "/pay <ник> <количество>",
+     "Перевести кредиты другому игроку"
+    ],
+    [
+     "/pets",
+     "Посмотреть своих питомцев"
+    ],
+    [
+     "/hdb",
+     "Открыть меню кастомных голов"
+    ],
+    [
+     "/skin menu",
+     "Открывает меню всех скинов"
+    ],
+    [
+     "/skin url",
+     "Устанавливает скин по ссылке"
+    ],
+    [
+     "/skin set",
+     "Устанавливает скин по нику игрока"
+    ],
+    [
+     "/hub",
+     "Вернуться в хаб"
+    ],
+    [
+     "/bp",
+     "Открыть пропуск"
+    ]
+   ]
+  },
+  {
+   "title": "Строительный сервер",
+   "items": [
+    [
+     "/build",
+     "Перейти на строительный сервер"
+    ],
+    [
+     "/stopbuild",
+     "Выйти со строительного сервера"
+    ]
+   ]
+  },
+  {
+   "title": "Спонсор",
+   "items": [
+    [
+     "/time",
+     "Меняет время суток"
+    ],
+    [
+     "/weather",
+     "Меняет погоду"
+    ],
+    [
+     "/draw",
+     "Создание собственных картин"
+    ],
+    [
+     "/drawonmap",
+     "Создание собственных картин на карте"
+    ],
+    [
+     "/tpa",
+     "Отправить запрос на телепортацию"
+    ],
+    [
+     "/tpahere",
+     "Запрос на телепортацию к вам"
+    ],
+    [
+     "/mute",
+     "Замутить игрока"
+    ],
+    [
+     "/unmute",
+     "Размутить игрока"
+    ],
+    [
+     "/kick",
+     "Кикнуть игрока"
+    ]
+   ]
+  }
+ ],
+ "enchants": [
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "table villager",
+   "name": "ПЛУГ III",
+   "items": "Мотыги",
+   "effect": "Вспахивает большую область при ударе.",
+   "conflicts": "Шёлковое касание, Эффективность, Отрастание",
+   "where": "Чародейский стол, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "table villager",
+   "name": "ОТРАСТАНИЕ I",
+   "items": "Мотыги",
+   "effect": "Пересаживает культуры при сборе.",
+   "conflicts": "Шёлковое касание, Эффективность, Плуг",
+   "where": "Чародейский стол, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ ВЛАДЕЛЬЦА I",
+   "items": "Броня",
+   "effect": "Получаешь урон, когда урон получают питомцы.",
+   "conflicts": "—",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ КАРАВАНА I",
+   "items": "Броня",
+   "effect": "Замедляет при ведении существ на поводке.",
+   "conflicts": "—",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ПРОПЕЛЛЕР V",
+   "items": "Упряжь",
+   "effect": "Увеличивает скорость полёта гастов.",
+   "conflicts": "—",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table mob loot villager",
+   "name": "МЕТКА-ПИНГ I",
+   "items": "Луки, арбалеты, оружие",
+   "effect": "Проигрывает звук при попадании.",
+   "conflicts": "—",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table mob loot villager",
+   "name": "СТОЙКОСТЬ I",
+   "items": "Луки, арбалеты",
+   "effect": "Создаёт облако эффекта стрелы при попадании.",
+   "conflicts": "—",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "АУРА ИСПЫТАНИЙ I",
+   "items": "Шлемы",
+   "effect": "Добавляет ауру испытаний.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЛИПКАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет липкую ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ИСКРЯЩАЯСЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет искрящуюся ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "БЛЕДНАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет бледную ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЗЛОВЕЩАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет зловещую ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ГРЯЗЕВАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет грязевую ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ПЫШНАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет пышную ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "МИЛАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет милую ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "НЕБЕСНАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет небесную ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ПЛАМЕННАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет пламенную ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЭНДЕР-АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет эндер-ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЗАЧАРОВАННАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет зачарованную ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЭХО-АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет эхо-ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ВОДНАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет водную ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЗЛАЯ АУРА I",
+   "items": "Шлемы",
+   "effect": "Добавляет злую ауру.",
+   "conflicts": "Любые «Аура»",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "БЛОК I",
+   "items": "Мечи, топоры, булавы",
+   "effect": "Позволяет блокировать ближние атаки.",
+   "conflicts": "Острота, «Аспект», Усмиритель",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "other",
+   "obtain": "loot villager",
+   "name": "ГАЛОП III",
+   "items": "Сёдла",
+   "effect": "Даёт ускорение при езде.",
+   "conflicts": "—",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "АМОРТИЗАТОР IV",
+   "items": "Элитра",
+   "effect": "Защищает от урона при столкновении.",
+   "conflicts": "Безопасная посадка",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot",
+   "name": "ЗАЩИТА ОТ ИССУШЕНИЯ IV",
+   "items": "Броня",
+   "effect": "Защищает от иссушения.",
+   "conflicts": "Другие защиты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot",
+   "name": "ЗАЩИТА ОТ ШИПОВ IV",
+   "items": "Броня",
+   "effect": "Защищает от шипов и колючих блоков.",
+   "conflicts": "Другие защиты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ПРИЗРАЧНЫЙ ДУХ I",
+   "items": "Волчья броня",
+   "effect": "Делает волка почти неуязвимым.",
+   "conflicts": "Другие духи",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table mob loot villager",
+   "name": "ИМПЛОЗИЯ I",
+   "items": "Луки, арбалеты",
+   "effect": "Притягивает врагов.",
+   "conflicts": "Многие боевые чары",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "КОРОНА ГЕРОЯ I",
+   "items": "Шлемы",
+   "effect": "Даёт эффект «Герой деревни».",
+   "conflicts": "Ночное зрение",
+   "where": "Сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "БЕГУН ИСПЫТАНИЙ I",
+   "items": "Ботинки",
+   "effect": "Даёт эффект «Знамение испытаний».",
+   "conflicts": "—",
+   "where": "Сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table loot",
+   "name": "ЛИСТОПРЫГУН I",
+   "items": "Ботинки",
+   "effect": "Создаёт листву при прыжке.",
+   "conflicts": "Другие скорости",
+   "where": "Чародейский стол, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "СТРЕЙФ I",
+   "items": "Ботинки",
+   "effect": "Позволяет быстро двигаться в стороны.",
+   "conflicts": "Другие скорости",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ БЕССМЕРТИЯ I",
+   "items": "Инструменты",
+   "effect": "Превращает инструмент в тотем.",
+   "conflicts": "—",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ЧУТЬЁ III",
+   "items": "Волчья броня",
+   "effect": "Подсвечивает существ рядом.",
+   "conflicts": "Апорт",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "АПОРТ I",
+   "items": "Волчья броня",
+   "effect": "Шанс, что волк принесёт добычу.",
+   "conflicts": "Чутьё",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ДУХ ВЕПРЯ I",
+   "items": "Волчья броня",
+   "effect": "Даёт силу вепря.",
+   "conflicts": "Другие духи",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ДУХ МЕДВЕДЯ I",
+   "items": "Волчья броня",
+   "effect": "Даёт силу медведя.",
+   "conflicts": "Другие духи",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ДУХ СКОРПИОНА I",
+   "items": "Волчья броня",
+   "effect": "Даёт силу скорпиона.",
+   "conflicts": "Другие духи",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table loot",
+   "name": "ВСПЫШКА V",
+   "items": "Луки, арбалеты",
+   "effect": "Стрелы взрываются как фейерверки.",
+   "conflicts": "Боевые чары",
+   "where": "Чародейский стол, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ДНЕВНАЯ ЗАЩИТА IV",
+   "items": "Броня",
+   "effect": "Сильнее днём.",
+   "conflicts": "Другие защиты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "НОЧНАЯ ЗАЩИТА IV",
+   "items": "Броня",
+   "effect": "Сильнее ночью.",
+   "conflicts": "Другие защиты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ЗАЩИТА НЕЗЕРА IV",
+   "items": "Броня",
+   "effect": "Сильнее в Незере.",
+   "conflicts": "Другие защиты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ЗАЩИТА КРАЯ IV",
+   "items": "Броня",
+   "effect": "Сильнее в Крае.",
+   "conflicts": "Другие защиты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table loot villager",
+   "name": "СПЛАВ КРИПЕРА III",
+   "items": "Нагрудники",
+   "effect": "Вызывает взрыв при ударе.",
+   "conflicts": "Другие сплавы",
+   "where": "Чародейский стол, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table loot villager",
+   "name": "ОГНЕННЫЙ СПЛАВ III",
+   "items": "Нагрудники",
+   "effect": "Поджигает атакующих.",
+   "conflicts": "Другие сплавы",
+   "where": "Чародейский стол, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table loot villager",
+   "name": "ЛЕДЯНОЙ СПЛАВ III",
+   "items": "Нагрудники",
+   "effect": "Замораживает атакующих.",
+   "conflicts": "Другие сплавы",
+   "where": "Чародейский стол, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table loot villager",
+   "name": "СПЛАВ ТЬМЫ III",
+   "items": "Нагрудники",
+   "effect": "Накладывает эффект «Тьма».",
+   "conflicts": "Другие сплавы",
+   "where": "Чародейский стол, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "ПАНЦИРЬ ШАЛКЕРА I",
+   "items": "Нагрудники",
+   "effect": "Сбивает снаряды при неподвижности.",
+   "conflicts": "Другие сплавы",
+   "where": "Сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table loot",
+   "name": "КРОЛИЧИЙ ПРЫЖОК III",
+   "items": "Поножи",
+   "effect": "Позволяет прыгать выше.",
+   "conflicts": "Прыжковые эффекты",
+   "where": "Чародейский стол, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "СКОРОСТЬ В КРАЕ III",
+   "items": "Ботинки",
+   "effect": "Увеличивает скорость в Крае.",
+   "conflicts": "Другие скорости",
+   "where": "Сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "СКОРОСТЬ ПО ТРОПЕ III",
+   "items": "Ботинки",
+   "effect": "Увеличивает скорость по тропам.",
+   "conflicts": "Другие скорости",
+   "where": "Сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "СКОРОСТЬ ПО ПЕСКУ III",
+   "items": "Ботинки",
+   "effect": "Увеличивает скорость по песку.",
+   "conflicts": "Другие скорости",
+   "where": "Сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "ХРУСТЯЩИЙ ХЛЕБ III",
+   "items": "Щиты",
+   "effect": "Даёт насыщение.",
+   "conflicts": "Другие эффекты",
+   "where": "Сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ТАНЕЦ УРОЖАЯ I",
+   "items": "Ботинки",
+   "effect": "Ускоряет рост культур.",
+   "conflicts": "Ходьба по блокам",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table loot villager",
+   "name": "ЭНДЕР-ВЫСТРЕЛ I",
+   "items": "Луки, арбалеты",
+   "effect": "Телепортирует цель.",
+   "conflicts": "Боевые чары",
+   "where": "Чародейский стол, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ЭНДЕРСКЕЙП I",
+   "items": "Поножи",
+   "effect": "Телепортирует при ударе.",
+   "conflicts": "Прыжковые эффекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table mob loot villager",
+   "name": "ГНЕВ ПРИЗЫВАТЕЛЯ I",
+   "items": "Арбалеты",
+   "effect": "Призывает клыки.",
+   "conflicts": "Боевые чары",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table mob loot villager",
+   "name": "КУЗНЕЧНЫЙ ВЫСТРЕЛ I",
+   "items": "Луки, арбалеты",
+   "effect": "Призывает наковальни.",
+   "conflicts": "Боевые чары",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ЗАКАЛКА V",
+   "items": "Щиты",
+   "effect": "Даёт дополнительную броню.",
+   "conflicts": "Другие эффекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table mob loot villager",
+   "name": "УГРОЗА ФАНТОМОВ V",
+   "items": "Луки, арбалеты",
+   "effect": "Увеличивает урон по фантомам.",
+   "conflicts": "—",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "other",
+   "obtain": "table mob loot villager",
+   "name": "ИГЛОБРЮХ I",
+   "items": "Pufferfish",
+   "effect": "Призывает иглобрюха в воде.",
+   "conflicts": "Морские чары",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "table loot",
+   "name": "ОБЖОРСТВО V",
+   "items": "Инструменты",
+   "effect": "Притягивает предметы.",
+   "conflicts": "Дальность",
+   "where": "Чародейский стол, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "other",
+   "obtain": "table mob loot villager",
+   "name": "МАСТЕР НА ВСЕ РУКИ I",
+   "items": "Любой предмет",
+   "effect": "Снижает стоимость ремонта.",
+   "conflicts": "Починка",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "other",
+   "obtain": "table mob loot villager",
+   "name": "ЖЕРТВА V",
+   "items": "Любой предмет",
+   "effect": "Чинит при получении урона.",
+   "conflicts": "Починка",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table loot",
+   "name": "ПИЯВКА I",
+   "items": "Оружие",
+   "effect": "Восстанавливает здоровье.",
+   "conflicts": "—",
+   "where": "Чародейский стол, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table villager",
+   "name": "НОЧНОЕ ЗРЕНИЕ I",
+   "items": "Шлемы",
+   "effect": "Даёт ночное зрение.",
+   "conflicts": "Корона героя",
+   "where": "Чародейский стол, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "УСМИРИТЕЛЬ I",
+   "items": "Мечи, булавы",
+   "effect": "Делает цель безобидной.",
+   "conflicts": "Аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "БИЧ БОССОВ V",
+   "items": "Оружие",
+   "effect": "Урон по боссам.",
+   "conflicts": "Урон-чары",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "БИЧ НАЛЁТЧИКОВ V",
+   "items": "Оружие",
+   "effect": "Урон по мобам рейда.",
+   "conflicts": "Урон-чары",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "БИЧ ПОРОЖДЁННЫХ НЕЗЕРОМ V",
+   "items": "Оружие",
+   "effect": "Наносит больше урона по мобам Незера.",
+   "conflicts": "Бич боссов, Бич налётчиков, Бич порождённых Эндом, Стремительный удар, Острота, Небесная кара, Бич членистоногих, Пронзатель, Плотность, Пробитие",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "БИЧ ПОРОЖДЁННЫХ КРАЕМ V",
+   "items": "Оружие",
+   "effect": "Наносит больше урона по мобам Края.",
+   "conflicts": "Бич боссов, Бич налётчиков, Бич порождённых Незером, Стремительный удар, Острота, Небесная кара, Бич членистоногих, Пронзатель, Плотность, Пробитие",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ ЗАРАЖЕНИЯ II",
+   "items": "Мечи, булавы",
+   "effect": "Накладывает заражение.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ ВЕТРА II",
+   "items": "Мечи, булавы",
+   "effect": "Отбрасывает цели.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ ЛЕВИТАЦИИ II",
+   "items": "Мечи, булавы",
+   "effect": "Подбрасывает цель.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ СОЧЕНИЯ II",
+   "items": "Мечи, булавы",
+   "effect": "Накладывает сочение.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ ЯДА II",
+   "items": "Мечи, булавы",
+   "effect": "Накладывает яд.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ ЗАМЕДЛЕНИЯ II",
+   "items": "Мечи, булавы",
+   "effect": "Замедляет цель.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ СЛАБОСТИ II",
+   "items": "Мечи, булавы",
+   "effect": "Ослабляет цель.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ ИССУШЕНИЯ II",
+   "items": "Мечи, булавы",
+   "effect": "Накладывает иссушение.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ ГОЛОДА II",
+   "items": "Мечи, булавы",
+   "effect": "Накладывает голод.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "АСПЕКТ ПЛЕТЕНИЯ II",
+   "items": "Мечи, булавы",
+   "effect": "Опутывает цель.",
+   "conflicts": "Другие аспекты",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table mob loot villager",
+   "name": "ПОДРЫВНИК II",
+   "items": "Луки, арбалеты",
+   "effect": "Стрелы вызывают взрыв.",
+   "conflicts": "Боевые чары",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "ПУЛЕНЕПРОБИВАЕМОСТЬ I",
+   "items": "Броня",
+   "effect": "С шансом 10% защищает носителя от снарядов шалкера.",
+   "conflicts": "Сплав крипера, Огненный сплав, Ледяной сплав, Сплав тьмы",
+   "where": "Сокровищные",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "ЗЛОВЕЩЕЕ ИСЦЕЛЕНИЕ I",
+   "items": "Щиты",
+   "effect": "С шансом 60% создаёт облако исцеления при получении урона, если у вас 3,5 сердца или меньше.",
+   "conflicts": "Хрустящий хлеб, Омоложение, Закалка, Очищение",
+   "where": "Сокровищные",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "loot",
+   "name": "ЗЛОВЕЩИЙ ДОЖДЬ I",
+   "items": "Трезубцы",
+   "effect": "Призывает зловещие снаряды, когда снаряд приземляется.",
+   "conflicts": "Тягун, Громовержец, Обмен, Иглобрюх, Морской бриз",
+   "where": "Сокровищные",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "loot",
+   "name": "ОБМЕН I",
+   "items": "Трезубцы",
+   "effect": "Меняет вас местами с поражённой целью.",
+   "conflicts": "Тягун, Громовержец, Зловещий дождь, Иглобрюх, Морской бриз",
+   "where": "Сокровищные",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "table mob loot villager",
+   "name": "СПЕШКА III",
+   "items": "Инструменты",
+   "effect": "Даёт эффект «Спешка», пока предмет в основной руке.",
+   "conflicts": "Удача",
+   "where": "Чародейский стол, мобы, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "БЕЗОПАСНАЯ ПОСАДКА V",
+   "items": "Элитра",
+   "effect": "Увеличивает безопасную высоту приземления.",
+   "conflicts": "Амортизатор",
+   "where": "Чародейский стол, мобы, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "table mob loot villager",
+   "name": "ЗНАТОК БЛОКОВ III",
+   "items": "Инструменты",
+   "effect": "Даёт больше опыта за добычу блоков.",
+   "conflicts": "Знаток мобов",
+   "where": "Чародейский стол, мобы, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "other",
+   "obtain": "table mob loot villager",
+   "name": "ЗНАТОК МОБОВ III",
+   "items": "Оружие ближнего боя",
+   "effect": "Даёт больше опыта за убийство существ.",
+   "conflicts": "Знаток блоков",
+   "where": "Чародейский стол, мобы, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "other",
+   "obtain": "table mob loot villager",
+   "name": "МАКОВЫЙ МИР I",
+   "items": "Оружие ближнего боя",
+   "effect": "Железные големы не злятся на вас при атаке.",
+   "conflicts": "Карманник",
+   "where": "Чародейский стол, мобы, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "КАРМАННИК I",
+   "items": "Нагрудники",
+   "effect": "Позволяет красть предметы у жителей.",
+   "conflicts": "Маковый мир",
+   "where": "Чародейский стол, мобы, сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot",
+   "name": "ОМОЛОЖЕНИЕ V",
+   "items": "Щиты",
+   "effect": "Увеличивает максимальное здоровье.",
+   "conflicts": "Хрустящий хлеб, Очищение, Закалка, Зловещее исцеление",
+   "where": "Сокровищные",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ИСКАТЕЛЬ III",
+   "items": "Шлемы",
+   "effect": "Подсвечивает предметы в радиусе.",
+   "conflicts": "—",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "table mob loot villager",
+   "name": "МОРСКОЙ БРИЗ III",
+   "items": "Трезубцы",
+   "effect": "Отбрасывает существ при попадании.",
+   "conflicts": "Тягун, Громовержец, Обмен, Зловещий дождь, Иглобрюх",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "loot",
+   "name": "ГРОМОВЕРЖЕЦ I",
+   "items": "Булавы",
+   "effect": "Призывает молнию при ударе с высоты.",
+   "conflicts": "—",
+   "where": "Сокровищные",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table loot",
+   "name": "СОНИК III",
+   "items": "Ботинки",
+   "effect": "Ускоряет ходьбу, но замедляет приседание.",
+   "conflicts": "Плащ невидимости, Скорость души, Скорость в Крае, Скорость по тропе, Скорость по песку, Стрейф, Листопрыгун",
+   "where": "Чародейский стол, сокровищные",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "loot villager",
+   "name": "КЛЕШНЯ КРАБА III",
+   "items": "Инструменты",
+   "effect": "Увеличивает дальность взаимодействия.",
+   "conflicts": "Проклятие дальности, Обжорство",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "РОСТ V",
+   "items": "Нагрудники, элитры, конская и волчья броня",
+   "effect": "Увеличивает размер и высоту шага.",
+   "conflicts": "Уменьшение",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "УМЕНЬШЕНИЕ V",
+   "items": "Нагрудники, элитры, конская и волчья броня, упряжь",
+   "effect": "Уменьшает размер и высоту шага.",
+   "conflicts": "Рост",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ПЕГАС I",
+   "items": "Конская броня",
+   "effect": "Позволяет взлетать и даёт безопасное приземление.",
+   "conflicts": "Лунная походка",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "other",
+   "obtain": "loot villager",
+   "name": "СТРЕМИТЕЛЬНЫЙ УДАР V",
+   "items": "Оружие ближнего боя",
+   "effect": "Увеличивает скорость атаки.",
+   "conflicts": "Бичи, Острота, Небесная кара, Бич членистоногих",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЛУННАЯ ПОХОДКА III",
+   "items": "Элитра, конская броня",
+   "effect": "Уменьшает гравитацию.",
+   "conflicts": "—",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ПЛАЩ НЕВИДИМОСТИ I",
+   "items": "Ботинки",
+   "effect": "Даёт невидимость при приседании.",
+   "conflicts": "Соник, Скорость души, Скорость в Крае, Скорость по тропе, Скорость по песку, Стрейф, Листопрыгун",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ОЧИЩЕНИЕ I",
+   "items": "Щиты",
+   "effect": "Снимает все эффекты, расходуя прочность.",
+   "conflicts": "Хрустящий хлеб, Омоложение, Закалка, Зловещее исцеление",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЛАВОХОД II",
+   "items": "Ботинки",
+   "effect": "Преобразует лаву в магмовые блоки при ходьбе.",
+   "conflicts": "Танец урожая, Летняя поступь, Травоход, Электроход, Ледоход",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ТРАВОХОД II",
+   "items": "Ботинки",
+   "effect": "Преобразует землю в дёрн при ходьбе.",
+   "conflicts": "Лавоход, Летняя поступь, Танец урожая, Электроход, Ледоход",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЛЕТНЯЯ ПОСТУПЬ II",
+   "items": "Ботинки",
+   "effect": "Топит снег при ходьбе.",
+   "conflicts": "Лавоход, Танец урожая, Травоход, Электроход, Ледоход",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "loot villager",
+   "name": "ЭЛЕКТРОХОД I",
+   "items": "Ботинки",
+   "effect": "Активирует редстоун при ходьбе.",
+   "conflicts": "Лавоход, Летняя поступь, Травоход, Танец урожая, Ледоход",
+   "where": "Сундуки, жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ СОКРЫТИЯ I",
+   "items": "Мечи",
+   "effect": "Делает поражённых существ невидимыми.",
+   "conflicts": "—",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ ДАЛЬНОСТИ I",
+   "items": "Инструменты",
+   "effect": "Уменьшает дальность взаимодействия.",
+   "conflicts": "Клешня краба",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "other",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ ХРУПКОСТИ I",
+   "items": "Оружие ближнего боя",
+   "effect": "Увеличивает расход прочности.",
+   "conflicts": "—",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ УТИЛИЗАЦИИ I",
+   "items": "Инструменты",
+   "effect": "Уничтожает предметы рядом.",
+   "conflicts": "Обжорство",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "tool",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ СЛУЧАЙНОСТИ I",
+   "items": "Инструменты",
+   "effect": "Случайно меняет зачарования при использовании.",
+   "conflicts": "—",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ СМЕРТИ I",
+   "items": "Мечи",
+   "effect": "Даёт шанс умереть при атаке.",
+   "conflicts": "—",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "sword",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ БРИЗА I",
+   "items": "Мечи",
+   "effect": "Накладывает эффект ветра при ударе.",
+   "conflicts": "—",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "mob loot",
+   "name": "ПРОКЛЯТИЕ ЗАВОДИЛЫ I",
+   "items": "Броня",
+   "effect": "Наносит урон, если стоять на месте.",
+   "conflicts": "—",
+   "where": "Мобы, сундуки",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "villager",
+   "name": "ЖАЛО I",
+   "items": "Арбалеты",
+   "effect": "Призывает пчелу при попадании.",
+   "conflicts": "Бесконечность, Подрывник, Эндер-выстрел, Кузнечный выстрел, Гнев призывателя, Удар молнии, Имплозия, Вспышка",
+   "where": "Жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "villager",
+   "name": "УДАР МОЛНИИ I",
+   "items": "Арбалеты, луки",
+   "effect": "С шансом призывает молнию при попадании.",
+   "conflicts": "Бесконечность, Подрывник, Эндер-выстрел, Кузнечный выстрел, Гнев призывателя, Жало, Имплозия, Вспышка",
+   "where": "Жители",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "armor",
+   "obtain": "table mob loot villager",
+   "name": "ОСВЕЩЕНИЕ III",
+   "items": "Шлемы",
+   "effect": "Освещает область вокруг игрока.",
+   "conflicts": "Ночное зрение",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  },
+  {
+   "pack": "encore",
+   "type": "bow",
+   "obtain": "table mob loot villager",
+   "name": "ВОСПОЛНЕНИЕ I",
+   "items": "Арбалеты, луки",
+   "effect": "Даёт шанс не тратить снаряды.",
+   "conflicts": "Бесконечность",
+   "where": "Всё",
+   "source": "Пак: Enchantments Encore"
+  }
+ ],
+ "crafts": [
+  {
+   "type": "food",
+   "img": "images/images/crafts/apple_pie.png",
+   "name": "ЯБЛОЧНЫЙ ПИРОГ",
+   "desc": "Сытость: 🍗 Насыщение: ✨",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "food",
+   "img": "images/images/crafts/berry_pie.png",
+   "name": "ЯГОДНЫЙ ПИРОГ",
+   "desc": "Сытость: 🍗 Насыщение: ✨",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "food",
+   "img": "images/images/crafts/sweet_bun.png",
+   "name": "СЛАДКАЯ БУЛОЧКА",
+   "desc": "Сытость: 🍗 Насыщение: ✨",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "food",
+   "img": "images/images/crafts/honey_bread.png",
+   "name": "МЕДОВЫЙ ХЛЕБ",
+   "desc": "Сытость: 🍗 Насыщение: ✨",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "food",
+   "img": "images/images/crafts/pumpkin_soup.png",
+   "name": "ТЫКВЕННЫЙ СУП",
+   "desc": "Сытость: 🍗 Насыщение: ✨",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "food",
+   "img": "images/images/crafts/vegetable_stew.png",
+   "name": "ОВОЩНОЕ РАГУ",
+   "desc": "Сытость: 🍗 Насыщение: ✨",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "food",
+   "img": "images/images/crafts/mushroom_plate.png",
+   "name": "ГРИБНАЯ ТАРЕЛКА",
+   "desc": "Сытость: 🍗 Насыщение: ✨",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "food",
+   "img": "images/images/crafts/melon_drink.png",
+   "name": "АРБУЗНЫЙ НАПИТОК",
+   "desc": "Сытость: 🍗 Насыщение: ✨",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/bucket.png",
+   "name": "ВЕДРО ПУСТОТЫ",
+   "desc": "Осушает жидкости.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/crystal_staff.png",
+   "name": "АМЕТИСТОВЫЙ КЛЮЧ",
+   "desc": "Позволяет открывать префиксы.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/eexp.png",
+   "name": "БАНКА С ОПЫТОМ",
+   "desc": "Позволяет сохранить весь текущий опыт.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/grass_bag.png",
+   "name": "МЕШОК С ДЁРНОМ",
+   "desc": "Позволяет высаживать дёрн, подзол и другие блоки.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/kaska.png",
+   "name": "КАСКА СТРОИТЕЛЯ",
+   "desc": "Увеличивает дальность взаимодействия с блоками на 2.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/magnit.png",
+   "name": "МАГНИТ",
+   "desc": "Притягивает лут при удержании в руке.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/mob_bag.png",
+   "name": "МЕШОК ПОД МОБОВ",
+   "desc": "Позволяет переносить дружелюбных мобов.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/pool_bag.png",
+   "name": "МЕШОК ПУСТОТЫ",
+   "desc": "Используется как мусорка для предметов.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/ruletka.png",
+   "name": "РУЛЕТКА",
+   "desc": "Позволяет измерять расстояния.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "item",
+   "img": "images/images/crafts/shlem_shaht.png",
+   "name": "ШАПКА ШАХТЁРА",
+   "desc": "Излучает свет при ношении.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "tool",
+   "img": "images/images/crafts/hummer.png",
+   "name": "МОЛОТ",
+   "desc": "Копает блоки в области 3×3.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "tool",
+   "img": "images/images/crafts/kluch.png",
+   "name": "РАЗВОДНОЙ КЛЮЧ",
+   "desc": "Позволяет вращать блоки.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "tool",
+   "img": "images/images/crafts/lopatka.png",
+   "name": "ШПАТЕЛЬ",
+   "desc": "Заменяет блоки на выбранный, есть железный аналог.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "tool",
+   "img": "images/images/crafts/skrebok.png",
+   "name": "КЕЛЬМА",
+   "desc": "Расставляет блоки из хотбара в случайном порядке.",
+   "obtain": "Где получить: крафт на верстаке."
+  },
+  {
+   "type": "tool",
+   "img": "images/images/crafts/repcrosboow.png",
+   "name": "АВТОМАТИЧЕСКИЙ АРБАЛЕТ",
+   "desc": "После зарядки выпускает до пяти стрел.",
+   "obtain": "Где получить: крафт на верстаке."
+  }
+ ],
+ "builds": [
+  {
+   "images": [
+    "images/builds/fiera1.png",
+    "images/builds/fiera2.png",
+    "images/builds/fiera3.png"
+   ],
+   "title": "Город Фиера",
+   "author": "bobr1188",
+   "desc": "Город в итальянском стиле.",
+   "featured": false
+  },
+  {
+   "images": [
+    "images/builds/metro1.png",
+    "images/builds/metro2.png",
+    "images/builds/metro3.png"
+   ],
+   "title": "Адское метро",
+   "author": "Vurg",
+   "desc": "Глобальная транспортная система между городами сервера.",
+   "featured": false
+  }
+ ],
+ "features": {
+  "plugins": [
+   {
+    "title": "ITEMSADDER",
+    "text": "Основа для кастомных предметов/моделек/иконок на сервере. Благодаря этому появляются уникальные вещи и контент.",
+    "tags": [
+     "Кастом-предметы",
+     "Ресурс-пак"
+    ],
+    "url": "https://wiki.lone.dev/itemsadder/"
+   },
+   {
+    "title": "ECOENCHANTS",
+    "text": "Дополнительные зачарования (кастом-чары). На сайте они описаны в разделе «Чары», а тут — источник проекта.",
+    "tags": [
+     "Кастом-чары",
+     "Баланс"
+    ],
+    "url": "https://docs.auxilor.io/all-plugins/ecosystem-plugins/ecoenchants"
+   },
+   {
+    "title": "HUSKHOMES",
+    "text": "Удобные дома/варпы/точки телепорта (возможности зависят от настроек сервера). Полезно для путешествий и стройки.",
+    "tags": [
+     "Путешествия",
+     "QoL"
+    ],
+    "url": "https://github.com/WiIIiam278/HuskHomes"
+   },
+   {
+    "title": "FANCY WAYSTONES",
+    "text": "Путевые камни/точки перемещения (waystones). Помогают связывать города, проекты и важные места.",
+    "tags": [
+     "Waystones",
+     "Путешествия"
+    ],
+    "url": "https://www.spigotmc.org/resources/fancywaystones.126999/"
+   },
+   {
+    "title": "PLASMO VOICE",
+    "text": "Голосовой чат в игре (мод). Если используешь — общение становится намного живее на ивентах и стройках.",
+    "tags": [
+     "Voice",
+     "Ивенты"
+    ],
+    "url": "https://github.com/plasmoapp/plasmo-voice"
+   },
+   {
+    "title": "GSIT",
+    "text": "«Сесть/лечь/прислониться» — небольшая, но очень приятная фишка для RP, скринов и уютных мест.",
+    "tags": [
+     "RP",
+     "Скриншоты"
+    ],
+    "url": "https://www.spigotmc.org/resources/gsit-sit-on-any-block-and-more-1-16-5-1-21.62325/"
+   }
+  ],
+  "datapacks": [
+   {
+    "title": "TERRALITH",
+    "text": "Сильно расширяет и улучшает генерацию мира: биомы, горы, ландшафты. Отлично для исследований и красивых мест под проекты.",
+    "tags": [
+     "Генерация мира",
+     "Исследования"
+    ],
+    "url": "https://stardustlabs.miraheze.org/wiki/Terralith"
+   },
+   {
+    "title": "BLAZEANDCAVE’S ADVANCEMENTS",
+    "text": "Большой набор достижений/прогресса — появляются дополнительные цели и «челленджи» в выживании.",
+    "tags": [
+     "Прогресс",
+     "Челленджи"
+    ],
+    "url": "https://www.planetminecraft.com/data-pack/blazeandcave-s-advancements-pack/"
+   },
+   {
+    "title": "GAMEMODE 4 MODULES",
+    "text": "Набор модулей ванила+: улучшенные стойки брони, цветочные горшки, «бутылка с молнией», шейплесс-порталы и другое.",
+    "tags": [
+     "Ванила+",
+     "Строительство"
+    ],
+    "url": "https://gamemode4.com/"
+   },
+   {
+    "title": "PORTFOLIO",
+    "text": "Добавляет большую коллекцию новых картин — полезно для декора и тематических построек.",
+    "tags": [
+     "Декор",
+     "Строительство"
+    ],
+    "url": "https://modrinth.com/datapack/portfolio"
+   },
+   {
+    "title": "REVAULT",
+    "text": "Улучшает/перерабатывает механику «хранилищ/лут-волн» (vaults) — больше интереса к лут-точкам и активностям.",
+    "tags": [
+     "Лут",
+     "Приключения"
+    ],
+    "url": "https://modrinth.com/datapack/revault"
+   },
+   {
+    "title": "HIGHER HEIGHTS",
+    "text": "Расширение высоты мира для более высоких построек (очень удобно под мегапроекты и «небесные» базы).",
+    "tags": [
+     "Строительство",
+     "Мегапроекты"
+    ],
+    "url": "https://www.planetminecraft.com/data-pack/higher-heights-world-height-limit-expansion/"
+   }
+  ]
+ }
+};
+
+const SERVER_MODES = [
+  {
+    id: "vanilla",
+    no: "01",
+    title: "Основной сервер",
+    text: "Строительная ванила: постройки игроков, команды, зачарования и плагины.",
+    tone: "var(--orange)"
+  },
+  {
+    id: "creative",
+    no: "02",
+    title: "Строительный творческий сервер",
+    text: "Плоты 50/50, 100/100 и 200/200, билд-батлы и открытый мир для профессионалов.",
+    tone: "var(--blue)"
+  },
+  {
+    id: "modded",
+    no: "03",
+    title: "Модовый сервер",
+    text: "Собственный мод: новые биомы, генерация мира, мобы, данжи и многое другое.",
+    tone: "var(--purple)"
+  }
+];
+
+const SERVER_TABS = [
+  ["builds", "Постройки игроков"],
+  ["commands", "Команды"],
+  ["enchants", "Зачарования"],
+  ["crafts", "Крафты"],
+  ["features", "Фичи сервера"],
+  ["rules", "Правила и ссылки"]
+];
+
+const ENCHANT_TYPES = [
+  ["all", "Все предметы"],
+  ["armor", "Броня"],
+  ["sword", "Меч"],
+  ["bow", "Лук"],
+  ["tool", "Инструменты"],
+  ["other", "Другое"]
+];
+
+const ENCHANT_OBTAIN = [
+  ["all", "Все способы"],
+  ["table", "Чародейский стол"],
+  ["loot", "Сундуки"],
+  ["villager", "Жители"],
+  ["mob", "Мобы"]
+];
+
+const CRAFT_TYPES = [
+  ["all", "Все"],
+  ["food", "Еда"],
+  ["tool", "Инструменты"],
+  ["item", "Предметы"],
+  ["block", "Блоки"]
+];
+
+const RESERVE_IP = "77.42.49.5:25608";
+
+let serverView = "hub";
+let serverTab = "builds";
+let serverBuild = null;
+let serverCmdQuery = "";
+let serverEnchType = "all";
+let serverEnchObtain = "all";
+let serverEnchQuery = "";
+let serverCraftType = "all";
+let serverCraftQuery = "";
+
 function serverPage() {
-  const modes = [
-    {
-      title: "Лобби",
-      command: "/warp lobby",
-      text: "Центральная площадь, навигация и витрина построек."
-    },
-    {
-      title: "Выживание+",
-      command: "/warp world",
-      text: "Мир с авторским рельефом, экономикой и кастомными мобами."
-    },
-    {
-      title: "Данжи",
-      command: "/warp dungeons",
-      text: "Подземелья, кооперативные испытания и сражения с боссами."
-    },
-    {
-      title: "Творчество",
-      command: "/warp plots",
-      text: "Участки для самостоятельного строительства и экспериментов."
-    }
+  return `
+    <div id="serverRoot">
+      ${serverContent()}
+    </div>
+  `;
+}
+
+function serverContent() {
+  if (serverView === "vanilla") return serverVanillaView();
+  if (serverView === "creative") return serverCreativeView();
+  if (serverView === "modded") return serverModdedView();
+  return serverHubView();
+}
+
+function renderServerRoot() {
+  const root = document.getElementById("serverRoot");
+  if (!root) return;
+  root.innerHTML = serverContent();
+  displayServerStatus();
+}
+
+function serverBackButton() {
+  return `
+    <div class="sv-back">
+      <button class="button small dark" data-action="server-view" data-value="hub">
+        ${icon("back", 16)}
+        Все серверы
+      </button>
+    </div>
+  `;
+}
+
+/* ---------- 1. Выбор сервера: три главные карточки ---------- */
+
+function serverHubView() {
+  return `
+    <section class="section sv-intro">
+      <span class="badge dark">Сервер MS Builders</span>
+      <h1 class="page-title">Выберите сервер</h1>
+      <p class="section-description">
+        Три режима игры: ванильное строительство, творческие плоты и модовый сервер в разработке.
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="grid-3">
+        ${SERVER_MODES.map(mode => `
+          <button
+            class="card card-pad sv-mode"
+            style="--tone:${mode.tone}"
+            data-action="server-view"
+            data-value="${mode.id}"
+          >
+            <span class="sv-mode-no pixel">${mode.no}</span>
+            <span class="sv-mode-title">${mode.title}</span>
+            <span class="sv-mode-text">${mode.text}</span>
+            <span class="sv-mode-foot">
+              ${mode.id === "vanilla"
+                ? `<span class="badge dark" data-server-status>Проверяем доступность…</span>`
+                : mode.id === "creative"
+                  ? `<span class="badge green">Открыт · вход с хаба</span>`
+                  : `<span class="badge yellow">В разработке</span>`}
+              <span class="sv-open">Открыть →</span>
+            </span>
+          </button>
+        `).join("")}
+      </div>
+    </section>
+  `;
+}
+
+/* ---------- 2. Основной сервер ---------- */
+
+function serverVanillaView() {
+  const steps = [
+    ["01", "Запустите игру", "Откройте любой лаунчер и запустите Minecraft Java Edition версии 26.3."],
+    ["02", "Добавьте сервер", "Нажмите «Сетевая игра» → «Добавить сервер» и вставьте адрес сервера."],
+    ["03", "Авторизуйтесь", "При первом входе введите /register пароль повтор_пароля. Пароль запомните: восстановление платное."],
+    ["04", "Отыграйте 45 минут", "Через 45 минут игры откроются строительство и все команды сервера."]
   ];
 
   return `
+    ${serverBackButton()}
+
     <section class="server-hero">
-
       <div class="row">
-
-        <span class="badge dark" data-server-status>
-          Проверяем доступность…
-        </span>
-
-        <span class="badge">
-          Java Edition
-        </span>
-
-        <span class="badge" data-server-version>
-          1.20.4–1.21.x
-        </span>
-
+        <span class="badge dark" data-server-status>Проверяем доступность…</span>
+        <span class="badge">Java 26.3</span>
       </div>
-
-      <h1 class="page-title">
-        Заходи<br>и строй
-      </h1>
-
-      <button
-        class="server-address"
-        data-action="copy-ip"
-      >
-
+      <h1 class="page-title">Основной сервер</h1>
+      <p class="section-description">Строительная ванила: постройки игроков, команды, зачарования и плагины.</p>
+      <button class="server-address" data-action="copy-ip">
         <span>
           <small>Нажмите, чтобы скопировать адрес</small>
           <strong>${IP}</strong>
         </span>
-
         ${icon("copy", 38)}
-
       </button>
-
     </section>
 
     <section class="section">
-
       <div class="section-heading">
         <h2 class="section-title">Как зайти</h2>
       </div>
 
-      <div class="grid-3">
-
-        ${[
-          ["01", "Запусти игру", "Открой Minecraft Java Edition совместимой версии."],
-          ["02", "Добавь сервер", "Выбери «Сетевая игра» и нажми «Добавить сервер»."],
-          ["03", "Подключись", "Вставь адрес play.msbuilders.ru и нажми «Подключиться»."]
-        ].map(([index, title, text]) => `
-          <article class="card card-pad stack">
-
-            <span class="pixel gold-text">${index}</span>
-
-            <h3 class="card-title">${title}</h3>
-
-            <p class="card-copy">${text}</p>
-
-          </article>
-        `).join("")}
-
-      </div>
-
-    </section>
-
-    <section class="section">
-
-      <div class="section-heading">
-        <h2 class="section-title">Режимы сервера</h2>
-      </div>
-
       <div class="grid-4">
-
-        ${modes.map(mode => `
-          <article class="card card-pad mode-card">
-
-            <h3 class="card-title">${mode.title}</h3>
-
-            <p class="card-copy">${mode.text}</p>
-
-            <button
-              class="button orange small"
-              data-action="copy-command"
-              data-value="${mode.command}"
-            >
-              ${icon("copy", 16)}
-              ${mode.command}
-            </button>
-
+        ${steps.map(([no, title, text]) => `
+          <article class="card card-pad stack">
+            <span class="pixel gold-text">${no}</span>
+            <h3 class="card-title">${title}</h3>
+            <p class="card-copy">${text}</p>
           </article>
         `).join("")}
-
       </div>
 
-    </section>
-
-    <section class="section">
-
-      <div class="section-heading">
-        <h2 class="section-title">Привилегии</h2>
-      </div>
-
-      ${privilegeCards()}
-
-    </section>
-
-    <section class="section">
-
-      <div class="grid-2">
-
-        <div class="stack">
-
-          <h2 class="section-title">Правила</h2>
-
-          <p class="section-description">
-            Не нашли ответ? Создайте обращение в поддержку.
+      <div class="grid-2 sv-join-extra">
+        <article class="card card-pad stack">
+          <h3 class="card-title">Ограничение новичка</h3>
+          <p class="card-copy">
+            Пока не отыграно 45 минут, можно только находиться на сервере. Строить и пользоваться командами станет доступно после этого.
           </p>
+        </article>
+        <article class="card card-pad stack">
+          <h3 class="card-title">Не получается зайти?</h3>
+          <p class="card-copy">
+            Проверьте интернет, VPN и лаунчер. Обязательно скачайте ресурспак сервера при первом подключении.
+          </p>
+          <p class="card-copy">
+            Резервный адрес, если основной недоступен из-за блокировок: <span class="mono">${RESERVE_IP}</span>
+          </p>
+        </article>
+      </div>
+    </section>
 
-          <div>
-            <a class="button yellow" href="chat.html">
-              Открыть чаты
-            </a>
-          </div>
-
-        </div>
-
-        ${faq([
-          [
-            "Не ломаем чужое",
-            "Гриферство, кражи и обход защиты чужих участков запрещены."
-          ],
-          [
-            "Играем честно",
-            "Запрещены читы, X-ray и использование ошибок игры для получения преимущества."
-          ],
-          [
-            "Уважаем друг друга",
-            "Не допускаются оскорбления, спам и навязчивая реклама."
-          ],
-          [
-            "Следим за нагрузкой",
-            "Крупные фермы и сложные механизмы согласуйте с администрацией."
-          ],
-          [
-            "Возникла проблема",
-            "Опишите ситуацию в тикете и приложите координаты, время и скриншот."
-          ]
-        ])}
-
+    <section class="section">
+      <div class="section-heading">
+        <h2 class="section-title">Что на сервере</h2>
       </div>
 
+      <div class="filters sv-tabs" role="tablist">
+        ${SERVER_TABS.map(([id, label]) => `
+          <button
+            class="chip"
+            role="tab"
+            aria-selected="${serverTab === id}"
+            aria-pressed="${serverTab === id}"
+            data-action="server-tab"
+            data-value="${id}"
+          >${label}</button>
+        `).join("")}
+      </div>
+
+      <div id="serverTabBody">
+        ${serverTabBodyHTML()}
+      </div>
     </section>
   `;
 }
+
+function serverTabBodyHTML() {
+  if (serverTab === "commands") return commandsTab();
+  if (serverTab === "enchants") return enchantsTab();
+  if (serverTab === "crafts") return craftsTab();
+  if (serverTab === "features") return featuresTab();
+  if (serverTab === "rules") return rulesTab();
+  return buildsTab();
+}
+
+/* Постройки: 4 в строке, по клику — описание и все фото */
+
+function buildsTab() {
+  const builds = SERVER_DATA.builds;
+
+  if (!builds.length) {
+    return `<p class="card-copy">Постройки пока не добавлены.</p>`;
+  }
+
+  const current = serverBuild !== null ? builds[serverBuild] : null;
+
+  return `
+    ${current ? `
+      <article class="card card-pad sv-build-detail" id="buildDetail">
+        <div class="sv-build-head">
+          <div>
+            ${current.featured ? `<span class="badge yellow">★ Особая постройка</span>` : ""}
+            <h3 class="card-title">${esc(current.title)}</h3>
+            <p class="sv-meta">Автор: ${esc(current.author)}</p>
+          </div>
+          <button class="button small dark" data-action="server-build" data-value="">Закрыть</button>
+        </div>
+        <p class="card-copy">${esc(current.desc)}</p>
+        <div class="sv-gallery">
+          ${current.images.map(src => `
+            <img src="${esc(src)}" alt="${esc(current.title)}" loading="lazy" onerror="this.remove()">
+          `).join("")}
+        </div>
+      </article>
+    ` : ""}
+
+    <div class="grid-4 sv-build-grid">
+      ${builds.map((build, index) => `
+        <button class="card sv-build" data-action="server-build" data-value="${index}">
+          <span class="sv-build-img">
+            ${build.images[0] ? `<img src="${esc(build.images[0])}" alt="${esc(build.title)}" loading="lazy" onerror="this.remove()">` : ""}
+          </span>
+          <span class="sv-build-body">
+            ${build.featured ? `<span class="badge yellow">★ Особая</span>` : ""}
+            <span class="sv-build-title">${esc(build.title)}</span>
+            <span class="sv-meta">Автор: ${esc(build.author)}</span>
+          </span>
+        </button>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* Команды: поиск по команде и описанию, копирование по клику */
+
+function commandsTab() {
+  return `
+    <div class="sv-toolbar">
+      <input
+        class="search"
+        id="serverCmdSearch"
+        type="search"
+        value="${esc(serverCmdQuery)}"
+        placeholder="Поиск команды…"
+        aria-label="Поиск команды"
+      >
+    </div>
+    <div id="serverResults">${commandsResults()}</div>
+  `;
+}
+
+function commandsResults() {
+  const q = serverCmdQuery.trim().toLowerCase();
+
+  const groups = SERVER_DATA.commands
+    .map(group => ({
+      ...group,
+      items: group.items.filter(([cmd, desc]) =>
+        !q || (cmd + " " + desc).toLowerCase().includes(q)
+      )
+    }))
+    .filter(group => group.items.length);
+
+  if (!groups.length) {
+    return `<p class="sv-empty">Ничего не найдено. Попробуйте другое слово.</p>`;
+  }
+
+  return groups.map(group => `
+    <section class="card sv-cmd-group">
+      <h3 class="sv-cmd-title">${esc(group.title)}</h3>
+      ${group.items.map(([cmd, desc]) => `
+        <div class="sv-cmd-row">
+          <button class="sv-cmd" data-action="copy-command" data-value="${esc(cmd)}" title="Скопировать команду">
+            ${icon("copy", 14)} ${esc(cmd)}
+          </button>
+          <span class="sv-cmd-desc">${esc(desc)}</span>
+        </div>
+      `).join("")}
+    </section>
+  `).join("");
+}
+
+/* Зачарования: только пак Enchantments Encore */
+
+function enchantsTab() {
+  return `
+    <div class="sv-filter-group">
+      <span class="sv-filter-label">Предмет</span>
+      <div class="filters">
+        ${ENCHANT_TYPES.map(([id, label]) => `
+          <button class="chip" aria-pressed="${serverEnchType === id}" data-action="server-filter" data-key="enchType" data-value="${id}">${label}</button>
+        `).join("")}
+      </div>
+    </div>
+    <div class="sv-filter-group">
+      <span class="sv-filter-label">Где получить</span>
+      <div class="filters">
+        ${ENCHANT_OBTAIN.map(([id, label]) => `
+          <button class="chip" aria-pressed="${serverEnchObtain === id}" data-action="server-filter" data-key="enchObtain" data-value="${id}">${label}</button>
+        `).join("")}
+      </div>
+    </div>
+    <div class="sv-toolbar">
+      <input
+        class="search"
+        id="serverEnchSearch"
+        type="search"
+        value="${esc(serverEnchQuery)}"
+        placeholder="Поиск зачарования…"
+        aria-label="Поиск зачарования"
+      >
+    </div>
+    <div id="serverResults">${enchantsResults()}</div>
+  `;
+}
+
+function enchantsResults() {
+  const q = serverEnchQuery.trim().toLowerCase();
+
+  const list = SERVER_DATA.enchants.filter(enchant =>
+    (serverEnchType === "all" || enchant.type === serverEnchType) &&
+    (serverEnchObtain === "all" || enchant.obtain.includes(serverEnchObtain)) &&
+    (!q || (enchant.name + " " + enchant.items + " " + enchant.effect).toLowerCase().includes(q))
+  );
+
+  if (!list.length) {
+    return `<p class="sv-empty">Под выбранные фильтры ничего не подошло.</p>`;
+  }
+
+  return `
+    <p class="sv-count">Найдено: ${list.length} из ${SERVER_DATA.enchants.length}</p>
+    <div class="grid-3 sv-ench-grid">
+      ${list.map(enchant => `
+        <article class="card card-pad sv-ench">
+          <div class="sv-ench-head">
+            <span class="sv-ench-name">${esc(enchant.name)}</span>
+            <span class="badge dark">${esc(enchant.items)}</span>
+          </div>
+          <p class="card-copy">${esc(enchant.effect)}</p>
+          ${enchant.conflicts && enchant.conflicts !== "—" ? `
+            <p class="sv-meta"><b>Конфликтует с:</b> ${esc(enchant.conflicts)}</p>
+          ` : ""}
+          <p class="sv-meta"><b>Где встречается:</b> ${esc(enchant.where)}</p>
+        </article>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* Крафты: изображение, описание, где получить */
+
+function craftsTab() {
+  return `
+    <div class="filters">
+      ${CRAFT_TYPES.map(([id, label]) => `
+        <button class="chip" aria-pressed="${serverCraftType === id}" data-action="server-filter" data-key="craftType" data-value="${id}">${label}</button>
+      `).join("")}
+    </div>
+    <div class="sv-toolbar">
+      <input
+        class="search"
+        id="serverCraftSearch"
+        type="search"
+        value="${esc(serverCraftQuery)}"
+        placeholder="Поиск крафта…"
+        aria-label="Поиск крафта"
+      >
+    </div>
+    <div id="serverResults">${craftsResults()}</div>
+  `;
+}
+
+function craftsResults() {
+  const q = serverCraftQuery.trim().toLowerCase();
+
+  const list = SERVER_DATA.crafts.filter(craft =>
+    (serverCraftType === "all" || craft.type === serverCraftType) &&
+    (!q || (craft.name + " " + craft.desc).toLowerCase().includes(q))
+  );
+
+  if (!list.length) {
+    return `<p class="sv-empty">Под выбранные фильтры ничего не подошло.</p>`;
+  }
+
+  return `
+    <p class="sv-count">Найдено: ${list.length}</p>
+    <div class="grid-4 sv-craft-grid">
+      ${list.map(craft => `
+        <article class="card sv-craft">
+          <span class="sv-craft-img">
+            <img src="${esc(craft.img)}" alt="${esc("Крафт: " + craft.name)}" loading="lazy" onerror="this.remove()">
+          </span>
+          <span class="sv-craft-body">
+            <span class="sv-craft-name">${esc(craft.name)}</span>
+            <span class="sv-meta">${esc(craft.desc)}</span>
+            ${craft.obtain ? `<span class="sv-meta">${esc(craft.obtain)}</span>` : ""}
+          </span>
+        </article>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* Фичи сервера: плагины и датапаки */
+
+function featureCard(item) {
+  return `
+    <article class="card card-pad sv-feature">
+      <h3 class="card-title">${esc(item.title)}</h3>
+      <p class="card-copy">${esc(item.text)}</p>
+      <div class="sv-tags">
+        ${item.tags.map(tag => `<span class="badge ghost">${esc(tag)}</span>`).join("")}
+      </div>
+      ${item.url ? `
+        <a class="sv-source" href="${esc(item.url)}" target="_blank" rel="noopener">
+          Источник ↗
+        </a>
+      ` : ""}
+    </article>
+  `;
+}
+
+function featuresTab() {
+  return `
+    <div class="sv-subhead"><h3 class="card-title">Плагины</h3></div>
+    <div class="grid-3">
+      ${SERVER_DATA.features.plugins.map(featureCard).join("")}
+    </div>
+
+    <div class="sv-subhead"><h3 class="card-title">Датапаки</h3></div>
+    <div class="grid-3">
+      ${SERVER_DATA.features.datapacks.map(featureCard).join("")}
+    </div>
+  `;
+}
+
+/* Правила и ссылки */
+
+function rulesTab() {
+  const rules = [
+    "Не гриферить",
+    "Не воровать",
+    "Не читерить",
+    "Не мешать игрокам и не спамить",
+    "Не мешать администрации",
+    "Не оскорблять игроков",
+    "Соблюдать правила полного документа"
+  ];
+
+  const links = [
+    ["Полный документ правил", "https://docs.google.com/document/d/1jZo6HN75-XxeNxiUiE04c9rFvg9ZTyZ5gHFxkA3Yyuk/edit?usp=sharing"],
+    ["Telegram-канал", "https://t.me/MsBuilders"],
+    ["Telegram-чат", "https://t.me/+LgUIF4OhhfxmMzFi"],
+    ["VK", "https://vk.com/msbuildersminecraft"],
+    ["YouTube", "https://www.youtube.com/@boatswain-komandor"],
+    ["Twitch", "https://www.twitch.tv/boatswainkomandor"],
+    ["NameMC", "https://ru.namemc.com/server/play.msbuilders.name"],
+    ["HotMC", "https://hotmc.ru/minecraft-server-283637"],
+    ["Mineserv", "https://mineserv.top/msbuilders"],
+    ["MisterLauncher", "https://misterlauncher.org/server/msbuilders/"]
+  ];
+
+  return `
+    <div class="grid-2">
+      <article class="card card-pad stack">
+        <h3 class="card-title">Общие правила</h3>
+        <p class="card-copy">
+          Правила нацелены на честную и безопасную игру. Незнание правил не освобождает от ответственности.
+        </p>
+        <ul class="sv-rules">
+          ${rules.map(rule => `<li>${esc(rule)}</li>`).join("")}
+        </ul>
+        <p class="card-copy">
+          Спорные ситуации решаются по порядку: ФБР, Виверы, суд, администрация.
+        </p>
+      </article>
+
+      <article class="card card-pad stack">
+        <h3 class="card-title">Ссылки</h3>
+        <p class="card-copy">Документ правил, сообщество и страницы сервера в каталогах.</p>
+        <div class="sv-links">
+          ${links.map(([label, url]) => `
+            <a class="button small dark" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>
+          `).join("")}
+        </div>
+      </article>
+    </div>
+  `;
+}
+
+/* ---------- 3. Строительный творческий сервер ---------- */
+
+function serverCreativeView() {
+  const plots = [
+    ["50/50", "Размер плота 50 на 50 блоков."],
+    ["100/100", "Размер плота 100 на 100 блоков."],
+    ["200/200", "Размер плота 200 на 200 блоков."]
+  ];
+
+  return `
+    ${serverBackButton()}
+
+    <section class="server-hero sv-hero-creative">
+      <div class="row">
+        <span class="badge dark">Открыт</span>
+        <span class="badge">Вход с хаба</span>
+      </div>
+      <h1 class="page-title">Строительный творческий сервер</h1>
+      <p class="section-description">
+        Строительство на плотах, билд-батлы и открытый мир для профессионалов.
+      </p>
+      <button class="sv-cmd-big" data-action="copy-command" data-value="/build">
+        ${icon("copy", 18)} /build
+      </button>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2 class="section-title">Как зайти</h2>
+      </div>
+      <div class="grid-3">
+        <article class="card card-pad stack">
+          <span class="pixel gold-text">01</span>
+          <h3 class="card-title">Зайдите в хаб</h3>
+          <p class="card-copy">Подключитесь к основному серверу. Вы окажетесь в хабе.</p>
+        </article>
+        <article class="card card-pad stack">
+          <span class="pixel gold-text">02</span>
+          <h3 class="card-title">Введите /build</h3>
+          <p class="card-copy">Команда переносит вас на строительный сервер.</p>
+        </article>
+        <article class="card card-pad stack">
+          <span class="pixel gold-text">03</span>
+          <h3 class="card-title">Вернитесь командой /hub</h3>
+          <p class="card-copy">Выйти со строительного сервера можно командой /stopbuild, а вернуться в хаб — командой /hub.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2 class="section-title">Плоты</h2>
+      </div>
+      <div class="grid-3">
+        ${plots.map(([size, text]) => `
+          <article class="card card-pad stack sv-plot">
+            <span class="sv-plot-size">${size}</span>
+            <p class="card-copy">${text}</p>
+          </article>
+        `).join("")}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="grid-2">
+        <article class="card card-pad stack">
+          <h3 class="card-title">Билд-батлы</h3>
+          <p class="card-copy">На сервере проходят билд-батлы — соревнования строителей.</p>
+        </article>
+        <article class="card card-pad stack">
+          <h3 class="card-title">Открытый мир</h3>
+          <p class="card-copy">Открытый мир для профессионалов.</p>
+        </article>
+      </div>
+    </section>
+  `;
+}
+
+/* ---------- 4. Модовый сервер ---------- */
+
+function serverModdedView() {
+  const features = [
+    ["Новые биомы", "Новые биомы в мире сервера."],
+    ["Генерация мира", "Собственная генерация мира."],
+    ["Мобы", "Новые мобы на сервере."],
+    ["Данжи", "Новые данжи на сервере."]
+  ];
+
+  return `
+    ${serverBackButton()}
+
+    <section class="server-hero sv-hero-modded">
+      <div class="row">
+        <span class="badge dark">В разработке</span>
+        <span class="badge">Собственный мод</span>
+      </div>
+      <h1 class="page-title">Модовый сервер</h1>
+      <p class="section-description">
+        Сервер с собственным модом. Сейчас в разработке: новые биомы, генерация мира, мобы, данжи и многое другое.
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2 class="section-title">Что будет на сервере</h2>
+      </div>
+      <div class="grid-4">
+        ${features.map(([title, text]) => `
+          <article class="card card-pad stack">
+            <h3 class="card-title">${title}</h3>
+            <p class="card-copy">${text}</p>
+          </article>
+        `).join("")}
+      </div>
+      <p class="sv-more"><b>И многое другое.</b> Остальные особенности добавляются по мере разработки.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2 class="section-title">Бета-тест</h2>
+      </div>
+      <article class="card card-pad stack sv-beta">
+        <p class="card-copy">
+          Сервер в разработке. Подробности о бета-тесте пока не опубликованы. Следите за новостями в Telegram-канале.
+        </p>
+        <div class="sv-links">
+          <a class="button small yellow" href="https://t.me/MsBuilders" target="_blank" rel="noopener">Telegram-канал</a>
+          <a class="button small dark" href="chat.html">Написать в чат</a>
+        </div>
+      </article>
+    </section>
+  `;
+}
+
+function serverFilterClick(key, value) {
+  if (key === "enchType") serverEnchType = value;
+  if (key === "enchObtain") serverEnchObtain = value;
+  if (key === "craftType") serverCraftType = value;
+}
+
+function renderServerTabBody() {
+  const body = document.getElementById("serverTabBody");
+  if (!body) return;
+  body.innerHTML = serverTabBodyHTML();
+}
+
+/* ======================================================
+   SERVER — обработчики поиска
+   ====================================================== */
+
+document.addEventListener("input", event => {
+  const target = event.target;
+  let results = null;
+
+  if (target.id === "serverCmdSearch") {
+    serverCmdQuery = target.value;
+    results = commandsResults();
+  } else if (target.id === "serverEnchSearch") {
+    serverEnchQuery = target.value;
+    results = enchantsResults();
+  } else if (target.id === "serverCraftSearch") {
+    serverCraftQuery = target.value;
+    results = craftsResults();
+  } else {
+    return;
+  }
+
+  const box = document.getElementById("serverResults");
+  if (box && results !== null) box.innerHTML = results;
+});
+
+
+/* ======================================================
+   ВИКИ — биомы, блоки, предметы, мобы
+   Картинки: папка images/wiki/<id>/ (img_0 — главная, img_1…img_4 — дополнительные)
+   ====================================================== */
+
+const WIKI_TYPES = [
+  ["biome", "Биомы"],
+  ["block", "Блоки"],
+  ["item", "Предметы"],
+  ["mob", "Мобы"]
+];
+
+const WIKI_TYPE_NAMES = {
+  biome: "Биом",
+  block: "Блок",
+  item: "Предмет",
+  mob: "Моб"
+};
+
+/*
+  Как добавить статью:
+  1. Создайте папку images/wiki/<id>/ и положите туда img_0.png … img_4.png (до 5 картинок).
+  2. Добавьте объект в WIKI_ENTRIES. img_0 — главная картинка.
+  3. В sections поле image: номер картинки (1–4), которая покажется рядом с текстом раздела.
+*/
+const WIKI_ENTRIES = [
+  {
+    id: "maple-forest",
+    type: "biome",
+    title: "Кленовый лес",
+    summary: "Осенний биом с лёгким туманом, опавшей листвой и тремя формами клёнов.",
+    images: [
+      "images/wiki/maple-forest/img_0.png",
+      "images/wiki/maple-forest/img_1.png",
+      "images/wiki/maple-forest/img_2.png",
+      "images/wiki/maple-forest/img_3.png",
+      "images/wiki/maple-forest/img_4.png"
+    ],
+    sections: [
+      {
+        title: "Описание",
+        text: [
+          "Новый биом, вдохновлённый осенним лесом.",
+          "Здесь лёгкий туман и появляется опавшая листва."
+        ]
+      },
+      {
+        title: "Клён",
+        text: [
+          "Новый вид древесины, вдохновлённый осенним лесом. Имеет три формы клёнов.",
+          "При выращивании саженца цвет листвы выбирается случайно: жёлтый с шансом 30% или красный с шансом 70%."
+        ],
+        image: 1
+      },
+      {
+        title: "Бархатец",
+        text: [
+          "Новый цветок этого биома. Из него можно сделать оранжевый краситель."
+        ],
+        image: 2
+      },
+      {
+        title: "Опавшая листва",
+        text: [
+          "В биоме появляется опавшая листва."
+        ],
+        image: 3
+      }
+    ],
+    facts: [
+      ["Тип", "Биом"],
+      ["Погода", "Лёгкий туман"],
+      ["Древесина", "Клён, 3 формы"],
+      ["Цвет листвы саженца", "Жёлтый 30% · красный 70%"],
+      ["Цветок", "Бархатец"],
+      ["Краситель", "Оранжевый (из бархатца)"]
+    ]
+  }
+];
+
+let wikiType = "biome";
+let wikiQuery = "";
+let wikiEntry = null;
+
+function wikiEntries() {
+  return WIKI_ENTRIES.filter(entry => entry.type === wikiType);
+}
+
+function wikiImg(src, alt, cls = "") {
+  return `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`;
+}
+
+function wikiPage() {
+  return `
+    <div id="wikiRoot">
+      ${wikiContent()}
+    </div>
+  `;
+}
+
+function wikiContent() {
+  const entry = WIKI_ENTRIES.find(item => item.id === wikiEntry);
+  return entry ? wikiArticle(entry) : wikiIndex();
+}
+
+function renderWikiRoot() {
+  const root = document.getElementById("wikiRoot");
+  if (root) root.innerHTML = wikiContent();
+}
+
+function wikiIndex() {
+  const list = wikiEntries().filter(entry =>
+    !wikiQuery.trim() ||
+    (entry.title + " " + entry.summary).toLowerCase().includes(wikiQuery.trim().toLowerCase())
+  );
+
+  return `
+    <section class="section sv-intro">
+      <span class="badge dark">WIKI MS BUILDERS</span>
+      <h1 class="page-title">Вики сервера</h1>
+      <p class="section-description">
+        Биомы, блоки, предметы и мобы сервера. Выберите раздел или найдите статью по названию.
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="filters wiki-tabs" role="tablist">
+        ${WIKI_TYPES.map(([id, label]) => {
+          const count = WIKI_ENTRIES.filter(entry => entry.type === id).length;
+          return `
+            <button
+              class="chip"
+              role="tab"
+              aria-selected="${wikiType === id}"
+              aria-pressed="${wikiType === id}"
+              data-action="wiki-type"
+              data-value="${id}"
+            >${label} · ${count}</button>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="sv-toolbar">
+        <input
+          class="search"
+          id="wikiSearch"
+          type="search"
+          value="${esc(wikiQuery)}"
+          placeholder="Поиск по вики…"
+          aria-label="Поиск по вики"
+        >
+      </div>
+
+      ${list.length ? `
+        <div class="grid-3 wiki-grid">
+          ${list.map(entry => `
+            <button class="card wiki-card" data-action="wiki-open" data-value="${entry.id}">
+              <span class="wiki-card-img">
+                ${entry.images[0] ? wikiImg(entry.images[0], entry.title) : ""}
+              </span>
+              <span class="wiki-card-body">
+                <span class="badge dark">${WIKI_TYPE_NAMES[entry.type]}</span>
+                <span class="wiki-card-title">${esc(entry.title)}</span>
+                <span class="card-copy">${esc(entry.summary)}</span>
+              </span>
+            </button>
+          `).join("")}
+        </div>
+      ` : `
+        <p class="sv-empty">
+          ${wikiEntries().length
+            ? "Ничего не найдено. Попробуйте другое слово."
+            : "В этом разделе пока нет статей. Они появятся здесь по мере добавления."}
+        </p>
+      `}
+    </section>
+  `;
+}
+
+function wikiArticle(entry) {
+  const main = entry.images[0];
+  const gallery = entry.images.slice(1).filter(Boolean);
+
+  return `
+    <div class="sv-back">
+      <button class="button small dark" data-action="wiki-back">
+        ${icon("back", 16)}
+        Все статьи
+      </button>
+    </div>
+
+    <article class="wiki-article">
+      <header class="wiki-head">
+        <span class="badge dark">${WIKI_TYPE_NAMES[entry.type]}</span>
+        <h1 class="page-title">${esc(entry.title)}</h1>
+        <p class="section-description">${esc(entry.summary)}</p>
+      </header>
+
+      <div class="wiki-main-img">
+        ${main ? wikiImg(main, entry.title) : ""}
+        <span class="wiki-placeholder">Главная картинка скоро</span>
+      </div>
+
+      <div class="grid-2 wiki-layout">
+        <div class="stack">
+          ${entry.sections.map(section => `
+            <section class="card card-pad wiki-section">
+              <h2 class="section-title">${esc(section.title)}</h2>
+              <div class="wiki-section-body">
+                <div class="stack">
+                  ${section.text.map(paragraph => `<p class="card-copy">${esc(paragraph)}</p>`).join("")}
+                </div>
+                ${section.image && entry.images[section.image] ? `
+                  <span class="wiki-mini">
+                    ${wikiImg(entry.images[section.image], section.title + " — иллюстрация", "")}
+                  </span>
+                ` : ""}
+              </div>
+            </section>
+          `).join("")}
+        </div>
+
+        <aside class="stack">
+          <section class="card card-pad">
+            <h2 class="section-title">Характеристики</h2>
+            <dl class="wiki-facts">
+              ${entry.facts.map(([key, value]) => `
+                <div class="wiki-fact">
+                  <dt>${esc(key)}</dt>
+                  <dd>${esc(value)}</dd>
+                </div>
+              `).join("")}
+            </dl>
+          </section>
+        </aside>
+      </div>
+
+      ${gallery.length ? `
+        <section class="section">
+          <div class="section-heading">
+            <h2 class="section-title">Галерея</h2>
+          </div>
+          <div class="wiki-gallery">
+            ${gallery.map((src, index) => `
+              <span class="wiki-gallery-item">${wikiImg(src, entry.title + " — фото " + (index + 2))}</span>
+            `).join("")}
+          </div>
+        </section>
+      ` : ""}
+    </article>
+  `;
+}
+
+/* Обработчики */
+
+document.addEventListener("input", event => {
+  if (event.target.id !== "wikiSearch") return;
+  wikiQuery = event.target.value;
+  const root = document.getElementById("wikiRoot");
+  if (root && !wikiEntry) root.innerHTML = wikiIndex();
+});
 
 function privilegeCards() {
   return `
@@ -10120,6 +13015,51 @@ document.addEventListener("click", event => {
       event.stopPropagation();
       copyText(IP);
       burst(button);
+      break;
+
+    case "server-view":
+      serverView = value || "hub";
+      serverTab = "builds";
+      serverBuild = null;
+      renderServerRoot();
+      window.scrollTo(0, 0);
+      break;
+
+    case "server-tab":
+      serverTab = value;
+      serverBuild = null;
+      renderServerRoot();
+      break;
+
+    case "server-build":
+      serverBuild = value === "" || value === undefined ? null : Number(value);
+      renderServerTabBody();
+      if (serverBuild !== null) {
+        document.getElementById("buildDetail")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      break;
+
+    case "server-filter":
+      serverFilterClick(button.dataset.key, value);
+      renderServerTabBody();
+      break;
+
+    case "wiki-type":
+      wikiType = value;
+      wikiEntry = null;
+      renderWikiRoot();
+      break;
+
+    case "wiki-open":
+      wikiEntry = value;
+      renderWikiRoot();
+      window.scrollTo(0, 0);
+      break;
+
+    case "wiki-back":
+      wikiEntry = null;
+      renderWikiRoot();
+      window.scrollTo(0, 0);
       break;
 
     case "copy-command":
