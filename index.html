@@ -6978,16 +6978,10 @@ function homePage() {
 
     </div>
 
-    <section class="home-shortcuts" aria-label="Быстрые разделы">
-      <a class="home-shortcut shop" href="#shop">
-        <span>Магазин</span>
-      </a>
-      <a class="home-shortcut profile" href="account.html">
-        <span>Профиль</span>
-      </a>
-      <a class="home-shortcut server" href="#server">
-        <span>Сервер</span>
-      </a>
+    <section class="entry-grid">
+      ${entryCard("shop", "Магазин")}
+      ${entryCard("profile", "Профиль")}
+      ${entryCard("server", "Сервер")}
     </section>
 
     <section class="guide">
