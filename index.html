@@ -24,15 +24,6 @@
   >
   <meta property="og:type" content="website">
 
-  <link
-    rel="preload"
-    as="image"
-    type="image/webp"
-    href="Assets/builders-960.webp"
-    imagesrcset="Assets/builders-480.webp 480w, Assets/builders-960.webp 960w, Assets/builders-1262.webp 1262w"
-    imagesizes="(max-width: 600px) 68vw, (max-width: 900px) 55vw, 700px"
-    fetchpriority="high"
-  >
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -1383,13 +1374,8 @@ select {
   transition: transform .3s steps(6);
 }
 
-.product-preview img {
-  transition: transform .3s ease;
-}
-
-.product:hover .product-preview canvas,
-.product:hover .product-preview img {
-  transform: scale(1.045);
+.product:hover .product-preview canvas {
+  transform: scale(1.065);
 }
 
 .product-preview .badge {
@@ -2360,7 +2346,9 @@ body:has(.modal[open]) {
     max-width: 72px;
   }
 
-  .account-button .avatar {
+  .account-button .account-user-icon { flex: 0 0 auto; display: block; }
+
+.account-button .avatar {
     display: none;
   }
 
@@ -5694,19 +5682,15 @@ const works = [
 const products = [
   {
     id: 1,
-    code: "spawn-knight",
-    purchaseMode: "subscription",
-    title: "Spawn with a knight | Простой спавн с рыцарем",
+    title: "Каменный причал",
     category: "spawn",
-    size: "Размер уточняется",
-    version: "Minecraft Java",
-    format: "Постройка по подписке",
-    price: null,
+    size: "160 × 160",
+    version: "1.20.4",
+    format: ".schem",
+    price: 990,
     seed: 12,
-    images: ["images/spawn-knight-01.webp", "images/spawn-knight-02.webp"],
-    buyUrl: "https://boosty.to/kb-builders/posts/77e41b20-949e-4c93-af76-e3f5bd41bcd8",
     desc:
-      "Простой и уютный спавн с рыцарем для небольшого сервера. Постройка создана с использованием ассетов из модов. Доступ к скачиванию предоставляется по подписке на Boosty — так вы поддерживаете команду MS Builders и получаете доступ к другим постройкам команды."
+      "Компактный спавн с торговой площадью, пристанью и местами для NPC."
   },
   {
     id: 2,
@@ -6671,7 +6655,7 @@ function renderHeader() {
   placeNavPill();
 
   $("#accountButton").innerHTML = user
-    ? `${avatar(user, 23)} <span>${esc(user)}</span>`
+    ? `<svg class="account-user-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-3.6 3.2-5.5 7.5-5.5s6.8 1.9 7.5 5.5"></path></svg><span>${esc(user)}</span>`
     : "Войти";
 }
 
@@ -6812,7 +6796,7 @@ function render() {
   });
 
   if (route === "home" || route === "server") {
-    updateServerStatus();
+    window.updateServerStatus?.();
   }
 
   if (route === "builders") {
@@ -6896,8 +6880,7 @@ function homePage() {
 
       <picture class="hero-photo">
         <img
-          src="Assets/builders-960.webp"
-          srcset="Assets/builders-480.webp 480w, Assets/builders-960.webp 960w, Assets/builders-1262.webp 1262w"
+          src="images/cathedral_village_0.png"
           sizes="(max-width: 600px) 68vw, (max-width: 900px) 55vw, 700px"
           width="1262"
           height="647"
@@ -7320,9 +7303,10 @@ function productResults() {
 
       <div class="product-preview">
 
-        ${shop && item.images?.length
-          ? `<img src="${item.images[0]}" alt="${esc(item.title)}" loading="lazy" style="display:block;width:100%;height:100%;min-height:230px;object-fit:cover">`
-          : `<canvas data-seed="${item.seed}" data-type="${item.category}"></canvas>`}
+        <canvas
+          data-seed="${item.seed}"
+          data-type="${item.category}"
+        ></canvas>
 
         <span class="badge yellow">
           ${item.size}
@@ -7355,7 +7339,7 @@ function productResults() {
         </p>
 
         <p class="product-price">
-          ${shop ? (item.purchaseMode === "subscription" || item.price == null ? "По подписке" : money(item.price)) : item.time}
+          ${shop ? money(item.price) : item.time}
         </p>
 
         <button
@@ -7422,51 +7406,118 @@ function refreshCatalog() {
 }
 
 function openProduct(id, shop) {
-  const item = (shop ? products : works).find(item => item.id === id);
-  if (!item) return;
+  const item = (shop ? products : works)
+    .find(item => item.id === id);
 
-  const gallery = Array.isArray(item.images) && item.images.length
-    ? item.images
-    : [];
+  if (!item) return;
 
   openModal(item.title, `
     <div class="stack">
-      ${gallery.length ? `
-        <div class="product-gallery" style="display:grid;gap:10px">
-          <img id="productGalleryImage" src="${gallery[0]}" alt="${esc(item.title)} — изображение 1" style="display:block;width:100%;max-height:360px;object-fit:cover;border:2px solid var(--black)" onerror="this.style.display='none'">
-          <div class="row" style="align-items:center;justify-content:space-between;gap:8px">
-            <button class="button small" data-action="gallery-prev" data-id="${item.id}">← Назад</button>
-            <span id="productGalleryCount" class="mono small-text">1 / ${gallery.length}</span>
-            <button class="button small" data-action="gallery-next" data-id="${item.id}">Вперёд →</button>
-          </div>
-        </div>
-      ` : `
-        <div class="product-preview"><canvas data-seed="${item.seed}" data-type="${item.category}"></canvas></div>
-      `}
-      <div class="row" style="flex-wrap:wrap">
-        <span class="badge yellow">${item.size}</span>
-        <span class="badge blue">${esc(item.version)}</span>
-        <span class="badge">${categoryName(item.category)}</span>
+
+      <div class="product-preview">
+
+        <canvas
+          data-seed="${item.seed}"
+          data-type="${item.category}"
+        ></canvas>
+
       </div>
-      <p>${esc(item.desc)}</p>
+
+      <div class="row">
+        <span class="badge yellow">${item.size}</span>
+        <span class="badge blue">Java ${item.version}</span>
+
+        <span class="badge">
+          ${categoryName(item.category)}
+        </span>
+      </div>
+
+      <p>${item.desc}</p>
+
       ${shop ? `
-        <p class="mono small-text">Формат / условия: ${esc(item.format)}</p>
-        <p class="product-price">${item.purchaseMode === "subscription" || item.price == null ? "Доступ по подписке на Boosty" : money(item.price)}</p>
-        <div class="product-purchase-actions" style="display:flex;flex-wrap:wrap;gap:10px">
-          <button class="button yellow" data-action="buy-product" data-id="${item.id}">Купить постройку ${icon("arrow",18)}</button>
-          ${item.buyUrl ? `<a class="button purple" href="${item.buyUrl}" target="_blank" rel="noopener noreferrer">Перейти к покупке на Boosty ${icon("arrow",18)}</a>` : ""}
-        </div>
+        <p class="mono small-text">
+          Формат файла: ${item.format}
+        </p>
+
+        <p class="product-price">
+          ${money(item.price)}
+        </p>
+
+
+        <button
+          class="button purple"
+          data-action="demo-buy"
+          data-id="${item.id}"
+        >
+          Купить
+        </button>
       ` : `
-        <p class="mono gold-text">Время разработки: ${item.time}</p>
-        <button class="button yellow" data-action="new-order" data-builder="Msbuilders">Заказать похожую карту</button>
+        <p class="mono gold-text">
+          Время разработки: ${item.time}
+        </p>
+
+        <button
+          class="button yellow"
+          data-action="new-order"
+          data-builder="Msbuilders"
+        >
+          Заказать похожую карту
+        </button>
       `}
+
     </div>
   `);
+}
 
-  if (gallery.length) {
-    modal.dataset.galleryProduct = String(item.id);
-    modal.dataset.galleryIndex = "0";
-    modal.dataset.galleryImages = JSON.stringify(gallery);
+/* ======================================================
+   SERVER
+   ====================================================== */
+
+async function updateServerStatus() {
+  if (
+    serverData &&
+    Date.now() - serverUpdated < 120000
+  ) {
+    displayServerStatus();
+    return;
+  }
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 8000);
+
+  try {
+    const response = await fetch(
+      "https://api.mcsrvstat.us/3/" + encodeURIComponent(IP),
+      {
+        signal: controller.signal
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Server status unavailable");
+    }
+
+    const data = await response.json();
+
+    serverData = {
+      available: true,
+      online: Boolean(data.online),
+      players: Number(data.players?.online || 0),
+      max: Number(data.players?.max || 0),
+      version: data.version || ""
+    };
+  } catch {
+    serverData = {
+      available: false,
+      online: false
+    };
+  } finally {
+    clearTimeout(timeout);
+    serverUpdated = Date.now();
+    displayServerStatus();
   }
 }
 
@@ -7498,6 +7549,8 @@ function displayServerStatus() {
     }
   });
 }
+
+window.updateServerStatus = updateServerStatus;
 
 /* ======================================================
    SERVER — данные из архива ms-builders-site
@@ -13123,24 +13176,6 @@ document.addEventListener("click", event => {
       openBuilder(button.dataset.id);
       break;
 
-    case "gallery-prev":
-    case "gallery-next": {
-      const images = JSON.parse(modal.dataset.galleryImages || "[]");
-      if (!images.length) break;
-      let index = Number(modal.dataset.galleryIndex || 0);
-      index = (index + (action === "gallery-next" ? 1 : -1) + images.length) % images.length;
-      modal.dataset.galleryIndex = String(index);
-      const image = $("#productGalleryImage");
-      if (image) {
-        image.src = images[index];
-        image.alt = `${modal.querySelector("#modalTitle")?.textContent || "Постройка"} — изображение ${index + 1}`;
-        image.style.display = "block";
-      }
-      const counter = $("#productGalleryCount");
-      if (counter) counter.textContent = `${index + 1} / ${images.length}`;
-      break;
-    }
-
     case "product":
       openProduct(id, true);
       break;
@@ -13238,28 +13273,25 @@ document.addEventListener("click", event => {
       break;
     }
 
-    case "buy-product": {
+    case "demo-buy": {
       const product = products.find(item => item.id === id);
+
       if (!product) return;
-      if (product.purchaseMode === "subscription" || product.price == null) {
-        toast("Для этой постройки покупка доступна по подписке на Boosty. Прямая оплата на сайте для неё пока не подключена.");
-        break;
-      }
-      requireUser(async () => {
-        const client = window.msbSupabase;
-        if (!client) { toast("Не удалось подключиться к сервису покупок", true); return; }
-        try {
-          const { data: sessionData, error: sessionError } = await client.auth.getSession();
-          if (sessionError) throw sessionError;
-          if (!sessionData?.session?.user) { toast("Войдите в аккаунт, чтобы продолжить покупку", true); return; }
-          const { data, error } = await client.rpc("msb_create_store_purchase", { p_product_code: product.code || `catalog-${product.id}` });
-          if (error) throw error;
-          openModal("Заявка на покупку создана", `<div class="stack"><p>Покупка <strong>${esc(product.title)}</strong> подготовлена.</p><p class="mono small-text">Номер покупки: ${esc(String(data?.code || data || "создан"))}</p><p>Следующий шаг — создание платёжной ссылки через подключённый платёжный сервис. Оплата пока не запускается, а доступ к файлам не выдаётся.</p></div>`);
-        } catch (error) {
-          console.error("MSB store purchase:", error);
-          toast(error?.message?.includes("msb_create_store_purchase") ? "Сначала примените миграцию store-purchases-setup.sql в Supabase." : (error.message || "Не удалось создать покупку"), true);
+
+      requireUser(() => {
+        if (
+          !account.purchases.some(item => item.id === product.id)
+        ) {
+          account.purchases.push(product);
+          saveAccount();
         }
+
+        dashboardTab = "purchases";
+        go("profile");
+
+        toast("Товар добавлен в покупки");
       });
+
       break;
     }
 
@@ -14028,7 +14060,7 @@ setInterval(() => {
     !document.hidden &&
     (route === "home" || route === "server")
   ) {
-    updateServerStatus();
+    window.updateServerStatus?.();
   }
 }, 125000);
 
