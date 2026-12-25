@@ -5311,6 +5311,60 @@ select:focus {
   font: 800 15px var(--body);
   text-align: center;
 }
+.account-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); display: inline-block; vertical-align: middle; }
+
+.product-real-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.product-preview { position:relative; overflow:hidden; }
+.product-gallery { position:relative; width:100%; aspect-ratio:16/9; background:#09090a; overflow:hidden; border:1px solid var(--border); }
+.product-gallery .product-real-image { object-fit:contain; }
+
+
+/* Быстрые цветные карточки главной страницы — восстановлены */
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 27px;
+  margin: 31px 0 0;
+}
+.home-shortcut {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-height: 180px;
+  padding: 27px 30px;
+  border: 4px solid var(--black);
+  box-shadow: 7px 7px 0 var(--black);
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--display);
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 900;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform .2s steps(3), filter .2s;
+}
+.home-shortcut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .22;
+  background-image: radial-gradient(#fff 2px, transparent 2px);
+  background-size: 42px 42px;
+  background-position: 8px 12px;
+  mask-image: linear-gradient(135deg, transparent 25%, #000 100%);
+}
+.home-shortcut:hover { transform: translateY(-4px); filter: brightness(1.08); }
+.home-shortcut.shop { background: #a97828; }
+.home-shortcut.profile { background: #1679b8; }
+.home-shortcut.server { background: #07877f; }
+@media (max-width: 760px) {
+  .home-shortcuts { grid-template-columns: 1fr; gap: 16px; }
+  .home-shortcut { min-height: 125px; }
+}
+
 </style>
 </head>
 
@@ -5751,6 +5805,19 @@ const products = [
     seed: 63,
     desc:
       "Атмосферная точка входа для приватного сервера или мини-игры."
+  },
+  {
+    id: 7,
+    title: "Spawn with a knight | Простой спавн с рыцарем",
+    category: "spawn",
+    size: "Размер уточняется",
+    version: "Java",
+    format: "Подписка Boosty",
+    price: null,
+    seed: 77,
+    images: ["images/spawn-knight-01.webp", "images/spawn-knight-02.webp"],
+    boostyUrl: "https://boosty.to/kb-builders/posts/77e41b20-949e-4c93-af76-e3f5bd41bcd8",
+    desc: "Простой и уютный спавн с рыцарем для небольшого сервера. Постройка создана с использованием ассетов из модов. Доступ к скачиванию предоставляется по подписке на Boosty — так вы поддерживаете команду MS Builders и получаете доступ к другим постройкам команды."
   }
 ];
 
@@ -5863,6 +5930,7 @@ const guide = [
    ====================================================== */
 
 let user = readStorage("msb-user", null);
+let headerAvatarCache = { user: null, url: "" };
 
 let route = "";
 let dashboardTab = "orders";
@@ -6654,9 +6722,31 @@ function renderHeader() {
 
   placeNavPill();
 
-  $("#accountButton").innerHTML = user
-    ? `<svg class="account-user-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-3.6 3.2-5.5 7.5-5.5s6.8 1.9 7.5 5.5"></path></svg><span>${esc(user)}</span>`
+  const accountButton = $("#accountButton");
+  accountButton.innerHTML = user
+    ? `${headerAvatarCache.user === user && headerAvatarCache.url
+        ? `<img class="account-avatar" src="${esc(headerAvatarCache.url)}" alt="">`
+        : `<svg class="account-user-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-3.6 3.2-5.5 7.5-5.5s6.8 1.9 7.5 5.5"></path></svg>`}<span>${esc(user)}</span>`
     : "Войти";
+  if (user && headerAvatarCache.user !== user) loadHeaderAvatar(user);
+}
+
+async function loadHeaderAvatar(username) {
+  const client = window.msbSupabase;
+  if (!client?.auth || !client?.from) return;
+  try {
+    const { data: authData } = await client.auth.getUser();
+    const uid = authData?.user?.id;
+    if (!uid || username !== user) return;
+    const { data } = await client.from("profiles").select("avatar_path").eq("id", uid).maybeSingle();
+    const path = data?.avatar_path;
+    const url = path ? (window.MSBFiles?.url?.(path) || path) : "";
+    headerAvatarCache = { user: username, url };
+    if (url && username === user) renderHeader();
+  } catch (error) {
+    console.warn("Не удалось загрузить аватар в шапку:", error);
+    headerAvatarCache = { user: username, url: "" };
+  }
 }
 
 function placeNavPill() {
@@ -6878,18 +6968,6 @@ function homePage() {
 
       ${fx(3, 34)}
 
-      <picture class="hero-photo">
-        <img
-          src="images/cathedral_village_0.png"
-          sizes="(max-width: 600px) 68vw, (max-width: 900px) 55vw, 700px"
-          width="1262"
-          height="647"
-          alt="Два строителя в касках с чертежом"
-          decoding="async"
-          fetchpriority="high"
-        >
-      </picture>
-
       <h1 class="hero-title">Строители</h1>
 
       <span class="button yellow large">
@@ -6900,10 +6978,16 @@ function homePage() {
 
     </div>
 
-    <section class="entry-grid">
-      ${entryCard("shop", "Магазин")}
-      ${entryCard("profile", "Профиль")}
-      ${entryCard("server", "Сервер")}
+    <section class="home-shortcuts" aria-label="Быстрые разделы">
+      <a class="home-shortcut shop" href="#shop">
+        <span>Магазин</span>
+      </a>
+      <a class="home-shortcut profile" href="account.html">
+        <span>Профиль</span>
+      </a>
+      <a class="home-shortcut server" href="#server">
+        <span>Сервер</span>
+      </a>
     </section>
 
     <section class="guide">
@@ -7303,10 +7387,9 @@ function productResults() {
 
       <div class="product-preview">
 
-        <canvas
-          data-seed="${item.seed}"
-          data-type="${item.category}"
-        ></canvas>
+        ${item.images?.length
+          ? `<img class="product-real-image" src="${esc(item.images[0])}" alt="${esc(item.title)}" loading="lazy">`
+          : `<canvas data-seed="${item.seed}" data-type="${item.category}"></canvas>`}
 
         <span class="badge yellow">
           ${item.size}
@@ -7339,7 +7422,7 @@ function productResults() {
         </p>
 
         <p class="product-price">
-          ${shop ? money(item.price) : item.time}
+          ${shop ? (item.price == null ? "По подписке" : money(item.price)) : item.time}
         </p>
 
         <button
@@ -7410,6 +7493,28 @@ function openProduct(id, shop) {
     .find(item => item.id === id);
 
   if (!item) return;
+
+  if (shop && item.images?.length) {
+    openModal(item.title, `
+      <div class="stack">
+        <div class="product-gallery">
+          <img id="storeProductImage" class="product-real-image" src="${esc(item.images[0])}" alt="${esc(item.title)}">
+        </div>
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <button class="button small" data-action="store-gallery-prev" data-id="${item.id}">← Назад</button>
+          <span id="storeGalleryCounter" class="mono">1 / ${item.images.length}</span>
+          <button class="button small" data-action="store-gallery-next" data-id="${item.id}">Вперёд →</button>
+        </div>
+        <div class="row"><span class="badge yellow">${esc(item.size)}</span><span class="badge blue">Minecraft Java</span><span class="badge">Спавны</span></div>
+        <p>${esc(item.desc)}</p>
+        <p class="mono small-text">Формат / условия: Постройка по подписке</p>
+        <p class="product-price">Доступ по подписке на Boosty</p>
+        <a class="button yellow" href="${esc(item.boostyUrl)}" target="_blank" rel="noopener">Перейти к покупке на Boosty →</a>
+      </div>
+    `);
+    window.storeGalleryState = { productId: item.id, index: 0, images: item.images };
+    return;
+  }
 
   openModal(item.title, `
     <div class="stack">
@@ -13179,6 +13284,18 @@ document.addEventListener("click", event => {
     case "product":
       openProduct(id, true);
       break;
+
+    case "store-gallery-prev":
+    case "store-gallery-next": {
+      const state = window.storeGalleryState;
+      if (!state || state.productId !== id) return;
+      state.index = (state.index + (action === "store-gallery-next" ? 1 : -1) + state.images.length) % state.images.length;
+      const image = $("#storeProductImage");
+      const counter = $("#storeGalleryCounter");
+      if (image) image.src = state.images[state.index];
+      if (counter) counter.textContent = `${state.index + 1} / ${state.images.length}`;
+      break;
+    }
 
     case "work":
       openProduct(id, false);
