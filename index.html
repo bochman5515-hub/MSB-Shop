@@ -5259,6 +5259,65 @@ select:focus {
 .nav-link[data-page="wiki"] { --tone: #7a5a22; --on-tone: #fff; }
 .navigation[data-route="wiki"] .nav-pill { background: #7a5a22; }
 .navigation[data-route="wiki"] .nav-link.active { color: #fff; }
+
+/* ===== ПРАВКИ: крупные карточки, превью, крупные вкладки, кнопка «Все серверы» ===== */
+.sv-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; margin-bottom: 26px; }
+.sv-back-btn { min-height: 58px; padding: 14px 26px; font-size: 16px; box-shadow: 5px 5px 0 var(--black); }
+.sv-back-btn:hover:not(:disabled) { box-shadow: 8px 8px 0 var(--black); }
+.sv-crumb { font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sv-wiki-intro { margin-bottom: 18px; }
+
+.sv-mode {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  justify-items: start;
+  width: 100%;
+  min-height: 560px;
+  padding: 0 0 28px;
+}
+.sv-mode-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--panel-light);
+  border-bottom: 3px solid var(--black);
+  overflow: hidden;
+}
+.sv-mode-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sv-mode-img:not(:has(img))::after {
+  content: "Превью скоро";
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sv-mode > .sv-mode-no,
+.sv-mode > .sv-mode-title,
+.sv-mode > .sv-mode-text { margin-left: 28px; margin-right: 28px; }
+.sv-mode > .sv-mode-foot { width: auto; margin-left: 28px; margin-right: 28px; }
+.sv-mode-title { font-size: clamp(20px, 2vw, 28px); line-height: 1.2; }
+.sv-mode-text { font-size: 16px; line-height: 1.6; }
+.sv-open { font-size: 15px; }
+
+.sv-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 8px 0 30px;
+}
+.sv-tabs .chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 14px 18px;
+  font: 800 15px var(--body);
+  text-align: center;
+}
 </style>
 </head>
 
@@ -5514,7 +5573,6 @@ const pages = [
   ["shop", "Магазин"],
   ["portfolio", "Портфолио"],
   ["server", "Сервер"],
-  ["wiki", "Вики"],
   ["chats", "Чаты"],
   ["about", "О нас"]
 ];
@@ -6695,9 +6753,6 @@ function render() {
   }
 
   route = next;
-  if (routeChanged && route === "wiki") {
-    wikiEntry = null;
-  }
   if (routeChanged && route === "server") {
     serverView = "hub";
     serverTab = "builds";
@@ -6717,7 +6772,6 @@ function render() {
     shop: shopPage,
     portfolio: portfolioPage,
     server: serverPage,
-    wiki: wikiPage,
     chats: chatsPage,
     about: aboutPage,
     profile: profilePage,
@@ -9362,12 +9416,14 @@ function renderServerRoot() {
 }
 
 function serverBackButton() {
+  const mode = SERVER_MODES.find(item => item.id === serverView);
   return `
-    <div class="sv-back">
-      <button class="button small dark" data-action="server-view" data-value="hub">
-        ${icon("back", 16)}
+    <div class="sv-topbar">
+      <button class="button yellow sv-back-btn" data-action="server-view" data-value="hub">
+        ${icon("back", 20)}
         Все серверы
       </button>
+      <span class="sv-crumb">Сервер / ${esc(mode ? mode.title : "")}</span>
     </div>
   `;
 }
@@ -9387,12 +9443,10 @@ function serverHubView() {
     <section class="section">
       <div class="grid-3">
         ${SERVER_MODES.map(mode => `
-          <button
-            class="card card-pad sv-mode"
-            style="--tone:${mode.tone}"
-            data-action="server-view"
-            data-value="${mode.id}"
-          >
+          <button class="card sv-mode" style="--tone:${mode.tone}" data-action="server-view" data-value="${mode.id}">
+            <span class="sv-mode-img">
+              <img src="images/servers/${mode.id}.png" alt="${esc(mode.title)}" loading="lazy" onerror="this.remove()">
+            </span>
             <span class="sv-mode-no pixel">${mode.no}</span>
             <span class="sv-mode-title">${mode.title}</span>
             <span class="sv-mode-text">${mode.text}</span>
@@ -9400,7 +9454,7 @@ function serverHubView() {
               ${mode.id === "vanilla"
                 ? `<span class="badge dark" data-server-status>Проверяем доступность…</span>`
                 : mode.id === "creative"
-                  ? `<span class="badge green">Открыт · вход с хаба</span>`
+                  ? `<span class="badge green">Открыт · вход через NPC</span>`
                   : `<span class="badge yellow">В разработке</span>`}
               <span class="sv-open">Открыть →</span>
             </span>
@@ -9828,38 +9882,43 @@ function serverCreativeView() {
     <section class="server-hero sv-hero-creative">
       <div class="row">
         <span class="badge dark">Открыт</span>
-        <span class="badge">Вход с хаба</span>
+        <span class="badge">Тот же IP, вход через NPC</span>
       </div>
       <h1 class="page-title">Строительный творческий сервер</h1>
       <p class="section-description">
-        Строительство на плотах, билд-батлы и открытый мир для профессионалов.
+        Плоты 50/50, 100/100 и 200/200, билд-батлы и открытый мир для профессионалов.
       </p>
-      <button class="sv-cmd-big" data-action="copy-command" data-value="/build">
-        ${icon("copy", 18)} /build
+      <button class="server-address" data-action="copy-ip">
+        <span>
+          <small>Тот же адрес, что у основного сервера. Нажмите, чтобы скопировать</small>
+          <strong>${IP}</strong>
+        </span>
+        ${icon("copy", 38)}
       </button>
     </section>
 
     <section class="section">
       <div class="section-heading">
-        <h2 class="section-title">Как зайти</h2>
+        <h2 class="section-title">Как попасть</h2>
       </div>
       <div class="grid-3">
         <article class="card card-pad stack">
           <span class="pixel gold-text">01</span>
-          <h3 class="card-title">Зайдите в хаб</h3>
-          <p class="card-copy">Подключитесь к основному серверу. Вы окажетесь в хабе.</p>
+          <h3 class="card-title">Зайдите на сервер</h3>
+          <p class="card-copy">Подключитесь по адресу ${IP}. Вы окажетесь в хабе.</p>
         </article>
         <article class="card card-pad stack">
           <span class="pixel gold-text">02</span>
-          <h3 class="card-title">Введите /build</h3>
-          <p class="card-copy">Команда переносит вас на строительный сервер.</p>
+          <h3 class="card-title">Найдите NPC</h3>
+          <p class="card-copy">В хабе найдите NPC строительного сервера и нажмите на него.</p>
         </article>
         <article class="card card-pad stack">
           <span class="pixel gold-text">03</span>
-          <h3 class="card-title">Вернитесь командой /hub</h3>
-          <p class="card-copy">Выйти со строительного сервера можно командой /stopbuild, а вернуться в хаб — командой /hub.</p>
+          <h3 class="card-title">Возвращайтесь</h3>
+          <p class="card-copy">Выйти со строительного сервера — командой /stopbuild, вернуться в хаб — командой /hub.</p>
         </article>
       </div>
+      <p class="sv-more">Альтернатива: команда <b>/build</b> в игре переносит на строительный сервер.</p>
     </section>
 
     <section class="section">
@@ -9928,6 +9987,15 @@ function serverModdedView() {
         `).join("")}
       </div>
       <p class="sv-more"><b>И многое другое.</b> Остальные особенности добавляются по мере разработки.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2 class="section-title">Вики модового сервера</h2>
+      </div>
+      <div id="wikiRoot">
+        ${wikiContent()}
+      </div>
     </section>
 
     <section class="section">
@@ -10102,13 +10170,11 @@ function wikiIndex() {
   );
 
   return `
-    <section class="section sv-intro">
-      <span class="badge dark">WIKI MS BUILDERS</span>
-      <h1 class="page-title">Вики сервера</h1>
+    <div class="sv-wiki-intro">
       <p class="section-description">
-        Биомы, блоки, предметы и мобы сервера. Выберите раздел или найдите статью по названию.
+        Биомы, блоки, предметы и мобы модового сервера. Выберите раздел или найдите статью по названию.
       </p>
-    </section>
+    </div>
 
     <section class="section">
       <div class="filters wiki-tabs" role="tablist">
