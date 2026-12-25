@@ -5929,7 +5929,8 @@ const guide = [
    STATE
    ====================================================== */
 
-let user = readStorage("msb-user", null);
+let user = null; // Пользователь определяется только через Supabase Auth.
+let userDisplayName = "";
 let headerAvatarCache = { user: null, url: "" };
 
 let route = "";
@@ -6817,6 +6818,11 @@ function getRoute() {
 
 function render() {
   const next = getRoute();
+
+  if (next === "profile") {
+    window.location.replace("account.html");
+    return;
+  }
 
   // Старый hash #chats был локальной демонстрационной заглушкой.
   // Все входы в чаты теперь ведут в отдельное приложение с Supabase.
@@ -10446,180 +10452,55 @@ function privilegeCards() {
 }
 
 /* ======================================================
-   AUTH — LOCAL DEMO
+   AUTH — SUPABASE ONLY
+   Главная страница не создаёт локальные игровые аккаунты.
    ====================================================== */
 
-let afterLogin = null;
-
-function requireUser(callback) {
-  if (user) {
-    callback();
-    return;
-  }
-
-  afterLogin = callback;
-  openLogin();
+function requireUser() {
+  window.location.href = user ? "account.html" : "auth.html?redirect=" + encodeURIComponent("account.html");
 }
 
-function googleIcon() {
-  return `
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/>
-      <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/>
-      <path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.8-6.1z"/>
-      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4.2-13.6-9.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
-    </svg>
-  `;
-}
-
-function openLogin() {
-  openModal("Личный кабинет", `
-    <form id="loginForm" class="stack">
-
-      <div class="row">
-        ${avatar("Builder", 70)}
-
-        <div>
-          <strong>Добро пожаловать!</strong>
-          <p class="muted small-text">Введите игровой никнейм.</p>
-        </div>
-      </div>
-
-      <label class="field">
-
-        <span>Никнейм Minecraft</span>
-
-        <input
-          name="nick"
-          type="text"
-          required
-          minlength="3"
-          maxlength="16"
-          pattern="[A-Za-z0-9_]{3,16}"
-          placeholder="Steve_Builder"
-          autocomplete="off"
-        >
-
-      </label>
-
-      <p class="muted small-text">
-        Используйте латинские буквы, цифры и нижнее подчёркивание.
-      </p>
-
-      <button class="button yellow" type="submit">
-        Войти
-        ${icon("arrow", 18)}
-      </button>
-
-      <div class="divider">или</div>
-
-      <button
-        class="button google"
-        type="button"
-        data-action="google-login"
-      >
-        ${googleIcon()}
-        Войти через Google
-      </button>
-
-    </form>
-  `);
-}
-
-function openGoogleStep() {
-  openModal("Вход через Google", `
-    <form id="googleForm" class="stack">
-
-      <button
-        class="link-back"
-        type="button"
-        data-action="login-back"
-      >
-        ← назад ко входу
-      </button>
-
-      <div>
-        <h3 class="card-title">Завершение входа</h3>
-
-        <p class="muted small-text mt">
-          Укажите никнейм на сервере, чтобы мы выдали
-          заказы и привилегии.
-        </p>
-      </div>
-
-      <div class="row" id="googlePreview">
-        ${avatar("?", 72)}
-        <span class="mono gold-text">ваш_ник</span>
-      </div>
-
-      <label class="field">
-
-        <span>Никнейм на сервере</span>
-
-        <input
-          name="nick"
-          type="text"
-          required
-          minlength="3"
-          maxlength="16"
-          pattern="[A-Za-z0-9_]{3,16}"
-          placeholder="Steve_Builder"
-          autocomplete="off"
-        >
-
-      </label>
-
-      <button class="button yellow" type="submit">
-        Перейти в кабинет
-        ${icon("arrow", 18)}
-      </button>
-
-    </form>
-  `);
-
-  setTimeout(() => modal.querySelector("input")?.focus(), 40);
-}
-
-function login(nick) {
-  user = nick;
-
-  saveStorage("msb-user", user);
-
-  account = loadAccount();
-
-  saveAccount();
-
-  closeModal();
-  renderHeader();
-
-  const callback = afterLogin;
-  afterLogin = null;
-
-  if (callback) {
-    callback();
-  } else {
-    dashboardTab = "orders";
-    go("profile");
-  }
-
-  toast("Добро пожаловать, " + nick + "!");
-}
-
-function logout() {
+async function logout() {
+  const client = window.msbSupabase;
+  if (client?.auth) await client.auth.signOut();
   user = null;
-  account = defaultAccount();
-  dashboardTab = "orders";
-  selectedChat = "general";
+  userDisplayName = "";
+  headerAvatarCache = { user: null, url: "" };
+  renderHeader();
+  window.location.href = "auth.html";
+}
 
+async function syncHomeSession() {
+  const client = window.msbSupabase;
+  if (!client?.auth) return;
   try {
-    localStorage.removeItem("msb-user");
-  } catch {}
-
-  uploads.forEach(item => URL.revokeObjectURL(item.url));
-  uploads = [];
-
-  go("home");
-  toast("Вы вышли из кабинета");
+    const { data: { session } = {} } = await client.auth.getSession();
+    if (!session?.user?.id) {
+      user = null;
+      userDisplayName = "";
+      renderHeader();
+      return;
+    }
+    const { data: profile } = await client.from("profiles")
+      .select("username,display_name").eq("id", session.user.id).maybeSingle();
+    user = profile?.username || session.user.user_metadata?.username || session.user.email?.split("@")[0] || null;
+    userDisplayName = profile?.display_name || user || "Профиль";
+    renderHeader();
+  } catch (error) {
+    console.warn("Не удалось определить сессию Supabase:", error);
+  }
+  client.auth.onAuthStateChange((_event, session) => {
+    if (!session?.user?.id) {
+      user = null; userDisplayName = ""; headerAvatarCache = { user: null, url: "" };
+      renderHeader(); return;
+    }
+    client.from("profiles").select("username,display_name").eq("id", session.user.id).maybeSingle()
+      .then(({ data }) => {
+        user = data?.username || session.user.user_metadata?.username || session.user.email?.split("@")[0] || null;
+        userDisplayName = data?.display_name || user || "Профиль";
+        renderHeader();
+      });
+  });
 }
 
 /* ======================================================
@@ -13228,24 +13109,14 @@ document.addEventListener("click", event => {
 
     case "close-modal":
       closeModal();
-      afterLogin = null;
       break;
 
     case "login":
-      afterLogin = null;
-      openLogin();
+      requireUser();
       break;
 
     case "profile":
-      window.location.assign("account.html");
-      break;
-
-    case "google-login":
-      openGoogleStep();
-      break;
-
-    case "login-back":
-      openLogin();
+      window.location.assign(user ? "account.html" : "auth.html?redirect=account.html");
       break;
 
     case "logout":
@@ -13305,10 +13176,7 @@ document.addEventListener("click", event => {
     }
 
     case "open-studio":
-      requireUser(() => {
-        dashboardTab = "studio";
-        go("profile");
-      });
+      window.location.href = user ? "account.html" : "auth.html?redirect=account.html";
       break;
 
     case "dashboard-tab":
@@ -13317,10 +13185,7 @@ document.addEventListener("click", event => {
       break;
 
     case "edit-id-card":
-      requireUser(() => {
-        dashboardTab = "idcard";
-        go("profile");
-      });
+      window.location.href = user ? "account.html" : "auth.html?redirect=account.html";
       break;
 
     case "skin-clear": {
@@ -13477,17 +13342,6 @@ document.addEventListener("click", event => {
 });
 
 document.addEventListener("input", event => {
-  if (
-    event.target.name === "nick" &&
-    event.target.form?.id === "googleForm"
-  ) {
-    const value = event.target.value.trim();
-
-    $("#googlePreview").innerHTML =
-      avatar(value || "?", 72) +
-      `<span class="mono gold-text">${esc(value || "ваш_ник")}</span>`;
-  }
-
   if (event.target.id === "catalogSearch") {
     searchQuery = event.target.value;
     refreshCatalog();
@@ -13555,18 +13409,6 @@ document.addEventListener("submit", event => {
 
   const form = event.target;
   const data = new FormData(form);
-
-  if (form.id === "loginForm" || form.id === "googleForm") {
-    const nick = String(data.get("nick")).trim();
-
-    if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) {
-      toast("Некорректный никнейм", true);
-      return;
-    }
-
-    login(nick);
-    return;
-  }
 
   if (form.id === "orderForm") {
     const description = String(data.get("description")).trim();
@@ -13794,14 +13636,10 @@ modal.addEventListener("click", event => {
 
     if (outside) {
       closeModal();
-      afterLogin = null;
     }
   }
 });
 
-modal.addEventListener("cancel", () => {
-  afterLogin = null;
-});
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
@@ -14176,6 +14014,7 @@ setInterval(() => {
 }, 125000);
 
 render();
+syncHomeSession();
   </script>
 
 </body>

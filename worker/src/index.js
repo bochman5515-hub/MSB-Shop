@@ -4,7 +4,7 @@ function corsHeaders(request) {
   const allowedOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://ms-builders.site";
   return {
     "Access-Control-Allow-Origin": allowedOrigin,
-    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
@@ -328,6 +328,83 @@ export default {
       const deleted = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/msb_delete_order_chat`, { method: "POST", headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "", "Content-Type": "application/json" }, body: JSON.stringify({ p_order: orderId }) });
       if (!deleted.ok) return json(request, { error: "Не удалось удалить чат", detail: await deleted.text() }, 400);
       return json(request, { deleted: true, filesDeleted: (files || []).length });
+    }
+
+    // Administrative chat actions. All destructive operations require an authenticated admin.
+    if (parts[0] === "admin" && parts[1] === "conversation" && parts.length === 3 &&
+        (request.method === "DELETE" || request.method === "PATCH")) {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const adminCheck = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/msb_has_role`, {
+        method: "POST",
+        headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "", "Content-Type": "application/json" },
+        body: JSON.stringify({ p_roles: ["admin"] })
+      });
+      if (!adminCheck.ok || (await adminCheck.json()) !== true) return json(request, { error: "Требуются права администратора" }, 403);
+      const conversationId = parts[2];
+      if (!/^[0-9a-f-]{36}$/i.test(conversationId)) return json(request, { error: "Некорректный ID обращения" }, 400);
+
+      if (request.method === "PATCH") {
+        const body = await request.json().catch(() => null);
+        const status = body?.status;
+        if (!["open", "closed"].includes(status)) return json(request, { error: "Некорректный статус" }, 400);
+        const updated = await serviceRequest(env, `chat_conversations?id=eq.${encodeURIComponent(conversationId)}`, {
+          method: "PATCH", headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ status, closed_at: status === "closed" ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
+        });
+        if (!updated.ok) return json(request, { error: "Не удалось изменить статус обращения", detail: await updated.text() }, 500);
+        const rows = await updated.json();
+        if (!rows?.length) return json(request, { error: "Обращение не найдено" }, 404);
+        return json(request, { updated: true, status });
+      }
+
+      // Заказные чаты удаляются только вместе с заказом через /admin/order/:id,
+      // чтобы не оставить заказ без связанного диалога.
+      const linkedOrdersResponse = await serviceRequest(env, `msb_orders?conversation_id=eq.${encodeURIComponent(conversationId)}&select=id,code,status`, { method: "GET" });
+      if (!linkedOrdersResponse.ok) return json(request, { error: "Не удалось проверить связь обращения с заказом", detail: await linkedOrdersResponse.text() }, 500);
+      const linkedOrders = await linkedOrdersResponse.json();
+      if (linkedOrders?.length) return json(request, { error: `Обращение связано с заказом ${linkedOrders[0].code || linkedOrders[0].id}. Удалите заказ в разделе управления заказами, чтобы сохранить целостность данных.` }, 409);
+      const filesResponse = await serviceRequest(env, `chat_attachments?conversation_id=eq.${encodeURIComponent(conversationId)}&select=object_key`, { method: "GET" });
+      if (!filesResponse.ok) return json(request, { error: "Не удалось получить вложения обращения", detail: await filesResponse.text() }, 500);
+      const files = await filesResponse.json();
+      const deleted = await serviceRequest(env, `chat_conversations?id=eq.${encodeURIComponent(conversationId)}`, {
+        method: "DELETE", headers: { Prefer: "return=representation" }
+      });
+      if (!deleted.ok) return json(request, { error: "Не удалось удалить обращение", detail: await deleted.text() }, 500);
+      const rows = await deleted.json();
+      if (!rows?.length) return json(request, { error: "Обращение не найдено" }, 404);
+      let filesDeleted = 0, filesFailed = 0;
+      for (const file of files || []) {
+        if (!safeKey(file.object_key)) { filesFailed++; continue; }
+        try { await env.MSB_FILES.delete(file.object_key); filesDeleted++; } catch { filesFailed++; }
+      }
+      return json(request, { deleted: true, filesDeleted, filesFailed });
+    }
+
+    if (request.method === "DELETE" && parts[0] === "admin" && parts[1] === "message" && parts.length === 3) {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const adminCheck = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/msb_has_role`, {
+        method: "POST",
+        headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: request.headers.get("Authorization") || "", "Content-Type": "application/json" },
+        body: JSON.stringify({ p_roles: ["admin"] })
+      });
+      if (!adminCheck.ok || (await adminCheck.json()) !== true) return json(request, { error: "Требуются права администратора" }, 403);
+      const messageId = parts[2];
+      if (!/^[0-9a-f-]{36}$/i.test(messageId)) return json(request, { error: "Некорректный ID сообщения" }, 400);
+      const filesResponse = await serviceRequest(env, `chat_attachments?message_id=eq.${encodeURIComponent(messageId)}&select=object_key`, { method: "GET" });
+      if (!filesResponse.ok) return json(request, { error: "Не удалось получить вложения сообщения", detail: await filesResponse.text() }, 500);
+      const files = await filesResponse.json();
+      const deleted = await serviceRequest(env, `chat_messages?id=eq.${encodeURIComponent(messageId)}`, { method: "DELETE", headers: { Prefer: "return=representation" } });
+      if (!deleted.ok) return json(request, { error: "Не удалось удалить сообщение", detail: await deleted.text() }, 500);
+      const rows = await deleted.json();
+      if (!rows?.length) return json(request, { error: "Сообщение не найдено" }, 404);
+      let filesDeleted = 0, filesFailed = 0;
+      for (const file of files || []) {
+        if (!safeKey(file.object_key)) { filesFailed++; continue; }
+        try { await env.MSB_FILES.delete(file.object_key); filesDeleted++; } catch { filesFailed++; }
+      }
+      return json(request, { deleted: true, filesDeleted, filesFailed });
     }
 
     if (request.method === "DELETE" && parts[0] === "admin" && parts[1] === "order" && parts.length === 3) {
