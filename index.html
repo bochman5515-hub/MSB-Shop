@@ -1383,8 +1383,13 @@ select {
   transition: transform .3s steps(6);
 }
 
-.product:hover .product-preview canvas {
-  transform: scale(1.065);
+.product-preview img {
+  transition: transform .3s ease;
+}
+
+.product:hover .product-preview canvas,
+.product:hover .product-preview img {
+  transform: scale(1.045);
 }
 
 .product-preview .badge {
@@ -5689,6 +5694,8 @@ const works = [
 const products = [
   {
     id: 1,
+    code: "spawn-knight",
+    purchaseMode: "subscription",
     title: "Spawn with a knight | Простой спавн с рыцарем",
     category: "spawn",
     size: "Размер уточняется",
@@ -7313,10 +7320,9 @@ function productResults() {
 
       <div class="product-preview">
 
-        <canvas
-          data-seed="${item.seed}"
-          data-type="${item.category}"
-        ></canvas>
+        ${shop && item.images?.length
+          ? `<img src="${item.images[0]}" alt="${esc(item.title)}" loading="lazy" style="display:block;width:100%;height:100%;min-height:230px;object-fit:cover">`
+          : `<canvas data-seed="${item.seed}" data-type="${item.category}"></canvas>`}
 
         <span class="badge yellow">
           ${item.size}
@@ -7349,7 +7355,7 @@ function productResults() {
         </p>
 
         <p class="product-price">
-          ${shop ? money(item.price) : item.time}
+          ${shop ? (item.purchaseMode === "subscription" || item.price == null ? "По подписке" : money(item.price)) : item.time}
         </p>
 
         <button
@@ -7445,8 +7451,11 @@ function openProduct(id, shop) {
       <p>${esc(item.desc)}</p>
       ${shop ? `
         <p class="mono small-text">Формат / условия: ${esc(item.format)}</p>
-        <p class="product-price">${item.price == null ? "Доступ по подписке на Boosty" : money(item.price)}</p>
-        ${item.buyUrl ? `<a class="button purple" href="${item.buyUrl}" target="_blank" rel="noopener noreferrer">Перейти к покупке на Boosty ${icon("arrow",18)}</a>` : `<button class="button purple" data-action="demo-buy" data-id="${item.id}">Купить</button>`}
+        <p class="product-price">${item.purchaseMode === "subscription" || item.price == null ? "Доступ по подписке на Boosty" : money(item.price)}</p>
+        <div class="product-purchase-actions" style="display:flex;flex-wrap:wrap;gap:10px">
+          <button class="button yellow" data-action="buy-product" data-id="${item.id}">Купить постройку ${icon("arrow",18)}</button>
+          ${item.buyUrl ? `<a class="button purple" href="${item.buyUrl}" target="_blank" rel="noopener noreferrer">Перейти к покупке на Boosty ${icon("arrow",18)}</a>` : ""}
+        </div>
       ` : `
         <p class="mono gold-text">Время разработки: ${item.time}</p>
         <button class="button yellow" data-action="new-order" data-builder="Msbuilders">Заказать похожую карту</button>
@@ -13229,25 +13238,28 @@ document.addEventListener("click", event => {
       break;
     }
 
-    case "demo-buy": {
+    case "buy-product": {
       const product = products.find(item => item.id === id);
-
       if (!product) return;
-
-      requireUser(() => {
-        if (
-          !account.purchases.some(item => item.id === product.id)
-        ) {
-          account.purchases.push(product);
-          saveAccount();
+      if (product.purchaseMode === "subscription" || product.price == null) {
+        toast("Для этой постройки покупка доступна по подписке на Boosty. Прямая оплата на сайте для неё пока не подключена.");
+        break;
+      }
+      requireUser(async () => {
+        const client = window.msbSupabase;
+        if (!client) { toast("Не удалось подключиться к сервису покупок", true); return; }
+        try {
+          const { data: sessionData, error: sessionError } = await client.auth.getSession();
+          if (sessionError) throw sessionError;
+          if (!sessionData?.session?.user) { toast("Войдите в аккаунт, чтобы продолжить покупку", true); return; }
+          const { data, error } = await client.rpc("msb_create_store_purchase", { p_product_code: product.code || `catalog-${product.id}` });
+          if (error) throw error;
+          openModal("Заявка на покупку создана", `<div class="stack"><p>Покупка <strong>${esc(product.title)}</strong> подготовлена.</p><p class="mono small-text">Номер покупки: ${esc(String(data?.code || data || "создан"))}</p><p>Следующий шаг — создание платёжной ссылки через подключённый платёжный сервис. Оплата пока не запускается, а доступ к файлам не выдаётся.</p></div>`);
+        } catch (error) {
+          console.error("MSB store purchase:", error);
+          toast(error?.message?.includes("msb_create_store_purchase") ? "Сначала примените миграцию store-purchases-setup.sql в Supabase." : (error.message || "Не удалось создать покупку"), true);
         }
-
-        dashboardTab = "purchases";
-        go("profile");
-
-        toast("Товар добавлен в покупки");
       });
-
       break;
     }
 
