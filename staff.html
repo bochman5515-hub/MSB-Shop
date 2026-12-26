@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d">
-<title>Команда — MS Builders</title>
+<title>Управление — MS Builders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link
     href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@1,700;1,900&family=Pixelify+Sans:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Oxanium:wght@500;600;700;800&display=swap"
@@ -12788,6 +12788,157 @@ body:has(#adminChatTree) .item{padding:14px 16px}
   body:has(#adminChatTree) .chathead{position:static}
   body:has(#adminChatTree) .messages{height:52vh;min-height:320px}
 }
+
+/* ===== ЧАТЫ: одно окно для игроков и команды (классы cx-) ===== */
+body:has(.cx){overflow-x:hidden}
+.cx-wrap{width:min(calc(100% - 48px),1500px);margin:calc(var(--cx-top,84px) + 18px) auto 18px!important}
+.site-header .navigation .nav-link.active{background:var(--yellow)!important;color:var(--black)!important}
+.cx{--support:var(--blue);--builder:var(--purple);--order:var(--orange);display:grid;grid-template-columns:380px minmax(0,1fr);height:calc(100dvh - var(--cx-top,84px) - 40px);min-height:480px;background:var(--panel);border:3px solid var(--black);box-shadow:var(--shadow)}
+.cx p{margin:0}
+.cx-side{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:3px solid var(--black)}
+.cx-side-top{display:grid;gap:12px;padding:18px;border-bottom:2px solid var(--black)}
+.cx-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cx-title{margin:0;font:700 20px/1.2 var(--display);letter-spacing:-.02em;color:var(--white)}
+.cx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 15px;background:var(--panel-light);color:var(--white);border:2px solid var(--black);box-shadow:var(--shadow-sm);font:800 13px/1.2 var(--body);text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.cx-btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--black)}
+.cx-btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
+.cx-btn:disabled{opacity:.5;cursor:default}
+.cx-btn.primary{background:var(--yellow);color:var(--black)}
+.cx-btn.danger{color:var(--red)}
+.cx-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border:2px solid var(--black)}
+.cx-seg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:6px 8px;color:var(--muted);font:800 13px var(--body)}
+.cx-seg button[aria-pressed=true]{background:var(--yellow);color:var(--black)}
+.cx-chips{display:flex;flex-wrap:wrap;gap:7px}
+.cx-chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:5px 11px;background:var(--panel-light);border:2px solid var(--black);color:var(--muted);font:700 12.5px var(--body)}
+.cx-chip:hover{color:var(--white)}
+.cx-chip[aria-pressed=true]{color:var(--white);box-shadow:inset 0 -3px 0 var(--c,var(--yellow))}
+.cx-dot{width:10px;height:10px;flex:none;background:var(--c)}
+.cx-count{min-width:20px;padding:1px 5px;background:var(--yellow);color:var(--black);font:800 11px/17px var(--mono);text-align:center}
+.cx-seg button[aria-pressed=true] .cx-count{background:var(--black);color:var(--yellow)}
+.cx input.cx-search{width:100%;min-height:44px;padding:9px 13px;background:var(--bg);color:var(--white);border:2px solid var(--line);box-shadow:none;font:500 14px var(--body)}
+.cx-find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.cx-find .cx-chip{min-height:44px}
+.cx-list{flex:1;min-height:0;overflow-y:auto}
+.cx-row{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;width:100%;padding:13px 18px;text-align:left;border-bottom:1px solid var(--line);color:var(--white)}
+.cx-row:hover{background:var(--panel-light)}
+.cx-row[aria-current=true]{background:var(--panel-light);box-shadow:inset 5px 0 0 var(--yellow)}
+.cx-ava{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none;background:var(--bg);color:var(--c,var(--yellow));border:2px solid var(--black);font:800 13px var(--mono)}
+.cx-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cx-row-main{display:grid;gap:3px;min-width:0}
+.cx-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.cx-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 14.5px/1.35 var(--body)}
+.cx-time{flex:none;color:var(--muted);font:500 11px var(--mono)}
+.cx-prev{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font:500 13px/1.45 var(--body)}
+.cx-row.unread .cx-prev{color:var(--white);font-weight:700}
+.cx-meta{display:flex;align-items:center;gap:7px;margin-top:2px;color:var(--muted);font:600 11.5px/1.4 var(--body)}
+.cx-wait{color:var(--yellow);font-weight:800}
+.cx-new{width:10px;height:10px;flex:none;align-self:center;background:var(--yellow)}
+.cx-empty{display:grid;gap:8px;padding:28px 20px;color:var(--muted);font:500 14px/1.6 var(--body)}
+.cx-empty b{color:var(--white);font-size:15px}
+.cx-side-foot{padding:12px 18px;border-top:2px solid var(--black)}
+.cx-side-foot .cx-btn{width:100%}
+
+.cx-main{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}
+.cx-pane{display:flex;flex-direction:column;flex:1;min-height:0}
+.cx-head{display:flex;align-items:center;gap:13px;padding:14px 20px;border-bottom:2px solid var(--black)}
+.cx-head-text{flex:1;min-width:0}
+.cx-head-text h2{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 17px/1.35 var(--body);color:var(--white)}
+.cx-head-text .cx-meta{font-size:12.5px;flex-wrap:wrap}
+.cx-back{display:none;width:44px;padding:0;flex:none}
+.cx-menu{position:relative;background:none;border:0;box-shadow:none}
+.cx-menu summary{width:44px;padding:0;justify-content:center;list-style:none}
+.cx-menu summary::-webkit-details-marker{display:none}
+.cx-menu summary::after,.cx-menu summary::before{content:none!important}
+.cx-menu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;gap:8px;width:250px;padding:10px;background:var(--panel);border:3px solid var(--black);box-shadow:var(--shadow)}
+.cx-order{padding:14px 20px;background:var(--panel-light);border-bottom:2px solid var(--black)}
+.cx-order-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.cx-price{flex:1 1 100%;display:grid;gap:8px;font:600 13px/1.5 var(--body);color:var(--white)}
+.cx-price input{width:100%;accent-color:var(--yellow)}
+.cx-price output{font:800 17px var(--body);color:var(--yellow)}
+.cx-note{color:var(--muted);font:500 13px/1.5 var(--body)}
+.cx-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;padding:18px 20px;background:var(--bg)}
+.cx-day{align-self:center;margin:14px 0 8px;padding:4px 11px;background:var(--panel);color:var(--muted);font:600 11.5px var(--body)}
+.cx-msg{position:relative;align-self:flex-start;max-width:min(78%,680px);margin-top:10px;padding:10px 14px;background:var(--panel-light);border:2px solid var(--black);color:var(--white)}
+.cx-msg.same{margin-top:0}
+.cx-msg.mine{align-self:flex-end;background:color-mix(in srgb,var(--yellow) 22%,var(--panel));}
+.cx-who{display:flex;flex-wrap:wrap;gap:4px 9px;margin-bottom:4px;font:800 12.5px/1.4 var(--body);color:var(--yellow)}
+.cx-who span{color:var(--muted);font-weight:600}
+.cx-text{white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.6 var(--body)}
+.cx-msg-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:4px}
+.cx-stamp{color:var(--muted);font:500 11px var(--mono)}
+.cx-files{display:grid;gap:8px;margin-top:8px}
+.cx-files img{max-width:min(340px,100%);max-height:260px;object-fit:contain;border:2px solid var(--black);background:var(--bg);cursor:zoom-in}
+.cx-file{justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+.cx-del{padding:2px 0;color:var(--red);font:700 12px var(--body);opacity:0}
+.cx-msg:hover .cx-del,.cx-del:focus-visible{opacity:1}
+@media(hover:none){.cx-del{opacity:1}}
+.cx-jump{position:absolute;left:50%;bottom:12px;z-index:5;transform:translateX(-50%)}
+.cx-jump:hover:not(:disabled){transform:translateX(-50%)}
+.cx-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.cx-form{display:grid;gap:10px;padding:14px 20px;border-top:2px solid var(--black)}
+.cx-form-row{display:flex;align-items:flex-end;gap:10px}
+.cx-form-row .cx-btn{min-height:48px}
+.cx .cx-form textarea{flex:1;min-width:0;min-height:48px;height:48px;max-height:170px;resize:none;padding:11px 14px;background:var(--bg);color:var(--white);border:2px solid var(--line);box-shadow:none;font:500 15px/1.5 var(--body)}
+.cx .cx-form textarea:focus,.cx input.cx-search:focus{border-color:var(--yellow);outline:none}
+.cx-attach{width:48px;padding:0}
+.cx-picked{display:flex;align-items:center;gap:10px;justify-self:start;max-width:100%;padding:6px 8px 6px 12px;background:var(--panel-light);border:2px solid var(--black);font:600 13px var(--body);overflow-wrap:anywhere}
+.cx-picked button{padding:6px 8px;color:var(--red);font:800 13px var(--body)}
+.cx-closed{padding:18px 20px;border-top:2px solid var(--black);color:var(--muted);font:600 14px/1.5 var(--body)}
+.cx-main.drop::after{content:"Отпустите файл, чтобы прикрепить";position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent);border:3px dashed var(--yellow);color:var(--yellow);font:800 18px var(--body)}
+.cx-start{flex:1;overflow-y:auto;display:grid;align-content:center;justify-items:center;gap:22px;padding:28px 24px}
+.cx-start-head{display:grid;gap:8px;max-width:620px;width:100%}
+.cx-start h2{margin:0;font:700 clamp(20px,2.2vw,28px)/1.25 var(--display);letter-spacing:-.02em;color:var(--white)}
+.cx-start-head p{color:var(--muted);font:500 15px/1.6 var(--body)}
+.cx-topics{display:grid;gap:12px;width:100%;max-width:620px}
+.cx-topic{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:16px;padding:18px 20px;text-align:left;background:var(--panel-light);border:2px solid var(--black);box-shadow:var(--shadow-sm);color:var(--white);transition:transform .12s,box-shadow .12s}
+.cx-topic:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--black)}
+.cx-topic i{width:14px;height:100%;min-height:42px;background:var(--c)}
+.cx-topic b{display:block;font:800 16px/1.35 var(--body)}
+.cx-topic small{display:block;margin-top:3px;color:var(--muted);font:500 13.5px/1.5 var(--body)}
+.cx-topic em{color:var(--yellow);font:800 13px var(--body)}
+.cx-toast{position:fixed;left:50%;top:calc(var(--cx-top,84px) + 14px);z-index:400;max-width:min(560px,calc(100% - 32px));padding:14px 18px;transform:translateX(-50%);background:var(--panel-light);color:var(--white);border:3px solid var(--black);border-left:8px solid var(--yellow);box-shadow:var(--shadow);font:600 14px/1.5 var(--body)}
+.cx-toast.error{border-left-color:var(--red)}
+.cx :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.cx [hidden],.cx-toast[hidden]{display:none!important}
+.cx button.primary svg,.cx svg{display:block}
+@media(max-width:1100px){.cx{grid-template-columns:320px minmax(0,1fr)}}
+@media(max-width:850px){
+  .cx-wrap{width:100%;margin:var(--cx-top,84px) 0 0!important}
+  .cx{grid-template-columns:minmax(0,1fr);height:calc(100dvh - var(--cx-top,130px));min-height:420px;border-width:3px 0 0;box-shadow:none}
+  .cx-side{border-right:0}
+  .cx[data-view=list] .cx-main,.cx[data-view=chat] .cx-side{display:none}
+  .cx-back{display:inline-flex}
+  .cx-head,.cx-order,.cx-form,.cx-closed{padding-left:14px;padding-right:14px}
+  .cx-msgs{padding:14px}
+  .cx-msg{max-width:90%}
+  .cx-start{align-content:start}
+  .foot{display:none}
+}
+@media(max-width:480px){.cx-send-label{display:none}}
+
+/* ===== УПРАВЛЕНИЕ: роли и заказы (классы ad-) ===== */
+main.wrap{margin-top:calc(var(--cx-top,84px) + 36px)!important}
+.ad{display:grid;grid-template-columns:minmax(320px,460px) minmax(0,1fr);gap:24px;align-items:start}
+.ad-panel{display:grid;gap:16px;padding:24px;background:var(--panel);border:3px solid var(--black);box-shadow:var(--shadow);min-width:0}
+.ad-panel h2{margin:0;font:700 18px/1.3 var(--display);letter-spacing:-.02em;color:var(--white)}
+.ad-panel p{margin:0;color:var(--muted);font:500 14px/1.6 var(--body)}
+.ad-row{display:flex;gap:10px}
+.ad input:not([type=checkbox]){width:100%;min-height:46px;padding:10px 13px;background:var(--bg);color:var(--white);border:2px solid var(--line);box-shadow:none;font:500 14px var(--body)}
+.ad-list{display:grid;gap:10px}
+.ad-list.scroll{max-height:calc(100dvh - 330px);min-height:240px;overflow:auto;padding-right:4px}
+.ad-item{display:grid;gap:5px;width:100%;padding:14px 16px;text-align:left;background:var(--panel-light);border:2px solid var(--black);color:var(--white)}
+button.ad-item:hover{border-color:var(--yellow)}
+.ad-item b{font:800 15px/1.4 var(--body);overflow-wrap:anywhere}
+.ad-item small{color:var(--muted);font:500 13px/1.5 var(--body)}
+.ad-order{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
+.ad-order>div{display:grid;gap:4px;min-width:0}
+.ad-actions{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:8px!important}
+.ad-edit{gap:12px;border-color:var(--yellow)}
+.ad-check{display:grid;grid-template-columns:20px 1fr;gap:3px 11px;align-items:center;padding:10px 12px;background:var(--panel);cursor:pointer;font:800 14px/1.4 var(--body)}
+.ad-check input{width:20px;height:20px;margin:0;accent-color:var(--yellow)}
+.ad-check small{grid-column:2}
+@media(max-width:950px){.ad{grid-template-columns:minmax(0,1fr)}.ad-list.scroll{max-height:none}}
+@media(max-width:560px){.ad-order{grid-template-columns:1fr}.ad-actions{justify-content:flex-start}}
 </style>
 <script>
 (function(){
@@ -12824,163 +12975,105 @@ body:has(#adminChatTree) .item{padding:14px 16px}
 
 <main class="wrap">
   <div class="page-head">
-    <div>
-      <span class="eyebrow">STAFF / PANEL</span>
-      <h1 class="title">Панель команды</h1>
-      <p class="muted">Обращения игроков и управление доступом сотрудников.</p>
-    </div>
-    <div class="head-actions">
-      <a class="btn" href="chat.html">Мои обращения</a>
-    </div>
+    <div><h1 class="title">Управление</h1><p class="muted">Роли участников и заказы. Переписка с игроками теперь на странице «Чаты».</p></div>
+    <a class="cx-btn primary" href="chat.html">Открыть чаты</a>
   </div>
-
-  <div id="notice" class="notice status" role="status" aria-live="polite">Проверяем права доступа…</div>
-
-  <div class="layout">
-    <aside class="panel">
-      <div class="panel-title">Входящие обращения</div>
-      <p class="muted small">Выберите категорию. Вы видите только те обращения, которые относятся к вашей роли.</p>
-      <div class="tabs" id="filters" aria-label="Категории обращений"></div>
-      <div id="adminChatTree" class="rolebox hidden">
-        <div class="panel-title">Дерево обращений</div>
-        <div class="tabs" id="statusFilters" aria-label="Статусы обращений"></div>
-        <p class="muted small">Администратор видит активные и закрытые обращения всех категорий.</p>
-      </div>
-      <div class="list" id="list" data-empty="В этой категории пока нет обращений."></div>
-
-      <div id="adminOrdersBox" class="rolebox hidden">
-        <div class="panel-title">Управление заказами</div>
-        <p class="muted small">Администратор может удалить любой заказ вместе с чатом и вложениями. Действие необратимо.</p>
-        <button class="btn" id="reloadAdminOrders" type="button">Обновить заказы</button>
-        <div id="adminOrdersList" class="list" data-empty="Заказов пока нет."></div>
-      </div>
-
-      <div id="adminBox" class="rolebox hidden">
-        <div class="panel-title">Управление ролями</div>
-        <p class="muted small">Только администратор может выдавать и отзывать роли. Сначала найдите игрока, затем отметьте нужные роли.</p>
-        <label class="field-label" for="userSearch">Ник или имя игрока</label>
-        <div class="search-row">
-          <input id="userSearch" placeholder="Например, bochman5515">
-          <button class="btn" id="findUser">Найти</button>
-        </div>
-        <div id="userResults" class="list" data-empty="Здесь появятся найденные игроки."></div>
-      </div>
-    </aside>
-
-    <section class="panel">
-      <div class="chathead">
-        <div>
-          <b id="chatTitle">Выберите обращение</b>
-          <div class="muted small" id="chatMeta">Откройте обращение слева, чтобы прочитать переписку.</div>
-        </div>
-        <div class="head-actions">
-          <button class="btn" id="toggleConversationStatus" type="button" hidden>Закрыть обращение</button>
-          <button class="btn danger hidden" id="deleteConversation" type="button">Удалить обращение</button>
-          <button class="btn small" id="reload">Обновить</button>
-        </div>
-      </div>
-      <div class="messages" id="messages" data-empty="Сообщений пока нет. Выберите обращение слева."></div>
-      <form class="composer hidden" id="composer">
-        <textarea id="body" maxlength="4000" placeholder="Ответить игроку…"></textarea>
-        <input id="fileInput" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,.zip,.7z,.rar,.schem,.schematic,.litematic">
-        <button class="btn" type="button" id="attach">Прикрепить файл</button>
-        <span id="fileName" class="muted">Файл не выбран</span>
-        <button class="btn primary" id="send">Ответить</button>
-      </form>
+  <div class="ad" id="panel" hidden>
+    <section class="ad-panel">
+      <h2>Роли</h2><p>Найдите игрока по нику и отметьте нужные роли.</p>
+      <form class="ad-row" id="findForm"><input id="userSearch" type="search" placeholder="Ник или имя" aria-label="Ник или имя игрока"><button class="cx-btn" type="submit">Найти</button></form>
+      <div class="ad-list" id="userResults"></div>
+    </section>
+    <section class="ad-panel">
+      <h2>Заказы</h2>
+      <div class="ad-row"><input id="orderSearch" type="search" placeholder="Номер, название или ник" aria-label="Поиск по заказам"><button class="cx-btn" id="reloadOrders" type="button">Обновить</button></div>
+      <div class="ad-list scroll" id="orders"></div>
     </section>
   </div>
   <div class="foot"><a href="index.html">← MS Builders — главная</a></div>
 </main>
-
-<div class="msb-lightbox" id="msbLightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения"><div class="msb-lightbox-name" id="msbLightboxName"></div><button class="msb-lightbox-close" id="msbLightboxClose" type="button" aria-label="Закрыть">✕</button><img id="msbLightboxImage" alt="Полноэкранный просмотр"></div>
+<div class="cx-toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
 <script>
 (async()=>{
-const $=id=>document.getElementById(id),db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
-window.msbSupabase=db;
-const roleNames={admin:"Администратор",support:"Поддержка",manager:"Менеджер заказов",architect:"Архитектор",builder:"Билдер"};
-function note(s){$("notice").textContent=s}
-function openImageFullscreen(src,name){const box=$("msbLightbox"),img=$("msbLightboxImage");$("msbLightboxName").textContent=name||"";img.src=src;box.classList.add("open");document.body.style.overflow="hidden"}
-function closeImageFullscreen(){const box=$("msbLightbox");box.classList.remove("open");$("msbLightboxImage").removeAttribute("src");document.body.style.overflow=""}
-$("msbLightboxClose").onclick=closeImageFullscreen;$("msbLightbox").addEventListener("click",e=>{if(e.target.id==="msbLightbox")closeImageFullscreen()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeImageFullscreen()});
-if(!db){note("Supabase не подключён.");return}
+const $=id=>document.getElementById(id);
+let toastTimer;
+function toast(text,type=""){const t=$("toast");t.textContent=text;t.className="cx-toast "+type;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},type==="error"?9000:5000)}
+const fail=e=>toast(e?.message||String(e),"error");
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+const db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);window.msbSupabase=db;
+if(!db){toast("Не удалось подключиться. Обновите страницу.","error");return}
 const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
-const uid=session.user.id,catNames={support:"Поддержка",order:"Заказ постройки",builder:"Заявка билдера"},allowed={support:["admin","support"],order:["admin","manager"],builder:["admin","architect"]};
+const uid=session.user.id;
 $("headerAccountName").textContent=session.user.user_metadata?.username||session.user.email?.split("@")[0]||"Профиль";$("headerAvatar").textContent=$("headerAccountName").textContent.slice(0,2).toUpperCase();
-const {data:rr,error:re}=await db.from("msb_staff_roles").select("role").eq("user_id",uid);
-if(re){note("Не найдена таблица ролей. Выполните chats-setup.sql: "+re.message);return}
-const roles=(rr||[]).map(x=>x.role);if(!roles.length){note("У вас нет доступа к панели сотрудников.");return}
-const admin=roles.includes("admin");if(admin){$("adminBox").classList.remove("hidden");$("adminChatTree").classList.remove("hidden");}
-if(admin)$("deleteConversation").classList.remove("hidden");
-if(admin){$("adminOrdersBox").classList.remove("hidden");$("deleteConversation").textContent="Удалить обращение";}
-note("Ваши роли: "+roles.map(r=>roleNames[r]||r).join(", "));
-let category=roles.includes("admin")?"support":roles.includes("support")?"support":roles.includes("manager")?"order":"builder",active=null,statusFilter="all";
-function permitted(c){return allowed[c].some(r=>roles.includes(r))}
-function renderFilters(){$("filters").innerHTML="";Object.keys(catNames).filter(permitted).forEach(c=>{const b=document.createElement("button");b.className="tab"+(c===category?" active":"");b.textContent=catNames[c];b.onclick=()=>{category=c;active=null;renderFilters();loadList()};$("filters").append(b)})}
-async function renderStatusFilters(){
- if(!admin)return;const box=$("statusFilters");box.innerHTML="";
- [["all","Все"],["open","Активные"],["closed","Закрытые"]].forEach(([value,label])=>{const b=document.createElement("button");b.className="tab"+(statusFilter===value?" active":"");b.type="button";b.textContent=label;b.onclick=()=>{statusFilter=value;renderStatusFilters();loadList()};box.append(b)});
-}
-async function loadList(){
- let query=db.from("chat_conversations").select("id,user_id,category,status,updated_at,subject").order("updated_at",{ascending:false});
- if(!admin)query=query.eq("category",category);else if(category)query=query.eq("category",category);
- if(admin&&statusFilter!=="all")query=query.eq("status",statusFilter);
- const {data,error}=await query;
- if(error){note(error.message);return}
- const ids=[...new Set((data||[]).map(c=>c.user_id))];
- const {data:ps}=ids.length?await db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):{data:[]};
- const pm=new Map((ps||[]).map(p=>[p.id,p]));
- $("list").innerHTML="";
- (data||[]).forEach(c=>{const p=pm.get(c.user_id)||{},b=document.createElement("button");b.className="item"+(active?.id===c.id?" active":"");const title=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");b.innerHTML=`<div class="person"><img class="ava" alt=""><div><b></b><small>${c.status==="open"?"Активно":"Закрыто"} · ${catNames[c.category]||c.category} · ${new Date(c.updated_at).toLocaleString("ru-RU")}</small></div></div>`;b.querySelector("b").textContent=title;const av=b.querySelector("img");if(p.avatar_path)av.src=window.MSBFiles.url(p.avatar_path);else av.src="";b.onclick=()=>open(c,p);$("list").append(b)});
+document.documentElement.style.setProperty("--cx-top",document.querySelector(".site-header").offsetHeight+"px");
+const {data:mine,error:roleError}=await db.from("msb_staff_roles").select("role").eq("user_id",uid);
+if(roleError){fail(roleError);return}
+if(!(mine||[]).some(r=>r.role==="admin")){location.replace("chat.html");return} // остальным сотрудникам нужны только чаты
+$("panel").hidden=false;
+const nameOf=p=>(p?.display_name||"Игрок")+(p?.username?" · @"+p.username:"");
+
+// ---------- роли ----------
+const ROLES=[["support","Поддержка","Видит обращения в поддержку"],["manager","Менеджер заказов","Видит чаты по заказам"],["architect","Архитектор","Видит заявки в билдеры и свободные заказы студии"],["builder","Билдер","Может брать заказы, виден в каталоге"]];
+$("findForm").onsubmit=async e=>{
+  e.preventDefault();const term=$("userSearch").value.trim().replace(/[,()%*\\]/g,"");if(!term)return;
+  const {data,error}=await db.from("profiles").select("id,display_name,username").or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).limit(10);
+  if(error)return fail(error);
+  $("userResults").replaceChildren(...(data||[]).map(p=>{const b=el("button","ad-item");b.type="button";b.append(el("b","",nameOf(p)),el("small","","Изменить роли"));b.onclick=()=>editRoles(p,b).catch(fail);return b}));
+  if(!data?.length)$("userResults").append(el("p","","Игрок не найден. Проверьте ник или имя."));
+};
+async function editRoles(p,button){
+  const [{data:current,error},{data:profile}]=await Promise.all([db.from("msb_staff_roles").select("role").eq("user_id",p.id),db.from("profiles").select("builder_budget").eq("id",p.id).maybeSingle()]);
+  if(error)throw error;
+  const set=new Set((current||[]).map(x=>x.role)),card=el("div","ad-item ad-edit"),checks={};card.append(el("b","",nameOf(p)));
+  if(set.has("admin"))card.append(el("small","","Это администратор: он видит все чаты независимо от отметок ниже."));
+  ROLES.forEach(([key,name,hint])=>{const l=el("label","ad-check"),i=el("input");i.type="checkbox";i.checked=set.has(key);checks[key]=i;l.append(i,document.createTextNode(name),el("small","",hint));card.append(l)});
+  const budgetLabel=el("label","","Цена услуг билдера от, ₽"),budget=el("input");budget.type="number";budget.min="1";budget.step="100";budget.placeholder="Например, 5000";if(profile?.builder_budget)budget.value=profile.builder_budget;budgetLabel.append(budget);card.append(budgetLabel);
+  const showBudget=()=>{budgetLabel.hidden=!checks.builder.checked};checks.builder.onchange=showBudget;showBudget();
+  const row=el("div","ad-row"),save=el("button","cx-btn primary","Сохранить роли"),cancel=el("button","cx-btn","Отмена");save.type=cancel.type="button";row.append(save,cancel);card.append(row);
+  cancel.onclick=()=>card.replaceWith(button);
+  save.onclick=async()=>{
+    const sum=Number(budget.value),builder=checks.builder.checked;
+    if(builder&&!(sum>0)){toast("Укажите цену услуг билдера больше 0 ₽.","error");budget.focus();return}
+    save.disabled=true;
+    try{
+      for(const [key] of ROLES){
+        if(checks[key].checked===set.has(key))continue;
+        const {error}=checks[key].checked?await db.from("msb_staff_roles").insert({user_id:p.id,role:key,granted_by:uid}):await db.from("msb_staff_roles").delete().eq("user_id",p.id).eq("role",key);
+        if(error)throw error;checks[key].checked?set.add(key):set.delete(key);
+      }
+      const {error}=await db.rpc("admin_set_builder_budget",{p_user_id:p.id,p_budget:builder?sum:null});
+      if(error)throw new Error("Роли сохранены, но цена услуг нет: "+error.message);
+      card.replaceWith(button);toast("Роли сохранены.");
+    }catch(e){fail(e)}finally{save.disabled=false}
+  };
+  button.replaceWith(card);
 }
 
-async function loadAdminOrders(){if(!admin)return;const box=$("adminOrdersList");box.innerHTML="<div class=\"muted small\">Загрузка…</div>";const {data,error}=await db.from("msb_orders").select("id,code,title,status,mode,customer_id,builder_id,conversation_id,created_at").order("created_at",{ascending:false}).limit(1000);if(error){box.textContent="Не удалось загрузить заказы: "+error.message;return}box.innerHTML="";const ids=[...new Set((data||[]).flatMap(o=>[o.customer_id,o.builder_id].filter(Boolean)))];const {data:profiles}=ids.length?await db.from("profiles").select("id,display_name,username").in("id",ids):{data:[]};const names=new Map((profiles||[]).map(p=>[p.id,p.display_name||p.username||"Участник"]));(data||[]).forEach(o=>{const row=document.createElement("div");row.className="item";const title=document.createElement("b");title.textContent=o.code+" · "+o.title;const meta=document.createElement("small");meta.textContent=(o.mode==="direct"?"Прямой":"Студия")+" · "+o.status+" · Заказчик: "+(names.get(o.customer_id)||"—")+" · Билдер: "+(names.get(o.builder_id)||"не назначен");const del=document.createElement("button");del.className="btn danger";del.type="button";del.textContent="Удалить заказ";del.style.marginTop="8px";del.onclick=async()=>{if(!confirm("Удалить заказ "+o.code+", переписку и все вложения? Это нельзя отменить."))return;del.disabled=true;try{const {data:{session}}=await db.auth.getSession();const response=await fetch("https://msbuilders-files.bochman5515.workers.dev/admin/order/"+encodeURIComponent(o.id),{method:"DELETE",headers:{Authorization:"Bearer "+session.access_token}});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Не удалось удалить заказ");note("Заказ удалён. Удалено файлов: "+(result.filesDeleted||0));await loadAdminOrders();if(active?.id===o.conversation_id){active=null;$("messages").innerHTML="";$("chatTitle").textContent="Выберите обращение";$("composer").classList.add("hidden")}await loadList()}catch(e){note(e.message)}finally{del.disabled=false}};row.append(title,meta,del);box.append(row)});if(!data?.length)box.textContent="Заказов пока нет."}
-$("reloadAdminOrders")?.addEventListener("click",loadAdminOrders);
-async function open(c,p){
- active=c;$("chatTitle").textContent=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");$("chatMeta").textContent=catNames[c.category]+" · "+(c.status==="open"?"открыто":"закрыто");$("composer").classList.toggle("hidden",c.status!=="open");if(admin){$("deleteConversation").classList.remove("hidden");$("toggleConversationStatus").hidden=false;}else{$("deleteConversation").classList.add("hidden");$("toggleConversationStatus").hidden=true;}$("toggleConversationStatus").textContent=c.status==="open"?"Закрыть обращение":"Открыть обращение";await loadMessages();
+// ---------- заказы ----------
+const STATUS={pending_builder:"Ожидает ответа билдера",studio_open:"Открыт для студии",awaiting_payment:"Ожидает оплаты",payment_reported:"Оплата на проверке",in_progress:"В работе",stage_review:"Проверка этапа заказчиком",revision:"Ожидает доработки",completed:"Завершён",rejected:"Отклонён",cancelled:"Отменён"};
+let orders=[],names=new Map();
+async function loadOrders(){
+  const {data,error}=await db.from("msb_orders").select("id,code,title,status,mode,customer_id,builder_id,conversation_id,created_at").order("created_at",{ascending:false}).limit(1000);
+  if(error){$("orders").replaceChildren(el("p","","Не удалось загрузить заказы: "+error.message));return}
+  orders=data||[];const ids=[...new Set(orders.flatMap(o=>[o.customer_id,o.builder_id]).filter(Boolean))];names=new Map();
+  for(let i=0;i<ids.length;i+=80){const {data:ps}=await db.from("profiles").select("id,display_name,username").in("id",ids.slice(i,i+80));(ps||[]).forEach(p=>names.set(p.id,p.display_name||p.username||"Участник"))}
+  drawOrders();
 }
-async function loadMessages(){
- if(!active)return;const {data,error}=await db.from("chat_messages").select("id,sender_id,body,created_at").eq("conversation_id",active.id).order("created_at");
- if(error){note(error.message);return}
- const ids=[...new Set((data||[]).map(m=>m.sender_id))],messageIds=(data||[]).map(m=>m.id);
- const [{data:ps},{data:attachments,error:attachmentError}]=await Promise.all([
-  ids.length?db.from("profiles").select("id,display_name,username,avatar_path").in("id",ids):Promise.resolve({data:[]}),
-  messageIds.length?db.from("chat_attachments").select("id,message_id,object_key,original_name,content_type,size_bytes").in("message_id",messageIds):Promise.resolve({data:[],error:null})
- ]);if(attachmentError)note("Не удалось загрузить список вложений. Выполните chat-attachments-setup.sql: "+attachmentError.message);
- const am=new Map();(attachments||[]).forEach(a=>{if(!am.has(a.message_id))am.set(a.message_id,[]);am.get(a.message_id).push(a)});const pm=new Map((ps||[]).map(p=>[p.id,p]));
- $("messages").innerHTML="";
- (data||[]).forEach(m=>{const p=pm.get(m.sender_id)||{},row=document.createElement("div");row.className="msgrow"+(m.sender_id===uid?" mine":"");const av=document.createElement("img");av.className="ava";av.alt="";if(p.avatar_path)av.src=window.MSBFiles.url(p.avatar_path);const el=document.createElement("div");el.className="msg"+(m.sender_id===uid?" mine":"");const h=document.createElement("div");h.className="msghead";h.textContent=(p.display_name||"Участник")+(p.username?" · @"+p.username:"")+(m.sender_id===uid?" · Вы":"");const b=document.createElement("div");b.className="msgbody";b.textContent=m.body;const fs=document.createElement("div");fs.style.cssText="display:grid;gap:6px;margin-top:8px";(am.get(m.id)||[]).forEach(a=>{const isImage=/^image\/(jpeg|jpg|png|webp)$/i.test(a.content_type||"") || /\.(jpe?g|png|webp)$/i.test(a.original_name||a.object_key||"");const item=document.createElement("div");item.style.cssText="display:grid;gap:6px;max-width:320px";const link=document.createElement("button");link.type="button";link.className="btn";link.style.cssText="text-align:left;overflow-wrap:anywhere";link.textContent="📎 "+a.original_name+" · "+(a.size_bytes/1024/1024).toFixed(2)+" МБ";const download=async()=>{link.disabled=true;try{const blob=await window.MSBFiles.download(a.object_key),u=URL.createObjectURL(blob),x=document.createElement("a");x.href=u;x.download=a.original_name;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(err){note(err.message)}finally{link.disabled=false}};link.onclick=download;if(isImage){const preview=document.createElement("img");preview.alt=a.original_name;preview.loading="lazy";preview.style.cssText="display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:10px;cursor:pointer;background:#17130f";preview.title="Нажмите, чтобы открыть на весь экран";item.append(preview);window.MSBFiles.download(a.object_key).then(blob=>{const u=URL.createObjectURL(blob);preview.src=u;preview.dataset.objectUrl=u;preview.onclick=()=>openImageFullscreen(u,a.original_name)}).catch(err=>{preview.alt="Не удалось загрузить изображение: "+err.message})}item.append(link);fs.append(item)});const t=document.createElement("div");t.className="msgtime";t.textContent=new Date(m.created_at).toLocaleString("ru-RU");el.append(h,b);if(fs.childElementCount)el.append(fs);el.append(t);if(admin){const actions=document.createElement("div");actions.style.cssText="display:flex;justify-content:flex-end;margin-top:8px";const remove=document.createElement("button");remove.type="button";remove.className="btn danger small";remove.textContent="Удалить сообщение";remove.onclick=async()=>{if(!confirm("Удалить это сообщение и его вложения?"))return;remove.disabled=true;try{const {data:{session}}=await db.auth.getSession();const response=await fetch("https://msbuilders-files.bochman5515.workers.dev/admin/message/"+encodeURIComponent(m.id),{method:"DELETE",headers:{Authorization:"Bearer "+session.access_token}});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Не удалось удалить сообщение");note("Сообщение удалено. Файлов: "+(result.filesDeleted||0)+(result.filesFailed?"; ошибок удаления файлов: "+result.filesFailed:""));await loadMessages();await loadList()}catch(err){note(err.message)}finally{remove.disabled=false}};actions.append(remove);el.append(actions)}if(m.sender_id===uid)row.append(el,av);else row.append(av,el);$("messages").append(row)});
- $("messages").scrollTop=$("messages").scrollHeight;
- await db.from("chat_read_states").upsert({conversation_id:active.id,user_id:uid,last_read_at:new Date().toISOString()});
+function drawOrders(){
+  const q=$("orderSearch").value.trim().toLowerCase(),list=orders.filter(o=>!q||[o.code,o.title,names.get(o.customer_id),names.get(o.builder_id)].join(" ").toLowerCase().includes(q));
+  $("orders").replaceChildren(...list.map(o=>{
+    const row=el("div","ad-item ad-order"),info=el("div"),actions=el("div","ad-actions");
+    info.append(el("b","",o.code+" · "+o.title),el("small","",(STATUS[o.status]||o.status)+" · "+(o.mode==="direct"?"прямой заказ":"заказ студии")),el("small","","Заказчик: "+(names.get(o.customer_id)||"—")+" · Билдер: "+(names.get(o.builder_id)||"не назначен")));
+    if(o.conversation_id){const a=el("a","cx-btn","Чат");a.href="chat.html?order="+encodeURIComponent(o.id);actions.append(a)}
+    const del=el("button","cx-btn danger","Удалить");del.type="button";del.onclick=async()=>{
+      if(!confirm("Удалить заказ "+o.code+", переписку и все файлы? Вернуть их будет нельзя."))return;del.disabled=true;
+      try{const {data:{session:s}}=await db.auth.getSession(),r=await fetch("https://msbuilders-files.bochman5515.workers.dev/admin/order/"+encodeURIComponent(o.id),{method:"DELETE",headers:{Authorization:"Bearer "+s.access_token}}),res=await r.json().catch(()=>({}));if(!r.ok)throw new Error(res.error||"Не удалось удалить заказ.");toast("Заказ удалён.");await loadOrders()}catch(e){fail(e)}finally{del.disabled=false}
+    };actions.append(del);row.append(info,actions);return row}));
+  if(!list.length)$("orders").append(el("p","",q?"Ничего не найдено.":"Заказов пока нет."));
 }
-$("toggleConversationStatus").onclick=async()=>{if(!admin||!active)return;const next=active.status==="open"?"closed":"open";if(!confirm(next==="closed"?"Закрыть обращение для всех участников?":"Снова открыть обращение для всех участников?"))return;const btn=$("toggleConversationStatus");btn.disabled=true;try{const {data:{session}}=await db.auth.getSession();const response=await fetch("https://msbuilders-files.bochman5515.workers.dev/admin/conversation/"+encodeURIComponent(active.id),{method:"PATCH",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({status:next})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Не удалось изменить статус");active.status=next;$("chatMeta").textContent=catNames[active.category]+" · "+(next==="open"?"открыто":"закрыто");$("composer").classList.toggle("hidden",next!=="open");btn.textContent=next==="open"?"Закрыть обращение":"Открыть обращение";await loadList();note(next==="open"?"Обращение открыто.":"Обращение закрыто.")}catch(err){note(err.message)}finally{btn.disabled=false}};
-$("deleteConversation").onclick=async()=>{if(!admin||!active)return;const ok=confirm("Удалить это обращение, всю историю сообщений и все прикреплённые файлы из R2? Это действие необратимо.");if(!ok)return;const btn=$("deleteConversation");btn.disabled=true;try{const {data:{session}}=await db.auth.getSession();const response=await fetch("https://msbuilders-files.bochman5515.workers.dev/admin/conversation/"+encodeURIComponent(active.id),{method:"DELETE",headers:{Authorization:"Bearer "+session.access_token}});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Не удалось удалить обращение.");active=null;$("chatTitle").textContent="Выберите обращение";$("chatMeta").textContent="Обращение удалено. Файлов удалено: "+(result.filesDeleted||0);$("messages").innerHTML="";$("composer").classList.add("hidden");btn.classList.add("hidden");$("toggleConversationStatus").hidden=true;await loadList();note("Обращение удалено. Файлов удалено: "+(result.filesDeleted||0)+(result.filesFailed?"; ошибок удаления файлов: "+result.filesFailed:""))}catch(err){note(err.message)}finally{btn.disabled=false}};
-const fileInput=$("fileInput");$("attach").onclick=()=>fileInput.click();fileInput.onchange=()=>$("fileName").textContent=fileInput.files[0]?.name||"Файл не выбран";
-$("composer").onsubmit=async e=>{e.preventDefault();if(!active)return;const text=$("body").value.trim(),file=fileInput.files[0];if(!text&&!file){note("Введите сообщение или выберите файл.");return}if(file){const archive=/\.(zip|7z|rar|schem|schematic|litematic)$/i.test(file.name),limit=archive?30*1024*1024:5*1024*1024;if(file.size>limit){note(`Размер файла превышает лимит ${archive?30:5} МБ.`);return}}
- $("send").disabled=true;$("attach").disabled=true;try{let uploaded=null;if(file){const archive=/\.(zip|7z|rar|schem|schematic|litematic)$/i.test(file.name);uploaded=await window.MSBFiles.upload(file,archive?"archive":"attachment",active.id)}const {data:message,error}=await db.from("chat_messages").insert({conversation_id:active.id,sender_id:uid,body:text||(file?`Файл: ${file.name}`:"")}).select("id").single();if(error)throw error;if(uploaded){const {error:metaError}=await db.from("chat_attachments").insert({message_id:message.id,conversation_id:active.id,uploaded_by:uid,object_key:uploaded.key,original_name:file.name,content_type:file.type||"application/octet-stream",size_bytes:file.size,kind:uploaded.kind});if(metaError)throw new Error("Файл загружен, но запись вложения не сохранена: "+metaError.message)}$("body").value="";fileInput.value="";$("fileName").textContent="Файл не выбран";await loadMessages();await loadList()}catch(err){note(err.message||String(err))}finally{$("send").disabled=false;$("attach").disabled=false}};
-$("reload").onclick=async()=>{await loadList();await loadMessages()};
-renderFilters();await renderStatusFilters();await loadList();if(admin)await loadAdminOrders();setInterval(async()=>{await loadList();await loadMessages()},12000);
-if(admin){
- $("findUser").onclick=async()=>{const term=$("userSearch").value.trim();if(!term)return;const {data,error}=await db.from("profiles").select("id,display_name,username").or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).limit(10);const box=$("userResults");box.innerHTML="";if(error){note(error.message);return}
- (data||[]).forEach(p=>{const b=document.createElement("button");b.className="item";b.innerHTML="<b></b><small>Нажмите, чтобы изменить роли</small>";b.querySelector("b").textContent=(p.display_name||"Игрок")+(p.username?" · @"+p.username:"");b.onclick=()=>manageRoles(p);box.append(b)});
- if(!data?.length)box.textContent="Игрок не найден. Проверьте ник или имя.";
- };
- async function manageRoles(p){
-  const {data:current}=await db.from("msb_staff_roles").select("role").eq("user_id",p.id),set=new Set((current||[]).map(x=>x.role));
-  const rolesAll=["support","manager","architect","builder"];const box=document.createElement("div");box.className="item role-edit";const heading=document.createElement("b");heading.textContent="Роли: "+(p.display_name||"Игрок");box.append(heading);
-  const checks=document.createElement("div");checks.className="role-checks";
-  rolesAll.forEach(r=>{const l=document.createElement("label");const c=document.createElement("input");c.type="checkbox";c.checked=set.has(r);c.dataset.role=r;l.append(c,document.createTextNode(roleNames[r]||r));checks.append(l)});
-  const budgetLabel=document.createElement("label");budgetLabel.className="field-label";budgetLabel.textContent="Бюджет билдера, ₽";
-  const budgetInput=document.createElement("input");budgetInput.type="number";budgetInput.min="1";budgetInput.step="100";budgetInput.placeholder="Например, 5000";
-  const {data:profileData}=await db.from("profiles").select("builder_budget").eq("id",p.id).maybeSingle();
-  if(profileData?.builder_budget)budgetInput.value=profileData.builder_budget;
-  budgetLabel.append(budgetInput);
-  const budgetHint=document.createElement("div");budgetHint.className="role-hint";budgetHint.textContent="Укажите стартовую стоимость услуг. Она будет показана в каталоге строителей.";
-  box.append(budgetLabel,budgetHint);
-  const save=document.createElement("button");save.className="btn primary";save.textContent="Сохранить роли";const hint=document.createElement("div");hint.className="role-hint";hint.textContent="Отмеченные роли будут выданы, снятые — отозваны.";box.append(hint);save.onclick=async()=>{save.disabled=true;const builderChecked=checks.querySelector('[data-role="builder"]').checked;const budget=Number(budgetInput.value);if(builderChecked&&(!Number.isFinite(budget)||budget<=0)){note("Для выдачи роли билдера укажите бюджет больше 0 ₽.");save.disabled=false;budgetInput.focus();return}for(const r of rolesAll){const c=checks.querySelector(`[data-role="${r}"]`);if(c.checked&&!set.has(r)){const {error}=await db.from("msb_staff_roles").insert({user_id:p.id,role:r,granted_by:uid});if(error){note(error.message);save.disabled=false;return}}else if(!c.checked&&set.has(r)){const {error}=await db.from("msb_staff_roles").delete().eq("user_id",p.id).eq("role",r);if(error){note(error.message);save.disabled=false;return}}}const {error:budgetError}=await db.rpc("admin_set_builder_budget",{p_user_id:p.id,p_budget:builderChecked?budget:null});if(budgetError){note("Роли сохранены, но бюджет не обновлён: "+budgetError.message);save.disabled=false;return}note("Роли и бюджет обновлены.");save.disabled=false;box.remove()};
-  box.append(checks,save);$("userResults").prepend(box);
- }
-}
+$("orderSearch").oninput=drawOrders;$("reloadOrders").onclick=()=>loadOrders().catch(fail);
+await loadOrders();
 })();
 </script>
 <script>

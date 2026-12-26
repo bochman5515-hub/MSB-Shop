@@ -16684,6 +16684,9 @@ html[data-theme="retro"]{--m-gold:#ffdb51;--m-gold-light:#ffe98a;--m-gold-deep:#
 .portfolio-thumb.over{outline:3px solid var(--yellow);outline-offset:3px}
 .skin-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
 .skin-row label.btn{margin:0!important}
+#notice.show{position:fixed;left:50%;bottom:26px;z-index:400;width:max-content;max-width:min(560px,calc(100% - 32px));margin:0;padding:14px 18px;transform:translateX(-50%);background:var(--panel-light);color:var(--white);border:3px solid var(--black);border-left:8px solid var(--yellow);border-radius:0;box-shadow:var(--shadow);font:600 14px/1.5 var(--body)}
+#notice.show.error{border-left-color:var(--red)}
+.styles-off{padding:14px 16px;border-left:8px solid var(--red);background:var(--panel-light);color:var(--white);font:600 14px/1.6 var(--body)}
 
 #settingsPanel .settings-tabs{margin:0 0 24px}
 #settingsPanel .style-option{display:flex;margin:0;padding:12px;font:500 14px/1.5 var(--body)!important;color:var(--white)!important}
@@ -16979,6 +16982,7 @@ body:has(#adminChatTree) .item{padding:14px 16px}
         </section>
         <section class="settings-pane" data-pane="styles" role="tabpanel" hidden>
           <div class="styles-head"><div><h3 class="section-title">Стиль ID-карточки</h3><p class="hint">Стили открываются за достижения на аккаунте. Выбранный стиль сохраняется сразу и виден на вашей публичной странице.</p></div><button type="button" class="btn styles-reset" id="styleReset">Базовый вид</button></div>
+          <p class="styles-off" id="stylesOff" hidden>Стили временно недоступны: администратору нужно выполнить profile-styles-skin-setup.sql в Supabase.</p>
           <div class="styles-grid" id="stylesGrid" role="radiogroup" aria-label="Стиль карточки"></div>
         </section>
         <section class="settings-pane" data-pane="portfolio" role="tabpanel" hidden>
@@ -17018,7 +17022,7 @@ body:has(#adminChatTree) .item{padding:14px 16px}
 <script>
 (async()=>{
 const $=id=>document.getElementById(id), notice=$("notice"), loading=$("loading"), app=$("app");
-function message(s,type="success"){notice.textContent=s;notice.className="notice show "+type}
+let noticeTimer;function message(s,type="success"){notice.textContent=s;notice.className="notice show "+type;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice.className="notice"},type==="error"?10000:5000)}
 if(!window.MSB_SUPABASE?.url||!window.MSB_SUPABASE?.anonKey||!window.supabase?.createClient){loading.hidden=true;message("Не удалось подключить Supabase. Проверьте supabase-config.js и загрузку библиотеки.","error");return}
 const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
 
@@ -17523,11 +17527,11 @@ function applyCardStyle(){
 }
 function renderStyles(){
   applyCardStyle();
-  const current=currentStyle();$("styleReset").disabled=current==="base";
+  const current=currentStyle(),off=!!profile&&!("card_style" in profile);$("stylesOff").hidden=!off;$("styleReset").disabled=off||current==="base";
   $("stylesGrid").innerHTML=CARD_STYLES.map(st=>{
     const open=styleUnlocked(st),value=Math.min(st.value(),st.need);
     const progress=st.need>1?`<span>${value.toLocaleString("ru-RU")} / ${st.need.toLocaleString("ru-RU")}${st.unit?" "+st.unit:""}</span><span class="style-unlock-bar"><i style="width:${Math.round(value/st.need*100)}%"></i></span>`:"";
-    return `<label class="style-option${open?"":" locked"}"><input class="style-radio" type="radio" name="cardStyle" value="${st.key}"${current===st.key?" checked":""}${open?"":" disabled"}>
+    return `<label class="style-option${open?"":" locked"}"><input class="style-radio" type="radio" name="cardStyle" value="${st.key}"${current===st.key?" checked":""}${open&&!off?"":" disabled"}>
       <span class="style-mini style-mini-${st.key}" aria-hidden="true"><span class="style-mini-avatar"></span><span class="style-mini-info"><b class="style-mini-nick">${st.sample}</b><i class="style-mini-line"></i><i class="style-mini-line short"></i></span><span class="style-mini-chip"></span></span>
       <span class="style-meta"><strong>${st.name}</strong><small>${st.desc}</small></span>
       ${open?`<span class="style-check">${SVG_CHECK}</span>`:`<span class="style-lock">${SVG_LOCK}</span><span class="style-unlock"><span>${st.hint}</span>${progress}</span>`}</label>`;
