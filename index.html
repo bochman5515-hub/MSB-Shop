@@ -142,7 +142,7 @@
 
           <a href="#builders">Строители</a>
           <a href="#shop">Магазин</a>
-          <a href="#portfolio">Портфолио</a>
+          <a href="tops.html">Топы</a>
           <a href="#about">О студии</a>
 
         </div>
@@ -298,6 +298,18 @@ const pages = [
   ["builders", "Строители"],
   ["shop", "Магазин"],
   ["portfolio", "Портфолио"],
+  ["server", "Сервер"],
+  ["chats", "Чаты"],
+  ["about", "О нас"]
+];
+
+// Пункты верхнего меню: «Портфолио» убрано из навигации (страница пока остаётся доступной по #portfolio),
+// вместо него — «Топы» (отдельная страница tops.html).
+const navItems = [
+  ["home", "Главная"],
+  ["builders", "Строители"],
+  ["shop", "Магазин"],
+  ["tops", "Топы"],
   ["server", "Сервер"],
   ["chats", "Чаты"],
   ["about", "О нас"]
@@ -1379,9 +1391,10 @@ function renderHeader() {
   if (nav.querySelectorAll(".nav-link").length !== pages.length) {
     nav.innerHTML =
       '<span class="nav-pill" aria-hidden="true"></span>' +
-      pages.map(([key, title]) =>
-        `<a href="${key === "chats" ? "chat.html" : "#" + key}" class="nav-link" data-page="${key}">${title}</a>`
-      ).join("");
+      navItems.map(([key, title]) => {
+        const href = key === "chats" ? "chat.html" : key === "tops" ? "tops.html" : "#" + key;
+        return `<a href="${href}" class="nav-link" data-page="${key}">${title}</a>`;
+      }).join("");
   }
 
   nav.dataset.route = route;
@@ -1389,7 +1402,7 @@ function renderHeader() {
   if (chatLink) chatLink.href = "chat.html";
 
   nav.querySelectorAll(".nav-link").forEach((link, i) => {
-    const active = pages[i][0] === route;
+    const active = navItems[i][0] === route;
 
     link.classList.toggle("active", active);
 
