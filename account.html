@@ -16665,7 +16665,133 @@ html[data-theme="retro"]{--m-gold:#ffdb51;--m-gold-light:#ffe98a;--m-gold-deep:#
 @media (prefers-reduced-motion: reduce){.msb-wipe,.msb-theme-ico,.msb-theme-btn{transition:none}}
 
 /* ===== ФОН ЗА СКИНОМ: один однотонный цвет (как в 3D-просмотрщике) ===== */
-.idc-skin-view{background:#e9dfc5 !important;background-image:none !important}
+.idc:not([data-style]) .idc-skin-view{background:#e9dfc5 !important;background-image:none !important}
+/* ===== НАСТРОЙКИ ПРОФИЛЯ: дополнения к вкладкам из демо ===== */
+#settingsPanel .settings-pane{display:grid;gap:20px}
+#settingsPanel .settings-pane[hidden]{display:none}
+#settingsPanel .settings-pane>.field{margin:0}
+.style-option.locked{cursor:not-allowed}
+.style-option.locked .style-mini{filter:grayscale(.75) brightness(.55)}
+.style-option.locked:hover{border-color:var(--border);transform:none;box-shadow:none}
+.style-lock{position:absolute;top:20px;right:20px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border:2px solid var(--black);background:var(--yellow);color:var(--black);box-shadow:2px 2px 0 var(--black)}
+.style-unlock{display:grid;gap:7px;padding-top:10px;border-top:2px dashed var(--border);font:700 12px/1.5 var(--mono);color:var(--yellow)}
+.style-unlock-bar{display:block;height:10px;border:2px solid var(--black);background:var(--panel)}
+.style-unlock-bar i{display:block;height:100%;background:var(--yellow)}
+.portfolio-drop.over,.portfolio-drop:focus-within{border-color:var(--yellow);color:var(--yellow)}
+.portfolio-drop.busy{opacity:.55;pointer-events:none}
+.portfolio-thumb{cursor:grab}
+.portfolio-thumb.dragging{opacity:.4}
+.portfolio-thumb.over{outline:3px solid var(--yellow);outline-offset:3px}
+.skin-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.skin-row label.btn{margin:0!important}
+
+#settingsPanel .settings-tabs{margin:0 0 24px}
+#settingsPanel .style-option{display:flex;margin:0;padding:12px;font:500 14px/1.5 var(--body)!important;color:var(--white)!important}
+#settingsPanel .style-meta{padding-top:4px}
+#settingsPanel .style-meta strong{color:var(--white)}
+#settingsPanel .style-meta small{font:500 13px/1.55 var(--body);color:var(--muted)}
+#settingsPanel .styles-reset:disabled{opacity:.45}
+#settingsPanel .portfolio-drop{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0;color:var(--yellow)!important;font:500 14px/1.5 var(--body)!important}
+#settingsPanel .portfolio-drop strong{color:var(--white);font:700 16px/1.4 var(--body)}
+#settingsPanel .portfolio-edit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#settingsPanel .portfolio-empty{grid-column:1/-1}
+#settingsPanel #portfolioCount{color:var(--black)!important;background:var(--yellow)!important}
+#settingsPanel .skin-row label.btn{font:800 13px var(--body)!important;color:var(--black)!important}
+#settingsPanel .settings-pane[data-pane=info] .grid{align-items:start}
+#settingsPanel .settings-pane[data-pane=info] .grid .field:last-child{grid-column:1}
+@media(max-width:560px){#settingsPanel .portfolio-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Стили карточки в кабинете: сильнее старых правил .account-page */
+section.account-page .idc[data-style="archive"]{--paper: #f6f4ff!important;--ink: #241f46!important;--dim: #655d8c!important;--rank: #6656a8!important;padding-bottom: calc(var(--u) * 6.7)!important;clip-path: none!important;border-radius: calc(var(--u) * 2.3)!important;background: linear-gradient(122deg, transparent 0 55%, rgba(102, 86, 168, .13) 55% 74%, transparent 74%), #f6f4ff!important;box-shadow: inset 0 0 0 max(2px, calc(var(--u) * .32)) #241f46!important}
+section.account-page .idc[data-style="archive"]::before{background: radial-gradient(circle, rgba(102, 86, 168, .62) 1.5px, transparent 2px) 100% 60% / 10px 10px, radial-gradient(circle, rgba(102, 86, 168, .35) 1.2px, transparent 1.8px) 100% 20% / 8px 8px!important;-webkit-mask-image: linear-gradient(112deg, transparent 46%, #000 64%)!important;mask-image: linear-gradient(112deg, transparent 46%, #000 64%)!important}
+section.account-page .idc[data-style="archive"]::after{content: "MSBUILDERS · ARCHIVE ID"!important;position: absolute!important;left: 0!important;right: 0!important;bottom: 0!important;z-index: 0!important;display: flex!important;align-items: center!important;height: calc(var(--u) * 4.4)!important;padding-left: calc(var(--u) * 3.4)!important;background: #3f3477!important;color: #f6f4ff!important;font-family: var(--mono)!important;font-size: clamp(7px, calc(var(--u) * 1.05), 11px)!important;font-weight: 700!important;letter-spacing: .16em!important;text-transform: uppercase!important;white-space: nowrap!important;overflow: hidden!important;pointer-events: none!important}
+section.account-page .idc[data-style="archive"] .idc-nick{font-family: var(--display)!important;font-weight: 700!important;letter-spacing: -.035em!important;text-transform: uppercase!important;color: #241f46!important}
+section.account-page .idc[data-style="archive"] .idc-status{padding: calc(var(--u) * .7) calc(var(--u) * 1.8)!important;border: max(1.5px, calc(var(--u) * .22)) solid #241f46!important;border-radius: 999px!important;background: transparent!important;color: #241f46!important;box-shadow: none!important;clip-path: none!important;font-family: var(--mono)!important;font-weight: 800!important;letter-spacing: .1em!important;text-shadow: none!important}
+section.account-page .idc[data-style="archive"] .idc-skin{padding: 4px!important;border-radius: calc(var(--u) * 1.4)!important;background: #241f46!important;clip-path: none!important}
+section.account-page .idc[data-style="archive"] .idc-skin-view{border-radius: calc(var(--u) * 1.05)!important;clip-path: none!important;background-color: #ded8f4!important;background-image: linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%)!important}
+section.account-page .idc[data-style="archive"] .idc-skin-hint{color: rgba(36, 31, 70, .62)!important}
+section.account-page .idc[data-style="archive"] a.idc-social{border-radius: 999px!important;background: #6656a8!important;color: #fff!important;box-shadow: 0 0 0 max(1.5px, calc(var(--u) * .2)) #241f46!important;text-shadow: none!important;font-weight: 700!important;letter-spacing: .05em!important}
+section.account-page .idc[data-style="archive"] .idc-about{border-left: calc(var(--u) * .65) solid #6656a8!important;border-radius: calc(var(--u) * .9)!important;background: #ece8fb!important;color: #241f46!important;box-shadow: none!important}
+section.account-page .idc[data-style="archive"] .idc-about.empty{color: #655d8c!important}
+section.account-page .idc[data-style="archive"] .idc-badge{width: calc(var(--u) * 9.2)!important;min-height: calc(var(--u) * 9.2)!important;border: max(2px, calc(var(--u) * .35)) dashed #6656a8!important;border-radius: 50%!important;background: #f6f4ff!important;color: #241f46!important;box-shadow: none!important;transform: rotate(-8deg)!important}
+section.account-page .idc[data-style="archive"] .idc-badge span{color: #6656a8!important}
+section.account-page .idc[data-style="archive"] .idc-label{color: #6656a8!important;letter-spacing: .13em!important}
+section.account-page .idc[data-style="archive"] .idc-bar{gap: calc(var(--u) * .28)!important;height: clamp(10px, calc(var(--u) * 2.1), 24px)!important;padding: 0!important;background: transparent!important}
+section.account-page .idc[data-style="archive"] .idc-bar i{border-radius: 999px!important;background: #e3def5!important}
+section.account-page .idc[data-style="archive"] .idc-bar i.on{background: #6656a8!important}
+section.account-page .idc[data-style="archive"] .idc-xp-num{color: #241f46!important}
+section.account-page .idc[data-style="archive"] .idc-xp-next{color: #655d8c!important}
+section.account-page .idc[data-style="archive"] .idc-barcode{color: #241f46!important}
+section.account-page .idc[data-style="archive"] .idc-code-num{color: #655d8c!important}
+section.account-page .idc[data-style="archive"] .idc-portfolio{--button-bg: #6656a8!important;--button-color: #fff!important;--fill: #4f438c!important;font-family: var(--mono)!important;font-weight: 800!important;letter-spacing: .04em!important;text-transform: uppercase!important}
+section.account-page .idc[data-style="studio"]{--px-star-grad-p: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe0ec'/%3E%3Cstop offset='.5' stop-color='%23ff86b3'/%3E%3Cstop offset='1' stop-color='%23ff2e6e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E")!important;--px-star-grad-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fbffcc'/%3E%3Cstop offset='.5' stop-color='%23d8e24a'/%3E%3Cstop offset='1' stop-color='%2393a51b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E")!important;--px-star-grad-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23eeeaff'/%3E%3Cstop offset='.5' stop-color='%23b09ff5'/%3E%3Cstop offset='1' stop-color='%237b64e0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E")!important}
+section.account-page .idc[data-style="studio"]{--paper: #f5f3bf!important;--ink: #17140e!important;--dim: #5f5b37!important;--rank: #ff2e6e!important;padding: calc(var(--u) * 3.2) calc(var(--u) * 3.4) calc(var(--u) * 3.4)!important;clip-path: none!important;border-radius: 0!important;background: radial-gradient(circle at 88% 12%, rgba(255, 46, 110, .3), transparent 32%), radial-gradient(circle at 8% 92%, rgba(216, 226, 74, .85), transparent 36%), #f5f3bf!important;box-shadow: max(4px, calc(var(--u) * .6)) max(4px, calc(var(--u) * .6)) 0 0 #ff2e6e, max(7px, calc(var(--u) * 1.05)) max(7px, calc(var(--u) * 1.05)) 0 0 #17140e!important}
+section.account-page .idc[data-style="studio"]::before{background: var(--px-star-grad-p) calc(100% - max(8px, calc(var(--u) * .8))) calc(var(--u) * .5) / calc(var(--u) * 9.6) calc(var(--u) * 9.6) no-repeat, var(--px-star-grad-l) calc(var(--u) * .4) calc(100% - max(5px, calc(var(--u) * .5))) / calc(var(--u) * 7.8) calc(var(--u) * 7.8) no-repeat, var(--px-star-grad-v) 62% calc(100% - max(6px, calc(var(--u) * .6))) / calc(var(--u) * 4.8) calc(var(--u) * 4.8) no-repeat!important;-webkit-mask-image: none!important;mask-image: none!important}
+section.account-page .idc[data-style="studio"]::after{content: ""!important;position: absolute!important;inset: 0!important;z-index: 0!important;pointer-events: none!important;background: radial-gradient(circle, rgba(23, 20, 14, .2) 1.2px, transparent 1.7px) 0 0 / 7px 7px!important;-webkit-mask-image: radial-gradient(ellipse 90% 95% at 100% 100%, #000 0%, rgba(0, 0, 0, .72) 32%, transparent 74%)!important;mask-image: radial-gradient(ellipse 90% 95% at 100% 100%, #000 0%, rgba(0, 0, 0, .72) 32%, transparent 74%)!important}
+section.account-page .idc[data-style="studio"] .idc-skin{position: relative!important;padding: max(4px, calc(var(--u) * .55))!important;border-radius: 0!important;background: #17140e!important;clip-path: none!important;box-shadow: calc(var(--u) * .7) calc(var(--u) * .7) 0 #ff2e6e, calc(var(--u) * .95) calc(var(--u) * .95) 0 #17140e!important}
+section.account-page .idc[data-style="studio"] .idc-skin-view{border-radius: 0!important;background: var(--px-star-grad-p) calc(100% - 4px) 6px / calc(var(--u) * 6.4) calc(var(--u) * 6.4) no-repeat, var(--px-star-grad-v) 2px calc(100% - 4px) / calc(var(--u) * 5) calc(var(--u) * 5) no-repeat, linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 55%), #ffd7e8!important}
+section.account-page .idc[data-style="studio"] .idc-nick{--o: max(2px, calc(var(--u) * .2))!important;font-family: "Pixelify Sans", monospace!important;font-size: clamp(24px, calc(var(--u) * 4.4), 58px)!important;font-weight: 700!important;line-height: 1!important;letter-spacing: .01em!important;text-transform: uppercase!important;color: #fff!important;text-shadow: var(--o) 0 0 #17140e, calc(var(--o) * -1) 0 0 #17140e, 0 var(--o) 0 #17140e, 0 calc(var(--o) * -1) 0 #17140e, var(--o) var(--o) 0 #17140e, calc(var(--o) * -1) calc(var(--o) * -1) 0 #17140e, var(--o) calc(var(--o) * -1) 0 #17140e, calc(var(--o) * -1) var(--o) 0 #17140e, calc(var(--o) * 2.1) calc(var(--o) * 2.1) 0 #ff2e6e, calc(var(--o) * 3.3) calc(var(--o) * 3.3) 0 #17140e!important}
+section.account-page .idc[data-style="studio"] .idc-nick::after{content: ""!important;display: inline-block!important;width: max(4px, calc(var(--u) * .42))!important;height: .72em!important;margin-left: max(5px, calc(var(--u) * .5))!important;background: #ff2e6e!important;box-shadow: calc(var(--u) * .18) calc(var(--u) * .18) 0 #17140e!important}
+section.account-page .idc[data-style="studio"] .idc-status{padding: calc(var(--u) * .85) calc(var(--u) * 1.5)!important;border: 0!important;border-radius: 0!important;background: #ff2e6e!important;color: #fff!important;box-shadow: 0 0 0 max(2px, calc(var(--u) * .26)) #17140e, calc(var(--u) * .42) calc(var(--u) * .42) 0 max(2px, calc(var(--u) * .26)) #17140e!important;clip-path: none!important;transform: none!important;text-shadow: none!important}
+section.account-page .idc[data-style="studio"] a.idc-social{border-radius: 0!important;background: #fff6cf!important;color: #17140e!important;text-shadow: none!important;box-shadow: 0 0 0 max(2px, calc(var(--u) * .24)) #17140e, calc(var(--u) * .4) calc(var(--u) * .4) 0 max(2px, calc(var(--u) * .24)) #ff2e6e!important;transition: transform .1s steps(2), box-shadow .1s steps(2), background-color .1s, color .1s!important}
+section.account-page .idc[data-style="studio"] a.idc-social:hover{transform: translate(-2px, -2px)!important;background: #ff2e6e!important;color: #fff!important;box-shadow: 0 0 0 max(2px, calc(var(--u) * .24)) #17140e, calc(var(--u) * .6) calc(var(--u) * .6) 0 max(2px, calc(var(--u) * .24)) #17140e!important}
+section.account-page .idc[data-style="studio"] .idc-about{border: 0!important;border-radius: 0!important;background: repeating-conic-gradient(rgba(23, 20, 14, .045) 0 25%, transparent 0 50%) 0 0 / 6px 6px, #fff9d6!important;color: #2b2816!important;box-shadow: 0 0 0 max(2px, calc(var(--u) * .28)) #17140e, calc(var(--u) * .42) calc(var(--u) * .42) 0 max(2px, calc(var(--u) * .28)) #ff2e6e!important}
+section.account-page .idc[data-style="studio"] .idc-about.empty{color: #6b6535!important}
+section.account-page .idc[data-style="studio"] .idc-badge{border: 0!important;border-radius: 0!important;background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .32) 0 2px, transparent 2px 4px), #d8e24a!important;color: #17140e!important;box-shadow: 0 0 0 max(3px, calc(var(--u) * .32)) #17140e, calc(var(--u) * .55) calc(var(--u) * .55) 0 max(3px, calc(var(--u) * .32)) #ff2e6e!important;transform: none!important}
+section.account-page .idc[data-style="studio"] .idc-label{color: #17140e!important;opacity: .75!important;letter-spacing: .13em!important}
+section.account-page .idc[data-style="studio"] .idc-bar{gap: max(2px, calc(var(--u) * .28))!important;height: clamp(12px, calc(var(--u) * 2.6), 30px)!important;padding: max(3px, calc(var(--u) * .38))!important;background: #17140e!important;box-shadow: calc(var(--u) * .38) calc(var(--u) * .38) 0 #ff2e6e!important}
+section.account-page .idc[data-style="studio"] .idc-bar i{border-radius: 0!important;background: #3b3722!important}
+section.account-page .idc[data-style="studio"] .idc-bar i.on{background: #ff2e6e!important;box-shadow: inset 0 2px 0 #ff9dbb, inset 0 -2px 0 #c2174d!important}
+section.account-page .idc[data-style="studio"] .idc-xp-num{color: #17140e!important}
+section.account-page .idc[data-style="studio"] .idc-xp-next{margin-top: calc(var(--u) * .3)!important;color: #425020!important}
+section.account-page .idc[data-style="studio"] .idc-barcode{color: #17140e!important}
+section.account-page .idc[data-style="studio"] .idc-code-num{color: #5f5b37!important}
+section.account-page .idc[data-style="studio"] .idc-portfolio{--button-bg: #ff2e6e!important;--button-color: #fff!important;--fill: #ffd0e1!important;border-radius: 0!important;background: #ff2e6e!important;color: #fff!important;box-shadow: 0 -3px 0 0 #17140e, 0 3px 0 0 #17140e, -3px 0 0 0 #17140e, 3px 0 0 0 #17140e, inset -4px -4px 0 0 #b3134a, inset 4px 4px 0 0 #ff8ab1!important;filter: drop-shadow(4px 4px 0 #17140e)!important;font-family: var(--mono)!important;font-weight: 800!important;letter-spacing: .04em!important;text-transform: uppercase!important;text-shadow: none!important;transition: transform .12s steps(2), filter .12s steps(2)!important}
+section.account-page .idc[data-style="studio"] .idc-portfolio:hover:not(:disabled){color: #fff!important;background: #ff4b80!important;transform: translate(calc(var(--mx, 0px) - 2px), calc(var(--my, 0px) - 2px))!important;box-shadow: 0 -3px 0 0 #17140e, 0 3px 0 0 #17140e, -3px 0 0 0 #17140e, 3px 0 0 0 #17140e, inset -4px -4px 0 0 #b3134a, inset 4px 4px 0 0 #ff9cc0!important;filter: drop-shadow(6px 6px 0 #17140e)!important}
+section.account-page .idc[data-style="studio"] .idc-portfolio:active:not(:disabled){transform: translate(calc(var(--mx, 0px) + 3px), calc(var(--my, 0px) + 3px))!important;box-shadow: 0 -3px 0 0 #17140e, 0 3px 0 0 #17140e, -3px 0 0 0 #17140e, 3px 0 0 0 #17140e, inset 4px 4px 0 0 #b3134a, inset -4px -4px 0 0 #ff8ab1!important;filter: drop-shadow(1px 1px 0 #17140e)!important}
+@container (max-width: 760px){section.account-page .idc[data-style="studio"]{padding: calc(var(--u) * 3) calc(var(--u) * 2.8) calc(var(--u) * 3.2)!important}
+}
+section.account-page .idc[data-style="pink"]{--paper: #ff8ac4!important;--ink: #2b1120!important;--dim: #651f3f!important;--rank: #d9ef4b!important;padding: calc(var(--u) * 3.2) calc(var(--u) * 3.4) calc(var(--u) * 3.4)!important;clip-path: none!important;border-radius: calc(var(--u) * 3.4)!important;background: radial-gradient(circle at 12% 14%, rgba(255, 255, 255, .42), transparent 30%), radial-gradient(circle at 88% 86%, rgba(217, 239, 75, .42), transparent 34%), linear-gradient(135deg, #ff9dce 0%, #ff7dbe 55%, #ffa7d3 100%)!important;box-shadow: inset 0 0 0 max(3px, calc(var(--u) * .45)) #2b1120!important}
+section.account-page .idc[data-style="pink"]::before{background: radial-gradient(circle, rgba(255, 255, 255, .55) 1.5px, transparent 2px) 100% 100% / 11px 11px!important;-webkit-mask-image: linear-gradient(135deg, transparent 38%, #000 92%)!important;mask-image: linear-gradient(135deg, transparent 38%, #000 92%)!important}
+section.account-page .idc[data-style="pink"] .idc-skin{padding: 5px!important;border-radius: calc(var(--u) * 2.2)!important;background: #2b1120!important;clip-path: none!important;box-shadow: calc(var(--u) * .8) calc(var(--u) * .8) 0 #d9ef4b!important}
+section.account-page .idc[data-style="pink"] .idc-skin-view{border-radius: calc(var(--u) * 1.7)!important;clip-path: none!important;background-color: #ffe3f0!important;background-image: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%)!important}
+section.account-page .idc[data-style="pink"] .idc-skin-hint{color: rgba(43, 17, 32, .62)!important}
+section.account-page .idc[data-style="pink"] .idc-nick{font-family: "Playfair Display", Georgia, serif!important;font-style: italic!important;font-weight: 900!important;line-height: 1.08!important;letter-spacing: -.02em!important;color: #2b1120!important;text-shadow: calc(var(--u) * .45) calc(var(--u) * .45) 0 #d9ef4b!important}
+section.account-page .idc[data-style="pink"] .idc-status{padding: calc(var(--u) * .8) calc(var(--u) * 1.8)!important;border: 0!important;border-radius: 999px!important;background: #2b1120!important;color: #d9ef4b!important;box-shadow: calc(var(--u) * .3) calc(var(--u) * .3) 0 #fff!important;clip-path: none!important;transform: rotate(3deg)!important;font-family: var(--mono)!important;font-weight: 800!important;letter-spacing: .05em!important}
+section.account-page .idc[data-style="pink"] a.idc-social{border-radius: 999px!important;background: #2b1120!important;color: #d9ef4b!important;box-shadow: calc(var(--u) * .25) calc(var(--u) * .25) 0 rgba(255, 255, 255, .9)!important;text-shadow: none!important;font-family: var(--mono)!important;font-weight: 700!important}
+section.account-page .idc[data-style="pink"] .idc-about{border: max(2px, calc(var(--u) * .28)) solid #2b1120!important;border-radius: calc(var(--u) * 2)!important;background: rgba(255, 255, 255, .78)!important;color: #2b1120!important;box-shadow: none!important}
+section.account-page .idc[data-style="pink"] .idc-about.empty{color: #6b2646!important}
+section.account-page .idc[data-style="pink"] .idc-badge{border: max(2px, calc(var(--u) * .32)) solid #2b1120!important;border-radius: calc(var(--u) * 2.4)!important;background: #d9ef4b!important;color: #2b1120!important;box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 #2b1120!important;transform: rotate(-4deg)!important}
+section.account-page .idc[data-style="pink"] .idc-label{color: #2b1120!important;opacity: .78!important;letter-spacing: .13em!important}
+section.account-page .idc[data-style="pink"] .idc-bar{gap: calc(var(--u) * .2)!important;height: clamp(12px, calc(var(--u) * 2.4), 28px)!important;padding: 3px!important;border-radius: 999px!important;background: #2b1120!important}
+section.account-page .idc[data-style="pink"] .idc-bar i{border-radius: 999px!important;background: rgba(255, 255, 255, .26)!important}
+section.account-page .idc[data-style="pink"] .idc-bar i.on{background: #d9ef4b!important}
+section.account-page .idc[data-style="pink"] .idc-xp-num{color: #2b1120!important}
+section.account-page .idc[data-style="pink"] .idc-xp-next{color: #5d1c3a!important}
+section.account-page .idc[data-style="pink"] .idc-barcode{color: #2b1120!important}
+section.account-page .idc[data-style="pink"] .idc-code-num{color: #5d1c3a!important}
+section.account-page .idc[data-style="pink"] .idc-portfolio{--button-bg: #d9ef4b!important;--button-color: #2b1120!important;--fill: #fff!important;font-family: var(--mono)!important;font-weight: 800!important;letter-spacing: .04em!important;text-transform: uppercase!important}
+section.account-page .idc-wrap:has(> .idc[data-style="grunge"])::after{content: ""!important;position: absolute!important;--o: max(3px, 0.46cqw)!important;inset: calc(clamp(14px, 2.4vw, 32px) - var(--o))!important;z-index: -1!important;pointer-events: none!important;--c: 8px!important;--c2: 16px!important;background: linear-gradient(to right, transparent calc(100% - var(--o)), #8f8b83 0), linear-gradient(to bottom, transparent calc(100% - var(--o)), #8f8b83 0), #f2efe6!important;clip-path: polygon( var(--c2) 0, calc(100% - var(--c2)) 0, calc(100% - var(--c2)) var(--c), calc(100% - var(--c)) var(--c), calc(100% - var(--c)) var(--c2), 100% var(--c2), 100% calc(100% - var(--c2)), calc(100% - var(--c)) calc(100% - var(--c2)), calc(100% - var(--c)) calc(100% - var(--c)), calc(100% - var(--c2)) calc(100% - var(--c)), calc(100% - var(--c2)) 100%, var(--c2) 100%, var(--c2) calc(100% - var(--c)), var(--c) calc(100% - var(--c)), var(--c) calc(100% - var(--c2)), 0 calc(100% - var(--c2)), 0 var(--c2), var(--c) var(--c2), var(--c) var(--c), var(--c2) var(--c) )!important}
+section.account-page .idc[data-style="grunge"]{--paper: #17161a!important;--ink: #f2efe6!important;--dim: #b2ada0!important;--rank: #d9232c!important;background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 9px), radial-gradient(circle at 18% 12%, rgba(255, 255, 255, .07), transparent 38%), #17161a!important}
+section.account-page .idc[data-style="grunge"]::before{background: linear-gradient(118deg, transparent 0 70%, rgba(217, 35, 44, .88) 70.2% 76%, transparent 76.2%), radial-gradient(circle, rgba(242, 239, 230, .18) 1px, transparent 1.5px) 0 0 / 8px 8px!important;-webkit-mask-image: linear-gradient(112deg, transparent 42%, #000 72%)!important;mask-image: linear-gradient(112deg, transparent 42%, #000 72%)!important}
+section.account-page .idc[data-style="grunge"] .idc-skin{background: #f2efe6!important}
+section.account-page .idc[data-style="grunge"] .idc-skin-view{background-color: #2f2e34!important;background-image: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 60%)!important}
+section.account-page .idc[data-style="grunge"] .idc-skin-hint{color: rgba(242, 239, 230, .62)!important}
+section.account-page .idc[data-style="grunge"] .idc-nick{font-family: "Oswald", var(--display)!important;font-size: clamp(24px, calc(var(--u) * 4.3), 58px)!important;font-weight: 700!important;line-height: 1.02!important;letter-spacing: .015em!important;text-transform: uppercase!important;color: #f2efe6!important;text-shadow: calc(var(--u) * .35) calc(var(--u) * .35) 0 #d9232c!important}
+section.account-page .idc[data-style="grunge"] .idc-status{padding: calc(var(--u) * .8) calc(var(--u) * 1.8)!important;border: max(2px, calc(var(--u) * .26)) solid #f2efe6!important;border-radius: 0!important;background: #d9232c!important;color: #fff!important;box-shadow: calc(var(--u) * .35) calc(var(--u) * .35) 0 #f2efe6!important;clip-path: none!important;transform: rotate(-3deg)!important;font-family: var(--mono)!important;font-weight: 800!important;text-shadow: none!important}
+section.account-page .idc[data-style="grunge"] a.idc-social{background: #26252a!important;color: #f2efe6!important;box-shadow: 0 0 0 max(1.5px, calc(var(--u) * .22)) #f2efe6!important;text-shadow: none!important}
+section.account-page .idc[data-style="grunge"] .idc-about{border-left: calc(var(--u) * .65) solid #d9232c!important;background: #1e1d21!important;color: #f2efe6!important;box-shadow: inset 0 0 0 max(1.5px, calc(var(--u) * .22)) #f2efe6!important}
+section.account-page .idc[data-style="grunge"] .idc-about.empty{color: #b2ada0!important}
+section.account-page .idc[data-style="grunge"] .idc-badge{background: #d9232c!important;color: #fff!important;box-shadow: 0 0 0 max(2px, calc(var(--u) * .28)) #f2efe6!important;transform: rotate(3deg)!important}
+section.account-page .idc[data-style="grunge"] .idc-label{color: #c9c4b8!important}
+section.account-page .idc[data-style="grunge"] .idc-bar{padding: 3px!important;background: transparent!important;box-shadow: inset 0 0 0 max(1.5px, calc(var(--u) * .22)) #f2efe6!important}
+section.account-page .idc[data-style="grunge"] .idc-bar i{background: #34333a!important}
+section.account-page .idc[data-style="grunge"] .idc-bar i.on{background: #d9232c!important}
+section.account-page .idc[data-style="grunge"] .idc-xp-num{color: #f2efe6!important}
+section.account-page .idc[data-style="grunge"] .idc-xp-next{color: #b2ada0!important}
+section.account-page .idc[data-style="grunge"] .idc-barcode{color: #f2efe6!important}
+section.account-page .idc[data-style="grunge"] .idc-code-num{color: #b2ada0!important}
+section.account-page .idc[data-style="grunge"] .idc-portfolio{--button-bg: #d9232c!important;--button-color: #fff!important;--fill: #f2efe6!important;font-family: var(--mono)!important;font-weight: 800!important;letter-spacing: .04em!important;text-transform: uppercase!important}
+
 
 /* ===== ВХОД: новая разметка под общий дизайн ===== */
 body:has(#authForm) main.wrap{max-width:560px;margin:48px auto 72px;padding:0 16px}
@@ -16815,11 +16941,14 @@ body:has(#adminChatTree) .item{padding:14px 16px}
     <section class="account-panel" id="settingsPanel">
       <div class="panel-heading"><span>ACCOUNT / SETTINGS</span><h2>Настройки профиля</h2><p>Изменение публичного имени, адреса страницы и описания.</p></div>
       <div class="profile-identity"><div><div class="hint">Email виден только вам и не публикуется в профиле.</div></div></div>
-      <form id="profileForm"><div class="profile-settings"><div class="grid">
-        <div class="field"><label for="displayName">Отображаемое имя</label><input id="displayName" maxlength="40" required placeholder="Например, Builder"></div>
-        <div class="field"><label for="username">Адрес профиля</label><input id="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="например, builder_01"><div class="hint">3–20 символов: латинские буквы, цифры и _ . Должно быть уникальным.</div></div>
-        <div class="field"><label for="avatarFile">Аватар профиля</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
-        <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div></div>
+      <form id="profileForm"><div class="profile-settings">
+        <div class="settings-tabs" role="tablist" aria-label="Настройки профиля">
+          <button type="button" class="settings-tab active" role="tab" aria-selected="true" data-settings-tab="links">Ссылки</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="styles">Стили</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="portfolio">Портфолио</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="info">Информация</button>
+        </div>
+        <section class="settings-pane" data-pane="links" role="tabpanel">
         <div class="field profile-links-field">
           <label>Социальные сети</label>
           <div class="hint">Укажите ссылки — они появятся кнопками на ID-карточке и публичной странице. Можно вставлять полный адрес или короткий ник.</div>
@@ -16843,13 +16972,35 @@ body:has(#adminChatTree) .item{padding:14px 16px}
             <label class="field"><span>Адрес ссылки 3</span><input id="customLink3Url" maxlength="300" placeholder="https://..."></label>
           </div>
         </div>
-      </div><div class="actions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
+        <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div>
+        <div class="field"><label for="skinFile">Скин игрока</label>
+          <div class="skin-row"><label class="btn primary" for="skinFile">Загрузить скин (PNG)</label><input id="skinFile" type="file" accept="image/png" hidden><button class="btn" id="skinRemove" type="button" hidden>Убрать свой скин</button></div>
+          <div class="hint" id="skinHint"></div></div>
+        </section>
+        <section class="settings-pane" data-pane="styles" role="tabpanel" hidden>
+          <div class="styles-head"><div><h3 class="section-title">Стиль ID-карточки</h3><p class="hint">Стили открываются за достижения на аккаунте. Выбранный стиль сохраняется сразу и виден на вашей публичной странице.</p></div><button type="button" class="btn styles-reset" id="styleReset">Базовый вид</button></div>
+          <div class="styles-grid" id="stylesGrid" role="radiogroup" aria-label="Стиль карточки"></div>
+        </section>
+        <section class="settings-pane" data-pane="portfolio" role="tabpanel" hidden>
+          <p class="hint">Три постройки, которыми вы гордитесь. Фото сохраняются сразу и появляются в статистике и на публичной странице.</p>
+          <label class="portfolio-drop" id="portfolioDrop"><input type="file" id="portfolioFiles" accept="image/png,image/jpeg,image/webp" multiple hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><strong id="portfolioDropText">Перетащите фото сюда или нажмите, чтобы выбрать</strong><span class="hint">JPG, PNG или WebP · до 3 фото · сжимаются автоматически</span></label>
+          <div class="portfolio-edit-head"><span class="field-label">Фотографии в портфолио</span><span class="badge yellow" id="portfolioCount">0 / 3</span></div>
+          <div class="portfolio-edit-grid" id="portfolioEditGrid"></div>
+        </section>
+        <section class="settings-pane" data-pane="info" role="tabpanel" hidden>
+          <div class="settings-info-grid" id="settingsInfoGrid"></div>
+          <div class="grid">
+          <div class="field"><label for="displayName">Отображаемое имя</label><input id="displayName" maxlength="40" required placeholder="Например, Builder"></div>
+          <div class="field"><label for="username">Адрес профиля</label><input id="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="например, builder_01"><div class="hint">3–20 символов: латинские буквы, цифры и _ . Должно быть уникальным.</div>
+          <div class="field"><label for="avatarFile">Аватар профиля</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div>
+          </div>
+        </section>
+      <div class="actions" id="settingsActions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
       <section class="profile-share-box">
         <div class="panel-heading"><span>PUBLIC PROFILE</span><h2>Публичная страница</h2><p>Поделитесь ссылкой, чтобы другие участники могли открыть ваш профиль.</p></div>
         <div class="profile-share-row"><input id="profileShareUrl" type="text" readonly aria-label="Ссылка на публичный профиль"><button class="btn primary" id="copyProfileShare" type="button">Копировать ссылку</button><a class="btn" id="openProfileShare" href="player.html" target="_blank" rel="noopener">Открыть профиль</a></div>
         <div class="hint" id="profileShareHint">Для постоянной ссылки задайте уникальный адрес профиля в настройках выше.</div>
       </section>
-      <section class="build-gallery settings-builds" id="settingsBuildSection"><h2 class="section-title">Постройки гордости</h2><p class="hint">До 3 фотографий в формате PNG, JPG или WEBP. Каждая фотография автоматически сжимается до 1 МБ. Загрузка сохраняется сразу.</p><div class="build-slots" id="settingsBuildSlots"></div></section>
     </section>
     <section class="account-panel" id="playersPanel">
       <div class="panel-heading"><span>COMMUNITY / PLAYERS</span><h2>Поиск игроков</h2><p>Находите участников MS Builders, открывайте их профили и добавляйте интересных игроков в избранное.</p></div>
@@ -17135,6 +17286,7 @@ async function loadBuilderRole(){
   isBuilder=roleSet.has("builder")||roleSet.has("architect")||isAdmin;
   $("builderNav").hidden=!isBuilder;
   $("builderPanel").hidden=!isBuilder;
+  if(profile)renderStyles();
   $("sidebarRole").textContent=isAdmin?"Администратор MS Builders":isSupport?"Поддержка MS Builders":isBuilder?"Билдер MS Builders":"Участник MS Builders";
   const labels=["Участник"];
   if(linkedMinecraftNick) labels.push("Игрок");
@@ -17190,15 +17342,7 @@ function renderMinecraftStatus(linked, stats){
   renderMinecraftStats(linked ? stats : null);
   updateIdCard();
   loadBuilderRole().catch(error=>console.warn("Не удалось обновить роли после привязки:",error));
-  const skinBox=$("minecraftSkinBox");
-  const playerName=String(stats?.minecraft_username||"").trim();
-  const cardSkin=$("idcSkinView");
-  if(linked && /^[A-Za-z0-9_]{3,16}$/.test(playerName)){
-    skinBox.hidden=false;
-    if(cardSkin){const wrap=$("minecraftSkinCanvas").parentElement;cardSkin.appendChild(wrap);wrap.style.cssText="position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:transparent";$("minecraftSkinCanvas").style.cssText="width:100%;height:100%";}
-    $("minecraftSkinLabel").textContent="Скин игрока "+playerName+" · вращайте мышью или пальцем; колёсико меняет масштаб";
-    initMinecraftSkinViewer(playerName);
-  } else { skinBox.hidden=true; if(window.msbSkinViewer){window.msbSkinViewer.dispose();window.msbSkinViewer=null;} }
+  renderCardSkin();
 }
 function initMinecraftSkinViewer(playerName){
   const status=$("skinViewerStatus"), canvas=$("minecraftSkinCanvas");
@@ -17206,12 +17350,11 @@ function initMinecraftSkinViewer(playerName){
   if(window.msbSkinViewer){window.msbSkinViewer.dispose();window.msbSkinViewer=null;}
   try{
     const portrait=canvas.parentElement;
-  const viewer=new skinview3d.SkinViewer({canvas,width:Math.max(220,portrait.clientWidth),height:Math.max(300,portrait.clientHeight),skin:"https://minotar.net/skin/"+encodeURIComponent(playerName),
-      background:0xe9dfc5,alpha:false, fov:32, zoom:0.78});
+  const viewer=new skinview3d.SkinViewer({canvas,width:Math.max(220,portrait.clientWidth),height:Math.max(300,portrait.clientHeight),skin:skinUrl(playerName),fov:32, zoom:0.78});
     viewer.controls.enableRotate=true; viewer.controls.enableZoom=true; viewer.controls.enablePan=false;
     viewer.autoRotate=false; viewer.cameraLight.intensity=0.65; viewer.globalLight.intensity=2.2;
     window.msbSkinViewer=viewer;
-    viewer.loadSkin("https://minotar.net/skin/"+encodeURIComponent(playerName)).then(()=>{status.textContent="Готово. Перетаскивайте модель для вращения, используйте колесо мыши или жест масштабирования.";}).catch(()=>{status.textContent="Не удалось получить исходную текстуру скина по нику. Проверьте, что у аккаунта есть доступная Mojang-скин-текстура.";});
+    viewer.loadSkin(skinUrl(playerName)).then(()=>{status.textContent="Готово. Перетаскивайте модель для вращения, используйте колесо мыши или жест масштабирования.";}).catch(()=>{status.textContent="Не удалось получить исходную текстуру скина по нику. Проверьте, что у аккаунта есть доступная Mojang-скин-текстура.";});
     $("skinRotate").onclick=()=>{viewer.autoRotate=!viewer.autoRotate;$("skinRotate").textContent="Автовращение: "+(viewer.autoRotate?"вкл.":"выкл.")};
     $("skinReset").onclick=()=>{viewer.autoRotate=false;viewer.zoom=0.82;viewer.camera.position.set(0,0,35);viewer.controls.reset();$("skinRotate").textContent="Автовращение: выкл."};
     const resize=()=>{const w=Math.max(220,canvas.parentElement.clientWidth);const h=Math.max(300,canvas.parentElement.clientHeight);viewer.width=w;viewer.height=h};
@@ -17220,6 +17363,7 @@ function initMinecraftSkinViewer(playerName){
 
 }
 function renderMinecraftStats(stats){
+  lastStats=stats||null;renderStyles();
   const section=$("minecraftStats");
   if(!stats){section.hidden=true;return}
   section.hidden=false;
@@ -17353,6 +17497,176 @@ function avatar(path){
   targets.forEach((target,index)=>{target.innerHTML="";const img=document.createElement("img");img.src=publicUrl;img.alt="Аватар";img.style.cssText="width:100%;height:100%;object-fit:cover;display:block";target.appendChild(img);});
 }
 let profile;
+let lastStats=null;
+
+// ================= НАСТРОЙКИ: ВКЛАДКИ, СТИЛИ, ПОРТФОЛИО, СКИН =================
+const PORTFOLIO_MAX=3;
+const PHOTO_TYPES=["image/png","image/jpeg","image/webp"];
+// need/value: прогресс до открытия; hint: что написано на замке.
+const CARD_STYLES=[
+  {key:"archive",name:"Архив",sample:"STAFF",desc:"Белый бейдж с фиолетовым галфтоном, круглая печать и полоса-подпись внизу.",hint:"Наиграйте 1000 часов на сервере",need:1000,value:()=>Math.floor((Number(lastStats?.playtime_seconds)||0)/3600),unit:"ч"},
+  {key:"studio",name:"Студия",sample:"ARCADE",desc:"Пиксельный аркадный пропуск: звёзды с градиентом и кнопки-клавиши.",hint:"Получите ранг билдера",need:1,value:()=>isBuilder?1:0},
+  {key:"pink",name:"Розовый зин",sample:"Portfolio",desc:"Розовая обложка, кислотный лайм, курсивное имя и толстый контур.",hint:"Выполните 500 достижений",need:500,value:()=>Number(lastStats?.advancements_completed)||0,unit:""},
+  {key:"grunge",name:"Гранж",sample:"STICKER",desc:"Тёмный панк-стикер с красными мазками и рубленым заголовком.",hint:"Станьте спонсором проекта. Скоро",need:1,value:()=>0}
+];
+const SVG_LOCK='<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2h6v1h1v4h2v8H2V7h2V3h1zm1 2v3h4V4zm1 6v3h2v-3z"/></svg>';
+const SVG_CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M4 12l6 6L20 6"/></svg>';
+const SVG_CLOSE='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+function dbErrorText(error){
+  return /card_style|skin_path/.test(error?.message||"")&&/column|schema/i.test(error.message)?"В базе ещё нет нужных колонок. Выполните profile-styles-skin-setup.sql в Supabase.":(error?.message||String(error));
+}
+function currentStyle(){return CARD_STYLES.some(x=>x.key===profile?.card_style)?profile.card_style:"base"}
+function styleUnlocked(style){return style.value()>=style.need||currentStyle()===style.key}
+function applyCardStyle(){
+  const card=document.querySelector("#accountIdCard .idc");if(!card)return;
+  const key=currentStyle();if(key==="base")card.removeAttribute("data-style");else card.dataset.style=key;
+}
+function renderStyles(){
+  applyCardStyle();
+  const current=currentStyle();$("styleReset").disabled=current==="base";
+  $("stylesGrid").innerHTML=CARD_STYLES.map(st=>{
+    const open=styleUnlocked(st),value=Math.min(st.value(),st.need);
+    const progress=st.need>1?`<span>${value.toLocaleString("ru-RU")} / ${st.need.toLocaleString("ru-RU")}${st.unit?" "+st.unit:""}</span><span class="style-unlock-bar"><i style="width:${Math.round(value/st.need*100)}%"></i></span>`:"";
+    return `<label class="style-option${open?"":" locked"}"><input class="style-radio" type="radio" name="cardStyle" value="${st.key}"${current===st.key?" checked":""}${open?"":" disabled"}>
+      <span class="style-mini style-mini-${st.key}" aria-hidden="true"><span class="style-mini-avatar"></span><span class="style-mini-info"><b class="style-mini-nick">${st.sample}</b><i class="style-mini-line"></i><i class="style-mini-line short"></i></span><span class="style-mini-chip"></span></span>
+      <span class="style-meta"><strong>${st.name}</strong><small>${st.desc}</small></span>
+      ${open?`<span class="style-check">${SVG_CHECK}</span>`:`<span class="style-lock">${SVG_LOCK}</span><span class="style-unlock"><span>${st.hint}</span>${progress}</span>`}</label>`;
+  }).join("");
+}
+async function saveCardStyle(key){
+  const before=profile.card_style;profile.card_style=key;applyCardStyle();
+  const {error}=await db.from("profiles").update({card_style:key}).eq("id",user.id);
+  if(error){profile.card_style=before;message("Не удалось сохранить стиль: "+dbErrorText(error),"error")}
+  else message(key==="base"?"Возвращён базовый вид карточки.":"Стиль карточки сохранён.","success");
+  renderStyles();
+}
+
+function portfolioPhotos(){return (Array.isArray(profile?.build_photos)?profile.build_photos:[]).filter(Boolean).slice(0,PORTFOLIO_MAX)}
+let portfolioBusy=false,portfolioDrag=null;
+function renderPortfolio(){
+  const photos=portfolioPhotos(),grid=$("portfolioEditGrid");
+  $("portfolioCount").textContent=photos.length+" / "+PORTFOLIO_MAX;
+  $("portfolioDrop").classList.toggle("busy",portfolioBusy);
+  $("portfolioDropText").textContent=portfolioBusy?"Загружаем фото…":photos.length>=PORTFOLIO_MAX?"Загружено 3 из 3. Удалите фото, чтобы добавить другое":"Перетащите фото сюда или нажмите, чтобы выбрать";
+  grid.innerHTML=photos.length?"":'<p class="hint portfolio-empty">Фотографий пока нет. Добавьте первые работы.</p>';
+  photos.forEach((key,i)=>{
+    const item=document.createElement("figure");item.className="portfolio-thumb";item.draggable=true;item.title="Перетащите, чтобы изменить порядок";
+    const img=document.createElement("img");img.src=window.MSBFiles.url(key);img.alt="Постройка "+(i+1);img.draggable=false;
+    const del=document.createElement("button");del.type="button";del.className="portfolio-remove";del.setAttribute("aria-label","Удалить фото "+(i+1));del.innerHTML=SVG_CLOSE;
+    del.addEventListener("click",()=>removePortfolioPhoto(key));
+    item.addEventListener("dragstart",e=>{portfolioDrag=i;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(i));item.classList.add("dragging")});
+    item.addEventListener("dragend",()=>{portfolioDrag=null;item.classList.remove("dragging")});
+    item.addEventListener("dragover",e=>{if(portfolioDrag===null||portfolioDrag===i)return;e.preventDefault();item.classList.add("over")});
+    item.addEventListener("dragleave",()=>item.classList.remove("over"));
+    item.addEventListener("drop",e=>{if(portfolioDrag===null)return;e.preventDefault();e.stopPropagation();const from=portfolioDrag;portfolioDrag=null;movePortfolioPhoto(from,i)});
+    item.append(img,del);grid.appendChild(item);
+  });
+}
+async function savePortfolio(photos){
+  const {error}=await db.from("profiles").update({build_photos:photos}).eq("id",user.id);
+  if(error)throw error;
+  profile.build_photos=photos;
+}
+async function withPortfolio(task){
+  if(portfolioBusy)return;
+  portfolioBusy=true;renderPortfolio();
+  try{await task()}catch(error){message("Портфолио не сохранено: "+dbErrorText(error),"error")}
+  finally{portfolioBusy=false;renderBuildSlots()}
+}
+function addPortfolioFiles(fileList){
+  return withPortfolio(async()=>{
+    const all=[...fileList],images=all.filter(f=>PHOTO_TYPES.includes(f.type)),room=PORTFOLIO_MAX-portfolioPhotos().length;
+    if(!all.length)return;
+    if(!images.length)return message("Поддерживаются только PNG, JPG и WebP.","error");
+    if(room<=0)return message("В портфолио уже 3 фото. Удалите одно, чтобы добавить другое.","error");
+    const batch=images.slice(0,room),keys=[],failed=[];
+    for(const file of batch){
+      try{const blob=await compressBuildPhoto(file);keys.push((await window.MSBFiles.upload(new File([blob],"portfolio.webp",{type:"image/webp"}),"portfolio")).key)}
+      catch(error){failed.push(file.name+": "+(error.message||error))}
+    }
+    if(keys.length){
+      try{await savePortfolio([...portfolioPhotos(),...keys])}
+      catch(error){for(const key of keys)window.MSBFiles.remove(key).catch(()=>{});throw error}
+    }
+    const skipped=all.length-batch.length;
+    if(failed.length)message("Не загружено: "+failed.join("; "),"error");
+    else message("Добавлено фото: "+keys.length+"."+(skipped?" Пропущено: "+skipped+" (не больше 3 фото, только PNG, JPG и WebP).":""),"success");
+  });
+}
+function removePortfolioPhoto(key){
+  return withPortfolio(async()=>{
+    await savePortfolio(portfolioPhotos().filter(k=>k!==key));
+    window.MSBFiles.remove(key).catch(e=>console.warn("Файл убран из профиля, но R2 не подтвердил удаление:",e));
+    message("Фотография удалена.","success");
+  });
+}
+function movePortfolioPhoto(from,to){
+  return withPortfolio(async()=>{const photos=portfolioPhotos();photos.splice(to,0,photos.splice(from,1)[0]);await savePortfolio(photos);message("Порядок фото сохранён.","success")});
+}
+
+function skinUrl(playerName){return profile?.skin_path?window.MSBFiles.url(profile.skin_path):"https://minotar.net/skin/"+encodeURIComponent(playerName)}
+function renderCardSkin(){
+  const own=!!profile?.skin_path,named=/^[A-Za-z0-9_]{3,16}$/.test(linkedMinecraftNick);
+  $("skinRemove").hidden=!own;
+  $("skinHint").textContent=own?"Сейчас на карточке ваш загруженный скин.":named?"Сейчас скин подтягивается по нику из Minecraft. Чтобы показать другой, загрузите PNG 64×64 или 64×32.":"Загрузите PNG 64×64 или 64×32 или привяжите Minecraft, и скин подтянется по нику.";
+  const skinBox=$("minecraftSkinBox"),cardSkin=$("idcSkinView"),canvas=$("minecraftSkinCanvas");
+  if(!own&&!named){skinBox.hidden=true;canvas.parentElement.hidden=true;if(window.msbSkinViewer){window.msbSkinViewer.dispose();window.msbSkinViewer=null}return}
+  skinBox.hidden=false;
+  const wrap=canvas.parentElement;wrap.hidden=false;
+  if(cardSkin&&wrap.parentElement!==cardSkin){cardSkin.appendChild(wrap);wrap.style.cssText="position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:transparent";canvas.style.cssText="width:100%;height:100%"}
+  $("minecraftSkinLabel").textContent=(own?"Ваш загруженный скин":"Скин игрока "+linkedMinecraftNick)+" · вращайте мышью или пальцем; колёсико меняет масштаб";
+  if(window.msbSkinViewer)window.msbSkinViewer.loadSkin(skinUrl(linkedMinecraftNick)).catch(()=>{$("skinViewerStatus").textContent="Не удалось загрузить текстуру скина."});
+  else initMinecraftSkinViewer(linkedMinecraftNick);
+}
+async function saveSkin(path,done){
+  const old=profile.skin_path||"";
+  const {error}=await db.from("profiles").update({skin_path:path}).eq("id",user.id);
+  if(error)throw error;
+  profile.skin_path=path;renderCardSkin();message(done,"success");
+  if(old)window.MSBFiles.remove(old).catch(e=>console.warn("Старый скин не удалён:",e));
+}
+async function uploadSkin(file){
+  if(!file)return;
+  let key="";
+  try{
+    if(file.type!=="image/png")throw new Error("нужен файл PNG.");
+    if(file.size>512*1024)throw new Error("файл больше 0,5 МБ.");
+    const bitmap=await createImageBitmap(file),{width,height}=bitmap;bitmap.close?.();
+    if(width!==64||(height!==64&&height!==32))throw new Error(`размер ${width}×${height}, а нужен 64×64 или 64×32.`);
+    key=(await window.MSBFiles.upload(file,"avatar")).key;
+    await saveSkin(key,"Скин загружен.");
+  }catch(error){
+    if(key&&profile.skin_path!==key)window.MSBFiles.remove(key).catch(()=>{});
+    message("Скин не загружен: "+dbErrorText(error),"error");
+  }
+}
+
+function renderInfoTiles(){
+  const tiles=[["Уровень строительства","УР. "+$("idcLevel").textContent],["Опыт",$("idcXpNum").textContent],["PlayerPoints",lastStats?$("statPoints").textContent:"—"],["Время на сервере",lastStats?$("statPlaytime").textContent:"—"],["Достижения",lastStats?`${Number(lastStats.advancements_completed)||0} / ${Number(lastStats.advancements_total)||0}`:"—"]];
+  $("settingsInfoGrid").replaceChildren(...tiles.map(([label,value])=>{const tile=document.createElement("div");tile.className="info-tile";const a=document.createElement("span"),b=document.createElement("strong");a.textContent=label;b.textContent=value;tile.append(a,b);return tile}));
+}
+function openSettingsTab(name){
+  document.querySelectorAll("#profileForm .settings-tab").forEach(b=>{const on=b.dataset.settingsTab===name;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on))});
+  document.querySelectorAll("#profileForm .settings-pane").forEach(p=>{p.hidden=p.dataset.pane!==name});
+  $("settingsActions").hidden=name==="styles"||name==="portfolio"; // там всё сохраняется сразу
+  if(name==="info")renderInfoTiles();
+}
+function bindSettings(){
+  document.querySelectorAll("#profileForm .settings-tab").forEach(b=>b.addEventListener("click",()=>openSettingsTab(b.dataset.settingsTab)));
+  // Незаполненное поле может быть на закрытой вкладке: открываем её, иначе браузер молча не отправит форму.
+  $("profileForm").addEventListener("invalid",e=>{const pane=e.target.closest(".settings-pane");if(pane?.hidden)openSettingsTab(pane.dataset.pane)},true);
+  $("stylesGrid").addEventListener("change",e=>saveCardStyle(e.target.value));
+  $("styleReset").addEventListener("click",()=>saveCardStyle("base"));
+  $("skinFile").addEventListener("change",async e=>{const input=e.target,file=input.files[0];await uploadSkin(file);input.value=""});
+  $("skinRemove").addEventListener("click",()=>saveSkin(null,"Свой скин убран.").catch(error=>message("Не удалось убрать скин: "+dbErrorText(error),"error")));
+  $("portfolioFiles").addEventListener("change",e=>{const files=[...e.target.files];e.target.value="";addPortfolioFiles(files)});
+  const drop=$("portfolioDrop");
+  drop.addEventListener("dragover",e=>{e.preventDefault();if(portfolioDrag===null)drop.classList.add("over")});
+  drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+  drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");if(portfolioDrag===null)addPortfolioFiles(e.dataTransfer.files)});
+}
+bindSettings();
+
 async function loadProfile(){
 const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
 if(error)throw error;profile=data;
@@ -17367,10 +17681,10 @@ refreshProfileShare(data);
 
 }
 function renderBuildSlots(){
-  const pridePhotos=Array.isArray(profile?.build_photos)?profile.build_photos:[];
+  renderPortfolio();renderStyles();
+  const pridePhotos=portfolioPhotos();
   const builderPhotos=Array.isArray(profile?.builder_work_photos)?profile.builder_work_photos:[];
   fillBuildSlots($("buildSlots"),builderPhotos,true,6,replaceBuilderWorkPhoto,deleteBuilderWorkPhoto,"Работа билдера");
-  fillBuildSlots($("settingsBuildSlots"),pridePhotos,true,3,replaceBuildPhoto,deleteBuildPhoto,"Постройка гордости");
   fillBuildSlots($("prideShowcase"),pridePhotos,false,3,null,null,"Постройка гордости");
 }
 function fillBuildSlots(host,photos,editable,count=3,onReplace=null,onDelete=null,labelText="Постройка"){
@@ -17397,30 +17711,6 @@ async function compressBuildPhoto(file){
   for(let q=.88;q>=.35;q-=.08){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",q));if(blob&&blob.size<=1024*1024)return blob;}
   throw new Error("Не удалось сжать изображение до 1 МБ.");
 }
-async function replaceBuildPhoto(index,input){
-  const file=input.files?.[0];if(!file)return;
-  if(!["image/png","image/jpeg","image/webp"].includes(file.type)){message("Поддерживаются только PNG, JPG и WEBP.","error");input.value="";return}
-  const old=(profile.build_photos||[])[index]||"";let newKey="";
-  try{
-    const blob=await compressBuildPhoto(file);
-    const uploaded=await window.MSBFiles.upload(new File([blob],"build-"+(index+1)+".webp",{type:"image/webp"}),"portfolio");newKey=uploaded.key;
-    const photos=[...(profile.build_photos||[])];while(photos.length<=index)photos.push("");photos[index]=newKey;
-    const {error}=await db.from("profiles").update({build_photos:photos}).eq("id",user.id);
-    if(error)throw error;
-    profile.build_photos=photos;
-    if(old&&old!==newKey){try{await window.MSBFiles.remove(old)}catch(e){console.warn("Не удалось удалить предыдущую фотографию:",e)}}
-    renderBuildSlots();message("Фотография постройки сохранена.","success");
-  }catch(error){if(newKey){try{await window.MSBFiles.remove(newKey)}catch{}}message("Не удалось сохранить фотографию: "+error.message,"error");input.value=""}
-}
-async function deleteBuildPhoto(index,button){
-  const photos=[...(profile.build_photos||[])],old=photos[index];if(!old)return;button.disabled=true;
-  photos.splice(index,1);
-  try{
-    const {error}=await db.from("profiles").update({build_photos:photos}).eq("id",user.id);if(error)throw error;
-    profile.build_photos=photos;try{await window.MSBFiles.remove(old)}catch(e){console.warn("Файл удалён из профиля, но R2 не подтвердил удаление:",e)}
-    renderBuildSlots();message("Фотография удалена.","success");
-  }catch(error){button.disabled=false;message("Не удалось удалить фотографию: "+error.message,"error")}
-}
 async function replaceBuilderWorkPhoto(index,input){
   const file=input.files?.[0];if(!file)return;
   if(!["image/png","image/jpeg","image/webp"].includes(file.type)){message("Поддерживаются только PNG, JPG и WEBP.","error");input.value="";return}
@@ -17443,7 +17733,7 @@ async function deleteBuilderWorkPhoto(index,button){
     renderBuildSlots();message("Работа билдера удалена.","success");
   }catch(error){button.disabled=false;message("Не удалось удалить работу: "+error.message,"error")}
 }
-try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;renderBuildSlots();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
+try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;renderBuildSlots();renderCardSkin();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{
 const file=$("avatarFile").files[0];if(!file)return;
 if(file.size>10*1024*1024){message("Исходный файл больше 10 МБ. Выберите изображение поменьше.","error");$("avatarFile").value="";return}

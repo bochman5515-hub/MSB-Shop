@@ -12660,7 +12660,7 @@ html[data-theme="retro"]{--m-gold:#ffdb51;--m-gold-light:#ffe98a;--m-gold-deep:#
 @media (prefers-reduced-motion: reduce){.msb-wipe,.msb-theme-ico,.msb-theme-btn{transition:none}}
 
 /* ===== ФОН ЗА СКИНОМ: один однотонный цвет (как в 3D-просмотрщике) ===== */
-.idc-skin-view{background:#e9dfc5 !important;background-image:none !important}
+.idc:not([data-style]) .idc-skin-view{background:#e9dfc5 !important;background-image:none !important}
 
 /* ===== ВХОД: новая разметка под общий дизайн ===== */
 body:has(#authForm) main.wrap{max-width:560px;margin:48px auto 72px;padding:0 16px}
@@ -12786,6 +12786,8 @@ const [{data:stats,error:statsError},{data:builderInfo},{data:directoryRecord},{
  db.from("public_profile_staff_roles").select("role").eq("user_id",data.id),
  db.auth.getSession()
 ]);
+// Стиль карточки и свой скин. Отдельный запрос: если SQL ещё не выполнен, профиль всё равно откроется.
+const {data:look}=await db.from("profiles").select("card_style,skin_path").eq("id",data.id).maybeSingle();
 const viewer=authResult?.session?.user||null;
 const isBuilder=!!builderInfo;
 const profileLevel=Math.max(1,Number(directoryRecord?.profile_level||data.profile_level)||1);
@@ -12812,7 +12814,7 @@ function createLink(label,url,color){
 const card=document.createElement("section");card.className="id-card-section";
 const heading=document.createElement("h1");heading.className="id-card-heading";heading.textContent="ID-КАРТОЧКА";
 const wrap=document.createElement("div");wrap.className="idc-wrap";
-const idc=document.createElement("article");idc.className="idc";idc.innerHTML=`
+const idc=document.createElement("article");idc.className="idc";if(["archive","studio","pink","grunge"].includes(look?.card_style))idc.dataset.style=look.card_style;idc.innerHTML=`
  <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><span class="idc-skin-hint">Потяните, чтобы повернуть</span></div></div>
  <div class="idc-body">
   <div class="idc-top"><h2 class="idc-nick" id="idcNick"></h2><span class="idc-status" id="idcRank"></span></div>
@@ -12840,9 +12842,10 @@ for(const item of socialDefs){const url=normalizeLink(item,links[item.key]);if(u
 if(!socialCount){const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Социальные сети не указаны";socialHost.appendChild(empty)}
 const skinView=idc.querySelector("#idcSkinView");
 const skinName=safe(stats?.minecraft_username||data.minecraft_username).trim();
-if(/^[A-Za-z0-9_]{3,16}$/.test(skinName)&&window.skinview3d){
+const skinSrc=look?.skin_path?fileUrl(look.skin_path):/^[A-Za-z0-9_]{3,16}$/.test(skinName)?"https://minotar.net/skin/"+encodeURIComponent(skinName):"";
+if(skinSrc&&window.skinview3d){
  const canvas=document.createElement("canvas");canvas.className="idc-skin-canvas";canvas.setAttribute("aria-label","3D-скин Minecraft");skinView.appendChild(canvas);
- try{const skinViewer=new skinview3d.SkinViewer({canvas,width:300,height:460,skin:"https://minotar.net/skin/"+encodeURIComponent(skinName),background:0xe9dfc5,alpha:false,fov:32,zoom:.9});skinViewer.controls.enableRotate=true;skinViewer.controls.enableZoom=true;skinViewer.controls.enablePan=false;skinViewer.cameraLight.intensity=.65;skinViewer.globalLight.intensity=2.2;skinViewer.loadSkin("https://minotar.net/skin/"+encodeURIComponent(skinName)).catch(()=>{canvas.remove();fallbackAvatar()});}
+ try{const skinViewer=new skinview3d.SkinViewer({canvas,width:300,height:460,skin:skinSrc,fov:32,zoom:.9});skinViewer.controls.enableRotate=true;skinViewer.controls.enableZoom=true;skinViewer.controls.enablePan=false;skinViewer.cameraLight.intensity=.65;skinViewer.globalLight.intensity=2.2;skinViewer.loadSkin(skinSrc).catch(()=>{canvas.remove();fallbackAvatar()});}
  catch{canvas.remove();fallbackAvatar()}
 }else fallbackAvatar();
 function fallbackAvatar(){if(data.avatar_path){const img=document.createElement("img");img.className="idc-skin-fallback";img.src=fileUrl(data.avatar_path);img.alt="Аватар участника";skinView.appendChild(img)}else{const mark=document.createElement("strong");mark.textContent="MS";mark.style.cssText="position:absolute;inset:0;display:grid;place-items:center;font:800 56px Oxanium;color:#77694e";skinView.appendChild(mark)}}
