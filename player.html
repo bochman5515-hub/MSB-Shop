@@ -47,7 +47,7 @@
 <script>document.getElementById('profileYear').textContent=new Date().getFullYear();</script>
 <script src="msb-header.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script>
+<script src="msb-skin.js"></script>
 <script src="supabase-config.js"></script>
 <script src="msb-files.js"></script>
 <script>
@@ -107,19 +107,25 @@ function createLink(label,url,color){
  const a=document.createElement("a");a.className="idc-social";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.style.setProperty("--brand",color);
  const span=document.createElement("span");span.textContent=label;a.appendChild(span);return a;
 }
+const flatAvatarSrc=data.avatar_path?fileUrl(data.avatar_path):"";
+const flatAvatarHtml=flatAvatarSrc?'<img class="avatar" src="'+flatAvatarSrc+'" alt="" />':(window.MSBSkin?MSBSkin.avatar(displayName,64):"");
 const card=document.createElement("section");card.className="id-card-section";
 const heading=document.createElement("h1");heading.className="id-card-heading";heading.textContent="ID-КАРТОЧКА";
 const wrap=document.createElement("div");wrap.className="idc-wrap";
 const idc=document.createElement("article");idc.className="idc";if(["archive","studio","pink","grunge"].includes(look?.card_style))idc.dataset.style=look.card_style;idc.innerHTML=`
- <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><span class="idc-skin-hint">Потяните, чтобы повернуть</span></div></div>
+ <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat">${flatAvatarHtml}</div><span class="idc-skin-hint" aria-hidden="true">Тяните или крутите колесо</span></div></div>
  <div class="idc-body">
   <div class="idc-top"><h2 class="idc-nick" id="idcNick"></h2><span class="idc-status" id="idcRank"></span></div>
   <div class="idc-socials" id="idcSocials"></div>
   <div class="idc-about-row"><p class="idc-about" id="idcAbout"></p><div class="idc-badge"><span>УР.</span><strong id="idcLevel"></strong></div></div>
   <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ ПРОФИЛЯ</span><span class="idc-xp-num" id="idcXpNum"></span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div><p class="idc-xp-next" id="idcXpNext"></p></div>
-  <div class="idc-bottom"><div class="idc-code"><div class="idc-barcode" id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum"></span></div></div>
+  <div class="idc-bottom"><div class="idc-code"><div id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum"></span></div></div>
  </div>`;
 wrap.appendChild(idc);card.append(heading,wrap);root.replaceChildren(card);
+if(flatAvatarSrc){
+ const flatImg=idc.querySelector(".idc-skin-flat img.avatar");
+ if(flatImg)flatImg.addEventListener("error",()=>{if(window.MSBSkin)idc.querySelector(".idc-skin-flat").innerHTML=MSBSkin.avatar(displayName,64)},{once:true});
+}
 idc.querySelector("#idcNick").textContent=displayName;
 idc.querySelector("#idcRank").textContent=isBuilder?"СТРОИТЕЛЬ":"УЧАСТНИК MSB";
 idc.querySelector("#idcAbout").textContent=data.bio||"Участник MS Builders. Информация о себе пока не добавлена.";
@@ -127,24 +133,23 @@ idc.querySelector("#idcAbout").classList.toggle("empty",!data.bio);
 idc.querySelector("#idcLevel").textContent=String(profileLevel);
 idc.querySelector("#idcXpNum").textContent="LVL "+profileLevel;
 idc.querySelector("#idcXpNext").textContent="В MS Builders с "+dateText(data.created_at);
-idc.querySelector("#idcCodeNum").textContent="MSB · "+safe(data.username||data.id.slice(0,8)).toUpperCase();
-const seed=safe(data.username||data.id).split("").reduce((a,c)=>a+c.charCodeAt(0),0);
-idc.querySelector("#idcBarcode").innerHTML=Array.from({length:34},(_,i)=>{const w=((seed*(i+3)+i*17)%4)+1;return `<i style="width:${w}px"></i>`}).join("");
+const codeKey=safe(data.username||data.id.slice(0,8));
+idc.querySelector("#idcCodeNum").textContent=(window.MSBSkin?MSBSkin.cardNumber(codeKey):"MSB · "+codeKey.toUpperCase())+(data.created_at?" · "+dateText(data.created_at):"");
+idc.querySelector("#idcBarcode").innerHTML=window.MSBSkin?MSBSkin.barcode(codeKey):"";
 const bar=idc.querySelector("#idcBar");bar.innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<Math.min(20,profileLevel)?"on":""}"></i>`).join("");bar.setAttribute("aria-valuenow",String(Math.min(100,profileLevel*5)));
 const socialHost=idc.querySelector("#idcSocials"),links=data.profile_links&&typeof data.profile_links==="object"?data.profile_links:{};
 let socialCount=0;
 for(const item of socialDefs){const url=normalizeLink(item,links[item.key]);if(url){socialHost.appendChild(createLink(item.label,url,item.color));socialCount++}}
 (Array.isArray(links.custom)?links.custom:[]).slice(0,3).forEach(item=>{let url=safe(item?.url).trim();const label=safe(item?.label).trim().slice(0,24);if(!url||!label)return;if(!/^https?:\/\//i.test(url))url="https://"+url;try{const u=new URL(url);if(!["http:","https:"].includes(u.protocol)||u.username||u.password||!u.hostname.includes("."))return;u.protocol="https:";socialHost.appendChild(createLink(label,u.href,"#8f6a2e"));socialCount++}catch{}});
 if(!socialCount){const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Социальные сети не указаны";socialHost.appendChild(empty)}
-const skinView=idc.querySelector("#idcSkinView");
+const skinFrame=idc.querySelector("#idcSkinFrame");
 const skinName=safe(stats?.minecraft_username||data.minecraft_username).trim();
-const skinSrc=look?.skin_path?fileUrl(look.skin_path):/^[A-Za-z0-9_]{3,16}$/.test(skinName)?"https://minotar.net/skin/"+encodeURIComponent(skinName):"";
-if(skinSrc&&window.skinview3d){
- const canvas=document.createElement("canvas");canvas.className="idc-skin-canvas";canvas.setAttribute("aria-label","3D-скин Minecraft");skinView.appendChild(canvas);
- try{const skinViewer=new skinview3d.SkinViewer({canvas,width:300,height:460,skin:skinSrc,fov:32,zoom:.9});skinViewer.controls.enableRotate=true;skinViewer.controls.enableZoom=true;skinViewer.controls.enablePan=false;skinViewer.cameraLight.intensity=.65;skinViewer.globalLight.intensity=2.2;skinViewer.loadSkin(skinSrc).catch(()=>{canvas.remove();fallbackAvatar()});}
- catch{canvas.remove();fallbackAvatar()}
-}else fallbackAvatar();
-function fallbackAvatar(){if(data.avatar_path){const img=document.createElement("img");img.className="idc-skin-fallback";img.src=fileUrl(data.avatar_path);img.alt="Аватар участника";skinView.appendChild(img)}else{const mark=document.createElement("strong");mark.textContent="MS";mark.style.cssText="position:absolute;inset:0;display:grid;place-items:center;font:800 56px Oxanium;color:#77694e";skinView.appendChild(mark)}}
+const skinNick=/^[A-Za-z0-9_]{3,16}$/.test(skinName)?skinName:(safe(data.username||data.id.slice(0,8)).trim()||"msb");
+if(window.MSBSkin){
+ MSBSkin.setSource(skinNick,look?.skin_path?fileUrl(look.skin_path):"");
+ skinFrame.dataset.nick=skinNick;
+ MSBSkin.mount(idc);
+}
 const below=document.createElement("div");below.className="profile-below";
 const workPanel=document.createElement("section");workPanel.className="profile-panel";
 function appendWorkGallery(titleText,photoKeys,emptyText,limit){
