@@ -1,0 +1,94 @@
+/* MSB-Shop: страница топов профилей (общий дизайн) */
+
+.tops-wrap {
+  width: min(100% - 36px, 1100px);
+  margin: 0 auto;
+  padding: calc(var(--cx-top, var(--header-height, 82px)) + 28px) 0 72px;
+}
+
+.tops-card {
+  display: grid;
+  gap: 18px;
+}
+
+.tops-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tops-list {
+  display: grid;
+  gap: 12px;
+}
+
+.tops-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  background: var(--panel-light);
+  border: 2px solid var(--black);
+  box-shadow: var(--shadow-sm);
+  transition: transform .12s, box-shadow .12s, background .12s;
+}
+
+.tops-row:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--black);
+  background: var(--panel);
+}
+
+.tops-rank {
+  min-width: 44px;
+  color: var(--yellow);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.tops-info {
+  min-width: 0;
+}
+
+.tops-name {
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.tops-meta {
+  margin-top: 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.tops-value {
+  color: var(--yellow);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tops-list .notice {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .tops-wrap {
+    width: calc(100% - 28px);
+    padding: calc(var(--cx-top, var(--header-height, 82px)) + 18px) 0 48px;
+  }
+
+  .tops-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .tops-value {
+    grid-column: 1 / -1;
+    padding-left: 60px;
+  }
+}
