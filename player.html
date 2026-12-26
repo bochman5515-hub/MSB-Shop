@@ -80,17 +80,27 @@ const showError=(message)=>{root.innerHTML="";const box=document.createElement("
 if(!window.MSB_SUPABASE?.url||!window.MSB_SUPABASE?.anonKey||!window.supabase?.createClient){showError("Не удалось подключить сервис профилей.");return}
 const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);window.msbSupabase=db;
 const params=new URLSearchParams(location.search);
-const profileFields="id,username,display_name,minecraft_username,bio,avatar_path,profile_links,created_at,is_public,profile_level";
+const profileFields="id,username,display_name,minecraft_username,bio,avatar_path,build_photos,builder_work_photos,profile_links,created_at,is_public,profile_level";
+const legacyProfileFields="id,username,display_name,minecraft_username,bio,avatar_path,build_photos,profile_links,created_at,is_public,profile_level";
 let query=db.from("profiles").select(profileFields);
 if(params.get("id"))query=query.eq("id",params.get("id"));else if(params.get("username"))query=query.ilike("username",params.get("username"));else{showError("Не указан адрес профиля.");return}
-const {data,error}=await query.maybeSingle();
+let {data,error}=await query.maybeSingle();
+// Совместимость на случай, если миграция отдельной галереи ещё не выполнена.
+if(error&&/builder_work_photos/i.test(error.message||"")){
+ let legacy=db.from("profiles").select(legacyProfileFields);
+ if(params.get("id"))legacy=legacy.eq("id",params.get("id"));else legacy=legacy.ilike("username",params.get("username"));
+ const result=await legacy.maybeSingle();data=result.data;error=result.error;if(data)data.builder_work_photos=[];
+}
 if(error||!data||!data.is_public){showError("Профиль не найден или скрыт владельцем.");return}
-const [{data:stats},{data:builderInfo},{data:directoryRecord},{data:authResult}]=await Promise.all([
+const [{data:stats},{data:builderInfo},{data:directoryRecord},{data:staffRoles},{data:authResult}]=await Promise.all([
  db.from("minecraft_stats").select("minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,updated_at").eq("user_id",data.id).maybeSingle(),
  db.from("public_builder_directory").select("builder_budget,avg_rating,review_count,builder_available,completed_orders_count").eq("id",data.id).maybeSingle(),
  db.from("public_profile_directory").select("profile_level,follower_count").eq("id",data.id).maybeSingle(),
+ db.from("public_profile_staff_roles").select("role").eq("user_id",data.id),
  db.auth.getSession()
 ]);
+const roles={support:"Поддержка",manager:"Менеджер",architect:"Архитектор",builder:"Билдер"};
+const rolesText=(staffRoles||[]).map(r=>roles[r.role]||r.role);
 // Стиль карточки и свой скин. Отдельный запрос: если SQL ещё не выполнен, профиль всё равно откроется.
 const {data:look}=await db.from("profiles").select("card_style,skin_path").eq("id",data.id).maybeSingle();
 const viewer=authResult?.session?.user||null;
@@ -142,6 +152,13 @@ wrap.appendChild(idc);card.append(wrap);
   else if(navigator.clipboard)navigator.clipboard.writeText(link.href).then(()=>window.msbToast&&window.msbToast("Скопировано: "+link.href),()=>window.msbToast&&window.msbToast("Скопируйте вручную: "+link.href,true));
  });
  actions.appendChild(copy);
+ // Кнопка «В избранное» для залогиненного пользователя (не свой профиль)
+ if(viewer&&viewer.id!==data.id){
+  let isFollowing=false;try{const {data:followData}=await db.from("profile_favorites").select("profile_id").eq("follower_id",viewer.id).eq("profile_id",data.id).maybeSingle();isFollowing=!!followData}catch{}
+  const follow=document.createElement("button");follow.type="button";follow.className="button dark small";follow.textContent=isFollowing?"★ В избранном":"☆ В избранное";
+  follow.addEventListener("click",async()=>{follow.disabled=true;try{if(isFollowing){const {error}=await db.from("profile_favorites").delete().eq("follower_id",viewer.id).eq("profile_id",data.id);if(error)throw error;isFollowing=false}else{const {error}=await db.from("profile_favorites").insert({follower_id:viewer.id,profile_id:data.id});if(error)throw error;isFollowing=true}follow.textContent=isFollowing?"★ В избранном":"☆ В избранное"}catch(e){window.msbToast&&window.msbToast("Не удалось изменить избранное: "+e.message,true)}finally{follow.disabled=false}});
+  actions.appendChild(follow);
+ }
  card.appendChild(actions);
 }
 root.replaceChildren(card);
@@ -150,7 +167,12 @@ if(flatAvatarSrc){
  if(flatImg)flatImg.addEventListener("error",()=>{if(window.MSBSkin)idc.querySelector(".idc-skin-flat").innerHTML=MSBSkin.avatar(displayName,64)},{once:true});
 }
 idc.querySelector("#idcNick").textContent=displayName;
-idc.querySelector("#idcRank").textContent=isBuilder?"СТРОИТЕЛЬ":"УЧАСТНИК MSB";
+// Роли из public_profile_staff_roles (Поддержка, Менеджер, Архитектор, Билдер)
+if(rolesText.length){
+ idc.querySelector("#idcRank").textContent=rolesText.join(" · ");
+}else{
+ idc.querySelector("#idcRank").textContent=isBuilder?"СТРОИТЕЛЬ":"УЧАСТНИК MSB";
+}
 idc.querySelector("#idcAbout").textContent=data.bio||"Участник MS Builders. Информация о себе пока не добавлена.";
 idc.querySelector("#idcAbout").classList.toggle("empty",!data.bio);
 idc.querySelector("#idcLevel").textContent=String(profileLevel);
