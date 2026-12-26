@@ -1751,28 +1751,6 @@ function homePage() {
   `;
 }
 
-function entryPhoto(key) {
-  const size = { shop: [490, 640] }[key];
-
-  if (!size) return "";
-
-  const [width, height] = size;
-
-  return `
-    <picture class="entry-photo">
-      <img
-        src="Assets/${key}-640.webp"
-        srcset="Assets/${key}-320.webp ${width / 2}w, Assets/${key}-640.webp ${width}w"
-        sizes="(max-width: 600px) 50vw, 300px"
-        width="${width}"
-        height="${height}"
-        alt=""
-        decoding="async"
-      >
-    </picture>
-  `;
-}
-
 function entryCard(key, title) {
   return `
     <article class="entry ${key} interactive">
@@ -1784,8 +1762,6 @@ function entryCard(key, title) {
       ></a>
 
       ${fx(title.length * 7, 22)}
-
-      ${entryPhoto(key)}
 
       <h2 class="entry-title">${title}</h2>
 

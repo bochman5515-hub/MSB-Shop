@@ -451,31 +451,3 @@
 @media (min-width: 901px) {
   .container.page-wide { width: calc(100% - 260px); max-width: none; }
 }
-
-/* ======================================================
-   Рендер на карточке «Магазин»
-   ====================================================== */
-
-.entry-photo {
-  position: absolute;
-  right: calc(3% + 10px);
-  bottom: -20%;
-  z-index: 1;
-  width: 74%;
-  height: 115%;
-  pointer-events: none;
-}
-
-.entry-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: right bottom;
-  transition: transform .4s cubic-bezier(.2,.9,.3,1.2);
-  transform-origin: 85% 100%;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .entry:hover .entry-photo img { transform: scale(1.04); }
-}
