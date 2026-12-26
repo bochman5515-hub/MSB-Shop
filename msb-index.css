@@ -1,0 +1,453 @@
+/* ===== MSB-Shop: дополнительные разделы (сервер, вики, каталог билдеров) ===== */
+/* Live builder directory */
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.builder-card-live{position:relative;isolation:isolate;min-height:390px;overflow:hidden;background:#1f2127;border:2px solid rgba(255,219,81,.28);box-shadow:var(--shadow-lg);transform:translateZ(0);transition:transform .32s cubic-bezier(.2,.75,.25,1),border-color .32s,box-shadow .32s}
+.builder-card-live .builder-cover{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.43;transform:scale(1.015);transition:transform .45s cubic-bezier(.2,.75,.25,1),opacity .4s,filter .4s;filter:brightness(.72) saturate(.82)}
+.builder-card-live::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,8,10,.64) 0%,rgba(8,8,10,.72) 48%,rgba(16,16,18,.96) 100%);transition:background .35s}
+.builder-card-live:hover{z-index:5;transform:translateY(-5px) scale(1.025);border-color:#e7c46f;box-shadow:0 16px 38px rgba(0,0,0,.48),0 0 0 1px rgba(231,196,111,.62),0 0 22px rgba(255,219,81,.27),inset 0 0 18px rgba(255,219,81,.08)}
+.builder-card-live:hover .builder-cover{opacity:.67;filter:brightness(.96) saturate(1);transform:scale(1.075)}
+.builder-card-live:hover::after{background:linear-gradient(180deg,rgba(8,8,10,.48) 0%,rgba(8,8,10,.62) 48%,rgba(16,16,18,.94) 100%)}
+.builder-card-live>*:not(.builder-cover){position:relative;z-index:2}
+.builder-card-live .builder-head{align-items:center}
+.builder-card-live .builder-person{display:flex;align-items:center;gap:12px;min-width:0}
+.builder-card-live .builder-person-copy{min-width:0}
+.builder-card-live .builder-person-copy strong{display:block;overflow-wrap:anywhere;font:800 14px var(--display);color:var(--white)}
+.builder-card-live .builder-person-copy small{display:block;margin-top:4px;color:#c4bcae;font:600 10px var(--mono)}
+.builder-card-live .card-copy{color:#e2ded5;min-height:62px}
+.builder-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,219,81,.28)}
+.builder-card-live .builder-price{margin:0;padding:0;border:0;color:var(--yellow-light);font:800 17px var(--display)}
+.builder-rating{display:inline-flex;align-items:baseline;gap:5px;padding:0;border:0;background:transparent;color:#f2d58d;width:max-content;white-space:nowrap;background-image:linear-gradient(100deg,#fff0b5 0%,#e5bd62 45%,#b98536 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px rgba(255,219,81,.2))}
+.builder-rating strong{font:800 17px var(--display);-webkit-text-fill-color:transparent}
+.builder-rating .rating-star{font-size:16px;-webkit-text-fill-color:#e7c46f}
+.builder-card-live .builder-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.builder-card-live .builder-card-actions .button{flex:1;justify-content:center;min-width:110px}
+.builder-sort{min-width:190px}
+.builder-directory-empty{grid-column:1/-1;padding:44px 24px;text-align:center;border:2px dashed var(--border);color:var(--muted);background:rgba(31,33,39,.7)}
+.builder-card-live .badge{background:rgba(10,10,12,.78)}
+@media(max-width:1150px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid-4{grid-template-columns:1fr}.builder-card-live{min-height:340px}.builder-card-live:hover{transform:translateY(-3px) scale(1.01)}.builder-price-row{align-items:flex-start}.builder-rating{font-size:13px}.builder-rating strong{font-size:15px}}
+
+/* ==========================================
+   SERVER v2 — три режима, вкладки и каталоги
+   ========================================== */
+
+.sv-intro { margin-bottom: 26px; }
+.sv-back { margin-bottom: 18px; }
+.sv-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.6; }
+.sv-meta b { color: var(--white); font-weight: 700; }
+.sv-empty,
+.sv-count { color: var(--muted); margin: 10px 0 18px; }
+.sv-toolbar { margin: 18px 0; }
+.sv-tabs { margin: 8px 0 24px; }
+.sv-subhead { margin: 30px 0 14px; }
+.sv-filter-group { margin-bottom: 14px; }
+.sv-filter-label {
+  display: block;
+  margin-bottom: 8px;
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sv-join-extra { margin-top: 18px; }
+.sv-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.sv-more { margin: 22px 0 0; color: var(--muted); font-size: 15px; }
+.sv-more b { color: var(--white); }
+
+/* Главные карточки выбора сервера */
+.sv-mode {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  justify-items: start;
+  width: 100%;
+  min-height: 260px;
+  padding: 26px;
+  text-align: left;
+  cursor: pointer;
+  border: 4px solid var(--black);
+  border-top: 14px solid var(--tone);
+  box-shadow: var(--shadow);
+  transition: transform .15s, box-shadow .15s;
+}
+.sv-mode:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--black); }
+.sv-mode:active { transform: translate(5px, 5px); box-shadow: none; }
+.sv-mode-no { color: var(--tone); font-size: 13px; }
+.sv-mode-title {
+  font: 800 clamp(18px, 1.8vw, 23px)/1.25 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  color: var(--white);
+}
+.sv-mode-text { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.sv-mode-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: auto;
+}
+.sv-open { font: 800 13px var(--body); color: var(--tone); }
+
+.sv-hero-creative { background: var(--blue); }
+.sv-hero-modded { background: var(--purple); }
+.sv-cmd-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 20px;
+  background: var(--black);
+  color: var(--yellow);
+  border: 3px solid var(--black);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, .5);
+  font: 700 18px var(--mono);
+  cursor: pointer;
+}
+.sv-cmd-big:hover { transform: translate(-2px, -2px); }
+.server-hero .section-description { color: #2a1f0c; opacity: 1; }
+.sv-hero-creative .section-description,
+.sv-hero-modded .section-description { color: inherit; opacity: .9; }
+.sv-build .sv-build-img { display: flex; align-items: center; justify-content: center; position: relative; }
+.sv-build-img img { position: absolute; inset: 0; }
+.sv-build-img:empty::after,
+.sv-build-img:not(:has(img))::after {
+  content: "Фото скоро";
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sv-craft-img:not(:has(img))::after {
+  content: "Нет фото";
+  font: 700 11px var(--mono);
+  color: var(--muted);
+}
+
+.sv-plot { gap: 10px; }
+.sv-plot-size { font: 800 28px var(--display); color: var(--yellow); }
+
+/* Команды */
+.sv-cmd-group { padding: 0; margin-bottom: 16px; overflow: hidden; }
+.sv-cmd-title {
+  padding: 16px 20px;
+  background: var(--panel-light);
+  border-bottom: 2px solid var(--black);
+  font: 700 14px var(--display);
+  text-transform: uppercase;
+}
+.sv-cmd-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 260px) 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 20px;
+  border-bottom: 1px solid #2a2722;
+}
+.sv-cmd-row:last-child { border-bottom: 0; }
+.sv-cmd {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--black);
+  color: var(--yellow);
+  border: 2px solid var(--black);
+  font: 700 13px var(--mono);
+  cursor: pointer;
+}
+.sv-cmd:hover { background: var(--yellow); color: var(--black); }
+.sv-cmd-desc { color: var(--white); font-size: 14px; line-height: 1.5; }
+
+/* Зачарования */
+.sv-ench { display: grid; gap: 12px; align-content: start; }
+.sv-ench .card-copy { margin: 0; }
+.sv-ench-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.sv-ench-name { font: 800 15px var(--display); color: var(--yellow); text-transform: uppercase; }
+
+/* Постройки */
+.sv-build {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.sv-build:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--black); }
+.sv-build-img {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--panel-light);
+  border-bottom: 3px solid var(--black);
+}
+.sv-build-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sv-build-body { display: grid; gap: 8px; padding: 16px; }
+.sv-build-title { font: 800 16px var(--display); text-transform: uppercase; color: var(--white); }
+.sv-build-detail { margin-bottom: 26px; }
+.sv-build-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.sv-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.sv-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 3px solid var(--black);
+  background: var(--panel-light);
+}
+
+/* Крафты */
+.sv-craft { display: grid; padding: 0; overflow: hidden; }
+.sv-craft-img {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--panel-light);
+  border-bottom: 3px solid var(--black);
+}
+.sv-craft-img img { width: 62%; height: 62%; object-fit: contain; image-rendering: pixelated; }
+.sv-craft-body { display: grid; gap: 8px; padding: 16px; }
+.sv-craft-name { font: 800 14px var(--display); text-transform: uppercase; color: var(--white); }
+
+/* Фичи */
+.sv-feature { display: grid; gap: 12px; align-content: start; }
+.sv-feature .card-copy { margin: 0; }
+.sv-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sv-source { justify-self: start; font: 700 13px var(--body); color: var(--yellow); }
+.sv-source:hover { text-decoration: underline; }
+
+/* Правила */
+.sv-rules { display: grid; gap: 8px; margin: 6px 0 4px 20px; color: var(--white); }
+
+/* Бета */
+.sv-beta .card-copy { margin: 0; }
+
+@media (max-width: 760px) {
+  .sv-cmd-row { grid-template-columns: 1fr; gap: 8px; }
+  .sv-mode { min-height: 0; }
+}
+
+/* ==========================================
+   ВИКИ
+   ========================================== */
+.wiki-tabs { margin: 8px 0 18px; }
+.wiki-grid { margin-top: 6px; }
+.wiki-card {
+  display: grid;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.wiki-card:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--black); }
+.wiki-card-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--panel-light);
+  border-bottom: 3px solid var(--black);
+}
+.wiki-card-img img,
+.wiki-main-img img,
+.wiki-mini img,
+.wiki-gallery-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-card-img:not(:has(img))::after,
+.wiki-main-img:not(:has(img)) .wiki-placeholder {
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wiki-card-img:not(:has(img))::after { content: "Фото скоро"; }
+.wiki-placeholder { display: none; }
+.wiki-main-img:not(:has(img)) .wiki-placeholder { display: block; }
+.wiki-card-body { display: grid; gap: 10px; padding: 16px 18px 20px; }
+.wiki-card-title { font: 800 17px var(--display); text-transform: uppercase; color: var(--white); }
+
+.wiki-head { margin-bottom: 22px; }
+.wiki-head .badge { margin-bottom: 14px; }
+.wiki-main-img {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  margin-bottom: 26px;
+  background: var(--panel-light);
+  border: 4px solid var(--black);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wiki-main-img .wiki-placeholder { position: absolute; }
+.wiki-layout { align-items: start; }
+.wiki-section { display: grid; gap: 14px; }
+.wiki-section .section-title { margin: 0; }
+.wiki-section-body { display: grid; gap: 16px; }
+.wiki-mini {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--panel-light);
+  border: 3px solid var(--black);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.wiki-facts { display: grid; gap: 0; margin: 0; }
+.wiki-fact {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 2px solid #2a2722;
+}
+.wiki-fact:last-child { border-bottom: 0; }
+.wiki-fact dt { font: 700 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.wiki-fact dd { margin: 0; color: var(--white); font-weight: 700; }
+.wiki-mini { display: flex; align-items: center; justify-content: center; position: relative; }
+.wiki-mini:not(:has(img))::after {
+  content: "Иллюстрация скоро";
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wiki-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.wiki-gallery-item {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--panel-light);
+  border: 3px solid var(--black);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.nav-link[data-page="wiki"] { --tone: #7a5a22; --on-tone: #fff; }
+.navigation[data-route="wiki"] .nav-pill { background: #7a5a22; }
+.navigation[data-route="wiki"] .nav-link.active { color: #fff; }
+
+/* ===== ПРАВКИ: крупные карточки, превью, крупные вкладки, кнопка «Все серверы» ===== */
+.sv-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; margin-bottom: 26px; }
+.sv-back-btn { min-height: 58px; padding: 14px 26px; font-size: 16px; box-shadow: 5px 5px 0 var(--black); }
+.sv-back-btn:hover:not(:disabled) { box-shadow: 8px 8px 0 var(--black); }
+.sv-crumb { font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sv-wiki-intro { margin-bottom: 18px; }
+
+.sv-mode {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  justify-items: start;
+  width: 100%;
+  min-height: 560px;
+  padding: 0 0 28px;
+}
+.sv-mode-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--panel-light);
+  border-bottom: 3px solid var(--black);
+  overflow: hidden;
+}
+.sv-mode-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sv-mode-img:not(:has(img))::after {
+  content: "Превью скоро";
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sv-mode > .sv-mode-no,
+.sv-mode > .sv-mode-title,
+.sv-mode > .sv-mode-text { margin-left: 28px; margin-right: 28px; }
+.sv-mode > .sv-mode-foot { width: auto; margin-left: 28px; margin-right: 28px; }
+.sv-mode-title { font-size: clamp(20px, 2vw, 28px); line-height: 1.2; }
+.sv-mode-text { font-size: 16px; line-height: 1.6; }
+.sv-open { font-size: 15px; }
+
+.sv-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 8px 0 30px;
+}
+.sv-tabs .chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 14px 18px;
+  font: 800 15px var(--body);
+  text-align: center;
+}
+
+/* Аватар и иконка в кнопке аккаунта (генерируются renderHeader) */
+.account-button .account-avatar {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  object-fit: cover;
+  border: 2px solid var(--black);
+  background: var(--panel-light);
+}
+.account-button .account-user-icon { flex: 0 0 auto; display: block; }
+
+/* Миниатюры загруженных изображений */
+.upload-preview {
+  position: relative;
+  min-height: 120px;
+  border: 3px solid var(--black);
+}
+
+.upload-preview img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.upload-preview button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* Галерея изображений товара */
+.product-real-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.product-preview { position:relative; overflow:hidden; }
+.product-gallery { position:relative; width:100%; aspect-ratio:16/9; background:#09090a; overflow:hidden; border:1px solid var(--border); }
+.product-gallery .product-real-image { object-fit:contain; }
+
+/* Широкая страница игрока / профиля */
+.container.page-wide { width: min(100% - 72px, 1650px); }
+@media (min-width: 901px) {
+  .container.page-wide { width: calc(100% - 260px); max-width: none; }
+}
