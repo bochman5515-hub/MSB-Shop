@@ -1421,6 +1421,15 @@ function renderHeader() {
         ? `<img class="account-avatar" src="${esc(headerAvatarCache.url)}" alt="">`
         : `<svg class="account-user-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-3.6 3.2-5.5 7.5-5.5s6.8 1.9 7.5 5.5"></path></svg>`}<span>${esc(user)}</span>`
     : "Войти";
+  // Если аватар не загрузился (файл удалён или CDN недоступен), показываем иконку, а не битую картинку.
+  const avatarImg = accountButton.querySelector(".account-avatar");
+  if (avatarImg) {
+    avatarImg.addEventListener("error", () => {
+      if (headerAvatarCache.user !== user || !headerAvatarCache.url) return;
+      headerAvatarCache = { user, url: "" };
+      renderHeader();
+    }, { once: true });
+  }
   if (user && headerAvatarCache.user !== user) loadHeaderAvatar(user);
 }
 
