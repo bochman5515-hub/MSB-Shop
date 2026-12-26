@@ -5172,7 +5172,8 @@ async function syncHomeSession() {
     }
     const { data: profile } = await client.from("profiles")
       .select("username,display_name").eq("id", session.user.id).maybeSingle();
-    user = profile?.username || session.user.user_metadata?.username || session.user.email?.split("@")[0] || null;
+    // В шапке — ник профиля, а не префикс email.
+    user = profile?.username || session.user.user_metadata?.username || profile?.display_name || session.user.user_metadata?.display_name || "Профиль";
     userDisplayName = profile?.display_name || user || "Профиль";
     renderHeader();
   } catch (error) {
@@ -5185,7 +5186,7 @@ async function syncHomeSession() {
     }
     client.from("profiles").select("username,display_name").eq("id", session.user.id).maybeSingle()
       .then(({ data }) => {
-        user = data?.username || session.user.user_metadata?.username || session.user.email?.split("@")[0] || null;
+        user = data?.username || session.user.user_metadata?.username || data?.display_name || session.user.user_metadata?.display_name || "Профиль";
         userDisplayName = data?.display_name || user || "Профиль";
         renderHeader();
       });
