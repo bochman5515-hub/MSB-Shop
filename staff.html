@@ -12855,6 +12855,9 @@ body:has(.cx){overflow-x:hidden}
 .cx-price{flex:1 1 100%;display:grid;gap:8px;font:600 13px/1.5 var(--body);color:var(--white)}
 .cx-price input{width:100%;accent-color:var(--yellow)}
 .cx-price output{font:800 17px var(--body);color:var(--yellow)}
+.cx-facts{flex:1 1 100%}
+.cx-budget{display:flex;align-items:center;gap:10px;color:var(--white);font:700 13px var(--body)}
+.cx .cx-budget input{width:120px;min-height:44px;padding:8px 11px;background:var(--bg);color:var(--white);border:2px solid var(--line);box-shadow:none;font:600 14px var(--body)}
 .cx-note{color:var(--muted);font:500 13px/1.5 var(--body)}
 .cx-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;padding:18px 20px;background:var(--bg)}
 .cx-day{align-self:center;margin:14px 0 8px;padding:4px 11px;background:var(--panel);color:var(--muted);font:600 11.5px var(--body)}
@@ -12916,29 +12919,114 @@ body:has(.cx){overflow-x:hidden}
 }
 @media(max-width:480px){.cx-send-label{display:none}}
 
-/* ===== УПРАВЛЕНИЕ: роли и заказы (классы ad-) ===== */
-main.wrap{margin-top:calc(var(--cx-top,84px) + 36px)!important}
-.ad{display:grid;grid-template-columns:minmax(320px,460px) minmax(0,1fr);gap:24px;align-items:start}
-.ad-panel{display:grid;gap:16px;padding:24px;background:var(--panel);border:3px solid var(--black);box-shadow:var(--shadow);min-width:0}
-.ad-panel h2{margin:0;font:700 18px/1.3 var(--display);letter-spacing:-.02em;color:var(--white)}
-.ad-panel p{margin:0;color:var(--muted);font:500 14px/1.6 var(--body)}
-.ad-row{display:flex;gap:10px}
-.ad input:not([type=checkbox]){width:100%;min-height:46px;padding:10px 13px;background:var(--bg);color:var(--white);border:2px solid var(--line);box-shadow:none;font:500 14px var(--body)}
-.ad-list{display:grid;gap:10px}
-.ad-list.scroll{max-height:calc(100dvh - 330px);min-height:240px;overflow:auto;padding-right:4px}
-.ad-item{display:grid;gap:5px;width:100%;padding:14px 16px;text-align:left;background:var(--panel-light);border:2px solid var(--black);color:var(--white)}
-button.ad-item:hover{border-color:var(--yellow)}
-.ad-item b{font:800 15px/1.4 var(--body);overflow-wrap:anywhere}
-.ad-item small{color:var(--muted);font:500 13px/1.5 var(--body)}
-.ad-order{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
-.ad-order>div{display:grid;gap:4px;min-width:0}
-.ad-actions{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:8px!important}
-.ad-edit{gap:12px;border-color:var(--yellow)}
-.ad-check{display:grid;grid-template-columns:20px 1fr;gap:3px 11px;align-items:center;padding:10px 12px;background:var(--panel);cursor:pointer;font:800 14px/1.4 var(--body)}
+/* ===== УПРАВЛЕНИЕ (классы ad-) ===== */
+main.wrap{width:min(calc(100% - 48px),1500px);margin-top:calc(var(--cx-top,84px) + 28px)!important}
+.ad{display:grid;gap:22px}
+.ad p,.ad h1,.ad h2,.ad h3{margin:0}
+.ad [hidden]{display:none!important}
+.ad :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.ad-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.ad-top h1{font:700 clamp(22px,2.4vw,32px)/1.2 var(--display);letter-spacing:-.02em;color:var(--white)}
+.ad-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:3px solid var(--black)}
+.ad-tabs button{padding:13px 18px;color:var(--muted);font:800 15px var(--body)}
+.ad-tabs button:hover{color:var(--white)}
+.ad-tabs button[aria-selected=true]{background:var(--yellow);color:var(--black)}
+.ad-panel{padding:22px;background:var(--panel);border:3px solid var(--black);box-shadow:var(--shadow);min-width:0}
+.ad h2{margin-bottom:14px;font:700 17px/1.3 var(--display);letter-spacing:-.02em;color:var(--white)}
+.ad h3{font:800 14px/1.4 var(--body);color:var(--white)}
+.ad-note{color:var(--muted);font:500 14px/1.6 var(--body)}
+.ad-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--panel);border:3px solid var(--black);box-shadow:var(--shadow)}
+.ad-stat{display:grid;align-content:start;gap:3px;padding:16px 20px;border-right:2px solid var(--black);text-align:left}
+.ad-stat b{font:800 25px/1.2 var(--body);color:var(--white);font-variant-numeric:tabular-nums}
+.ad-stat span{color:var(--muted);font:600 13px/1.45 var(--body)}
+.ad-stat.hot b{color:var(--yellow)}
+.ad-stat.bad b{color:var(--red)}
+.ad-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:22px;align-items:start}
+.ad-lines{display:grid}
+.ad-kv{display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding:10px 0;border-bottom:1px solid var(--line);font:600 14px/1.5 var(--body);color:var(--white)}
+.ad-kv:last-child{border-bottom:0}
+.ad-kv>:first-child{color:var(--muted)}
+.ad-kv>:last-child{text-align:right;overflow-wrap:anywhere}
+.ad-ok{color:var(--green)}.ad-bad{color:var(--red)}
+.ad-scroll{overflow:auto;max-height:440px}
+.ad table{width:100%;border-collapse:collapse;font:600 13.5px/1.4 var(--body);color:var(--white)}
+.ad th{position:sticky;top:0;background:var(--panel);padding:8px 12px 8px 0;text-align:left;color:var(--muted);font-weight:700}
+.ad td{padding:9px 12px 9px 0;border-top:1px solid var(--line)}
+.ad-members>.ad-panel{scroll-margin-top:calc(var(--cx-top,84px) + 14px)}
+.ad td.n,.ad th.n{text-align:right;padding-right:28px;font-variant-numeric:tabular-nums}
+.ad-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.ad-bar input[type=search]{flex:1 1 220px}
+.ad input:not([type=checkbox]),.ad select,.ad textarea{width:100%;min-height:46px;padding:10px 13px;background:var(--bg);color:var(--white);border:2px solid var(--line);box-shadow:none;font:500 14px var(--body)}
+.ad input:focus,.ad select:focus{border-color:var(--yellow);outline:none}
+
+/* дерево заказов */
+.ad-tree,.ad-tree ul{list-style:none;margin:0;padding:0}
+.ad-tree>li{border-top:2px solid var(--black)}
+.ad-tree>li:first-child{border-top:0}
+.ad-node{display:flex;align-items:center;gap:12px;width:100%;padding:13px 8px;text-align:left;color:var(--white);font:800 15px/1.4 var(--body)}
+.ad-node:hover{background:var(--panel-light)}
+.ad-node::before{content:"";flex:none;width:0;height:0;border:6px solid transparent;border-left:8px solid var(--yellow);border-right:0;transition:transform .12s}
+.ad-node[aria-expanded=true]::before{transform:rotate(90deg)}
+.ad-node .cx-count{background:var(--panel-light);color:var(--white)}
+.ad-node .sum{margin-left:auto;color:var(--muted);font:600 13px var(--body)}
+.ad-tree>li>ul{margin:0 0 12px 13px;border-left:2px solid var(--line)}
+.ad-tree>li>ul>li{position:relative;padding-left:20px}
+.ad-tree>li>ul>li::before{content:"";position:absolute;left:0;top:25px;width:15px;border-top:2px solid var(--line)}
+.ad-order .ad-node{display:grid;grid-template-columns:auto minmax(0,1.5fr) minmax(0,1fr) 120px minmax(150px,auto);gap:14px;font-weight:600;font-size:14px}
+.ad-order b{display:block;font:800 14.5px/1.4 var(--body);overflow-wrap:anywhere}
+.ad-order small{display:block;color:var(--muted);font:500 13px/1.45 var(--body)}
+.ad-badge{justify-self:end;padding:5px 9px;background:var(--panel-light);border-left:4px solid var(--c,var(--yellow));color:var(--white);font:700 12.5px/1.35 var(--body)}
+.ad-late{color:var(--red)!important;font-weight:700!important}
+.ad-money{text-align:right;font-variant-numeric:tabular-nums}
+.ad-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0 0 12px 20px;padding:18px;background:var(--bg);border:2px solid var(--black)}
+.ad-detail section{display:grid;gap:8px;align-content:start;min-width:0}
+.ad-detail .ad-kv{padding:6px 0;font-size:13.5px}
+.ad-stage{display:grid;grid-template-columns:16px minmax(0,1fr);gap:3px 10px;align-items:center;color:var(--muted);font:600 13.5px/1.45 var(--body)}
+.ad-stage i{width:12px;height:12px;border:2px solid var(--line)}
+.ad-stage.done i{background:var(--green);border-color:var(--green)}.ad-stage.wait i{background:var(--yellow);border-color:var(--yellow)}
+.ad-stage.done,.ad-stage.wait{color:var(--white)}
+.ad-stage small{grid-column:2;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
+.ad-msg{color:var(--muted);font:500 13.5px/1.5 var(--body);overflow-wrap:anywhere}
+.ad-msg b{display:inline;color:var(--white);font-size:13.5px}
+.ad-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+
+/* участники */
+.ad-members{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:22px;align-items:start}
+.ad-members .ad-people{margin:0 -22px;max-height:calc(100dvh - 400px);min-height:320px;overflow:auto;border-top:2px solid var(--black)}
+.ad-members .cx-row{padding:12px 22px}
+.ad-card-head{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:18px}
+.ad-card-head .cx-ava{width:72px;height:72px;font-size:20px}
+.ad-card-head h2{margin:0;font:800 20px/1.3 var(--body)}
+.ad-card-head>div{flex:1 1 180px;min-width:0}
+.ad-section{display:grid;gap:12px;padding-top:18px;margin-top:18px;border-top:2px solid var(--black)}
+.ad-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ad-photo{display:grid;gap:8px;align-content:start}
+.ad-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--bg);border:2px solid var(--black)}
+.ad-photo.contain img{object-fit:contain;image-rendering:pixelated}
+.ad-photo span{color:var(--muted);font:600 12.5px var(--body)}
+.ad-photo .cx-btn{min-height:38px;padding:6px 10px}
+.ad-quote{padding:12px 14px;background:var(--bg);color:var(--white);white-space:pre-wrap;overflow-wrap:anywhere;font:500 14px/1.6 var(--body)}
+.ad-reason{display:grid;gap:10px;padding:16px;background:var(--bg);border:2px solid var(--red)}
+.ad-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.ad-check{display:grid;grid-template-columns:20px 1fr;gap:3px 11px;align-items:center;padding:11px 13px;background:var(--panel-light);cursor:pointer;font:800 14px/1.4 var(--body);color:var(--white)}
 .ad-check input{width:20px;height:20px;margin:0;accent-color:var(--yellow)}
-.ad-check small{grid-column:2}
-@media(max-width:950px){.ad{grid-template-columns:minmax(0,1fr)}.ad-list.scroll{max-height:none}}
-@media(max-width:560px){.ad-order{grid-template-columns:1fr}.ad-actions{justify-content:flex-start}}
+.ad-check small{grid-column:2;color:var(--muted);font:500 13px/1.45 var(--body)}
+.ad-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ad-log{display:grid}
+.ad-log>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);color:var(--white);font:500 14px/1.55 var(--body)}
+.ad-log time{color:var(--muted);font-size:13px}
+.ad-log button{color:var(--yellow);font:inherit;font-weight:700}
+.ad-log small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:1100px){.ad-two,.ad-members{grid-template-columns:minmax(0,1fr)}.ad-members .ad-people{max-height:420px}.ad-detail{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){
+  main.wrap{width:calc(100% - 24px)}
+  .ad-tabs{flex-wrap:nowrap;overflow-x:auto}.ad-tabs button{padding:12px 14px}
+  .ad-panel{padding:16px}.ad-members .ad-people{margin:0 -16px}.ad-members .cx-row{padding:12px 16px}
+  .ad-order .ad-node{grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+  .ad-order .ad-node>*{grid-column:2;justify-self:start;text-align:left}
+  .ad-detail{margin-left:0;padding:14px}
+  .ad-log>div{grid-template-columns:1fr;gap:2px}
+}
 </style>
 <script>
 (function(){
@@ -12974,33 +13062,27 @@ button.ad-item:hover{border-color:var(--yellow)}
 </header>
 
 <main class="wrap">
-  <div class="page-head">
-    <div><h1 class="title">Управление</h1><p class="muted">Роли участников и заказы. Переписка с игроками теперь на странице «Чаты».</p></div>
-    <a class="cx-btn primary" href="chat.html">Открыть чаты</a>
-  </div>
   <div class="ad" id="panel" hidden>
-    <section class="ad-panel">
-      <h2>Роли</h2><p>Найдите игрока по нику и отметьте нужные роли.</p>
-      <form class="ad-row" id="findForm"><input id="userSearch" type="search" placeholder="Ник или имя" aria-label="Ник или имя игрока"><button class="cx-btn" type="submit">Найти</button></form>
-      <div class="ad-list" id="userResults"></div>
-    </section>
-    <section class="ad-panel">
-      <h2>Заказы</h2>
-      <div class="ad-row"><input id="orderSearch" type="search" placeholder="Номер, название или ник" aria-label="Поиск по заказам"><button class="cx-btn" id="reloadOrders" type="button">Обновить</button></div>
-      <div class="ad-list scroll" id="orders"></div>
-    </section>
+    <div class="ad-top"><h1>Управление</h1><a class="cx-btn primary" href="chat.html">Открыть чаты</a></div>
+    <div class="ad-tabs" id="tabs" role="tablist" aria-label="Разделы управления"></div>
+    <div id="view"><p class="ad-note">Загружаем…</p></div>
   </div>
   <div class="foot"><a href="index.html">← MS Builders — главная</a></div>
 </main>
 <div class="cx-toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="msb-lightbox" id="msbLightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения"><div class="msb-lightbox-name" id="msbLightboxName"></div><button class="msb-lightbox-close" id="msbLightboxClose" type="button" aria-label="Закрыть">✕</button><img id="msbLightboxImage" alt="Полноэкранный просмотр"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
 <script>
 (async()=>{
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),WORKER="https://msbuilders-files.bochman5515.workers.dev";
 let toastTimer;
 function toast(text,type=""){const t=$("toast");t.textContent=text;t.className="cx-toast "+type;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},type==="error"?9000:5000)}
-const fail=e=>toast(e?.message||String(e),"error");
-function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+const errText=e=>e?.code==="PGRST202"||/could not find the function/i.test(e?.message||"")?"Сначала выполните staff-tools-setup.sql в Supabase.":e?.message||String(e);
+const fail=e=>toast(errText(e),"error");
+function el(tag,cls,...kids){const n=document.createElement(tag);if(cls)n.className=cls;n.append(...kids.filter(k=>k!==null&&k!==undefined&&k!==false));return n}
+function btn(label,cls,run){const b=el("button","cx-btn "+(cls||""),label);b.type="button";b.onclick=async()=>{b.disabled=true;try{await run(b)}catch(e){fail(e)}finally{b.disabled=false}};return b}
+const kv=(a,b,cls)=>el("div","ad-kv",el("span","",a),el("span",cls||"",b));
+const note=t=>el("p","ad-note",t);
 const db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);window.msbSupabase=db;
 if(!db){toast("Не удалось подключиться. Обновите страницу.","error");return}
 const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
@@ -13009,71 +13091,210 @@ $("headerAccountName").textContent=session.user.user_metadata?.username||session
 document.documentElement.style.setProperty("--cx-top",document.querySelector(".site-header").offsetHeight+"px");
 const {data:mine,error:roleError}=await db.from("msb_staff_roles").select("role").eq("user_id",uid);
 if(roleError){fail(roleError);return}
-if(!(mine||[]).some(r=>r.role==="admin")){location.replace("chat.html");return} // остальным сотрудникам нужны только чаты
+const myRoles=(mine||[]).map(r=>r.role),admin=myRoles.includes("admin");
+if(!admin&&!myRoles.includes("support")){location.replace("chat.html");return}
 $("panel").hidden=false;
-const nameOf=p=>(p?.display_name||"Игрок")+(p?.username?" · @"+p.username:"");
 
-// ---------- роли ----------
-const ROLES=[["support","Поддержка","Видит обращения в поддержку"],["manager","Менеджер заказов","Видит чаты по заказам"],["architect","Архитектор","Видит заявки в билдеры и свободные заказы студии"],["builder","Билдер","Может брать заказы, виден в каталоге"]];
-$("findForm").onsubmit=async e=>{
-  e.preventDefault();const term=$("userSearch").value.trim().replace(/[,()%*\\]/g,"");if(!term)return;
-  const {data,error}=await db.from("profiles").select("id,display_name,username").or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).limit(10);
-  if(error)return fail(error);
-  $("userResults").replaceChildren(...(data||[]).map(p=>{const b=el("button","ad-item");b.type="button";b.append(el("b","",nameOf(p)),el("small","","Изменить роли"));b.onclick=()=>editRoles(p,b).catch(fail);return b}));
-  if(!data?.length)$("userResults").append(el("p","","Игрок не найден. Проверьте ник или имя."));
-};
-async function editRoles(p,button){
-  const [{data:current,error},{data:profile}]=await Promise.all([db.from("msb_staff_roles").select("role").eq("user_id",p.id),db.from("profiles").select("builder_budget").eq("id",p.id).maybeSingle()]);
-  if(error)throw error;
-  const set=new Set((current||[]).map(x=>x.role)),card=el("div","ad-item ad-edit"),checks={};card.append(el("b","",nameOf(p)));
-  if(set.has("admin"))card.append(el("small","","Это администратор: он видит все чаты независимо от отметок ниже."));
-  ROLES.forEach(([key,name,hint])=>{const l=el("label","ad-check"),i=el("input");i.type="checkbox";i.checked=set.has(key);checks[key]=i;l.append(i,document.createTextNode(name),el("small","",hint));card.append(l)});
-  const budgetLabel=el("label","","Цена услуг билдера от, ₽"),budget=el("input");budget.type="number";budget.min="1";budget.step="100";budget.placeholder="Например, 5000";if(profile?.builder_budget)budget.value=profile.builder_budget;budgetLabel.append(budget);card.append(budgetLabel);
-  const showBudget=()=>{budgetLabel.hidden=!checks.builder.checked};checks.builder.onchange=showBudget;showBudget();
-  const row=el("div","ad-row"),save=el("button","cx-btn primary","Сохранить роли"),cancel=el("button","cx-btn","Отмена");save.type=cancel.type="button";row.append(save,cancel);card.append(row);
-  cancel.onclick=()=>card.replaceWith(button);
-  save.onclick=async()=>{
-    const sum=Number(budget.value),builder=checks.builder.checked;
-    if(builder&&!(sum>0)){toast("Укажите цену услуг билдера больше 0 ₽.","error");budget.focus();return}
-    save.disabled=true;
-    try{
-      for(const [key] of ROLES){
-        if(checks[key].checked===set.has(key))continue;
-        const {error}=checks[key].checked?await db.from("msb_staff_roles").insert({user_id:p.id,role:key,granted_by:uid}):await db.from("msb_staff_roles").delete().eq("user_id",p.id).eq("role",key);
-        if(error)throw error;checks[key].checked?set.add(key):set.delete(key);
-      }
-      const {error}=await db.rpc("admin_set_builder_budget",{p_user_id:p.id,p_budget:builder?sum:null});
-      if(error)throw new Error("Роли сохранены, но цена услуг нет: "+error.message);
-      card.replaceWith(button);toast("Роли сохранены.");
-    }catch(e){fail(e)}finally{save.disabled=false}
-  };
-  button.replaceWith(card);
+// ---------- общее ----------
+const ROLE={admin:"Администратор",support:"Поддержка",manager:"Менеджер заказов",architect:"Архитектор",builder:"Билдер"};
+const TOPIC={support:"Поддержка",builder:"Заявки в билдеры",order:"Заказы"};
+const num=n=>Number(n||0).toLocaleString("ru-RU"),money=n=>num(Math.round(n))+" ₽";
+const bytes=b=>b>=1048576?(b/1048576).toLocaleString("ru-RU",{maximumFractionDigits:1})+" МБ":Math.max(1,Math.round(b/1024))+" КБ";
+const day=v=>v?new Date(v).toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"}):"—";
+const stamp=v=>new Date(v).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function ago(v){if(!v)return "никогда";const m=Math.round((Date.now()-new Date(v))/60000);if(m<2)return "только что";if(m<60)return m+" мин назад";if(m<1440)return Math.round(m/60)+" ч назад";if(m<43200)return Math.round(m/1440)+" дн назад";return day(v)}
+function avatar(name,path){const a=el("span","cx-ava",(name||"?").slice(0,2).toUpperCase());if(path){const i=el("img");i.alt="";i.onerror=()=>i.remove();i.src=window.MSBFiles.url(path);a.append(i)}return a}
+async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
+async function worker(method,path){const {data:{session:s}}=await db.auth.getSession(),r=await fetch(WORKER+path,{method,headers:{Authorization:"Bearer "+s.access_token}}),d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||"Не удалось выполнить действие."),{status:r.status});return d}
+async function namesFor(ids){const map=new Map(),list=[...new Set(ids.filter(Boolean))];for(let i=0;i<list.length;i+=80){const {data}=await db.from("profiles").select("id,display_name,username").in("id",list.slice(i,i+80));(data||[]).forEach(p=>map.set(p.id,p.display_name||p.username||"Игрок"))}return map}
+function zoom(src,name){$("msbLightboxName").textContent=name;$("msbLightboxImage").src=src;$("msbLightbox").classList.add("open")}
+const unzoom=()=>{$("msbLightbox").classList.remove("open");$("msbLightboxImage").removeAttribute("src")};
+$("msbLightboxClose").onclick=unzoom;$("msbLightbox").onclick=e=>{if(e.target.id==="msbLightbox")unzoom()};document.addEventListener("keydown",e=>{if(e.key==="Escape")unzoom()});
+
+// ---------- вкладки ----------
+const TABS=admin?[["overview","Обзор",drawOverview],["orders","Заказы",drawOrders],["members","Участники",drawMembers],["log","Журнал",drawLog]]:[["members","Игроки",drawMembers]];
+let shown=0;
+async function route(){
+  const [key,arg]=location.hash.slice(1).split("/"),tab=TABS.find(t=>t[0]===key)||TABS[0],my=++shown;
+  $("tabs").hidden=TABS.length<2;
+  $("tabs").replaceChildren(...TABS.map(t=>{const b=el("button","",t[1]);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(t===tab));b.onclick=()=>{location.hash=t[0]};return b}));
+  const host=el("div","ad",note("Загружаем…"));$("view").replaceChildren(host);
+  try{await tab[2](host,arg,()=>my===shown)}catch(e){if(my===shown)host.replaceChildren(el("div","ad-panel",note(errText(e))))}
+}
+addEventListener("hashchange",route);
+
+// ---------- обзор ----------
+async function probe(run){const t=performance.now();try{await run();return Math.round(performance.now()-t)}catch{return null}}
+async function drawOverview(host){
+  const [o,dbMs,fileMs]=await Promise.all([rpc("msb_admin_overview"),
+    probe(async()=>{const {error}=await db.from("profiles").select("id").limit(1);if(error)throw error}),
+    probe(()=>fetch(WORKER+"/public/avatars/ping"))]); // 404 здесь тоже ответ: важно, что сервис отвечает
+  const stat=(v,l,c)=>el("div","ad-stat "+(c||""),el("b","",v),el("span","",l));
+  const waiting=Object.values(o.waiting||{}).reduce((a,b)=>a+b,0);
+  const state=ms=>ms===null?["Не отвечает","ad-bad"]:["Работает, "+ms+" мс","ad-ok"];
+  const tables=o.tables||[],open=tables.filter(t=>!t.rls);
+  const rows=el("tbody");tables.forEach(t=>{const n=el("td","n",num(t.rows)),s=el("td","n",bytes(t.bytes));rows.append(el("tr","",el("td","",t.name),n,s,el("td",t.rls?"":"ad-bad",t.rls?"Включена":"Выключена")))});
+  host.replaceChildren(
+    el("div","ad-stats",stat(num(o.members),"участников, новых за неделю: "+num(o.new_week)),stat(num(o.active_day),"заходили за сутки"),stat(num(o.active_week),"заходили за неделю"),stat(num(o.linked),"привязали Minecraft"),stat(num(o.messages_day),"сообщений за сутки"),stat(num(waiting),"чатов ждут ответа",waiting?"hot":"")),
+    el("div","ad-two",
+      el("div","ad",
+        el("section","ad-panel",el("h2","","Состояние сервисов"),el("div","ad-lines",kv("База данных",...state(dbMs)),kv("Файлы и вложения",...state(fileMs)),kv("Данные с сервера Minecraft",o.stats_synced_at?"последние "+ago(o.stats_synced_at):"ещё не приходили"),kv("Размер базы",bytes(o.db_bytes)),kv("Подключения",num(o.connections)+" из "+num(o.max_connections)),kv("Версия PostgreSQL",o.pg_version))),
+        el("section","ad-panel",el("h2","","Кто ждёт ответа"),el("div","ad-lines",...Object.keys(TOPIC).map(k=>kv(TOPIC[k],num(o.waiting?.[k])))))),
+      el("section","ad-panel",el("h2","","Таблицы базы"),open.length?note("Защита строк выключена: "+open.map(t=>t.name).join(", ")+". Проверьте, не доступны ли эти данные всем."):null,
+        el("div","ad-scroll",el("table","",el("thead","",el("tr","",el("th","","Таблица"),el("th","n","Записей"),el("th","n","Размер"),el("th","","Защита строк"))),rows)))));
 }
 
 // ---------- заказы ----------
 const STATUS={pending_builder:"Ожидает ответа билдера",studio_open:"Открыт для студии",awaiting_payment:"Ожидает оплаты",payment_reported:"Оплата на проверке",in_progress:"В работе",stage_review:"Проверка этапа заказчиком",revision:"Ожидает доработки",completed:"Завершён",rejected:"Отклонён",cancelled:"Отменён"};
-let orders=[],names=new Map();
-async function loadOrders(){
-  const {data,error}=await db.from("msb_orders").select("id,code,title,status,mode,customer_id,builder_id,conversation_id,created_at").order("created_at",{ascending:false}).limit(1000);
-  if(error){$("orders").replaceChildren(el("p","","Не удалось загрузить заказы: "+error.message));return}
-  orders=data||[];const ids=[...new Set(orders.flatMap(o=>[o.customer_id,o.builder_id]).filter(Boolean))];names=new Map();
-  for(let i=0;i<ids.length;i+=80){const {data:ps}=await db.from("profiles").select("id,display_name,username").in("id",ids.slice(i,i+80));(ps||[]).forEach(p=>names.set(p.id,p.display_name||p.username||"Участник"))}
-  drawOrders();
+const STAGES=[["Ищут исполнителя",["studio_open","pending_builder"],"var(--blue)"],["Оплата",["payment_reported","awaiting_payment"],"var(--yellow)"],["В работе",["stage_review","revision","in_progress"],"var(--orange)"],["Завершены",["completed"],"var(--green)"],["Отклонены и отменены",["rejected","cancelled"],"var(--muted)"]];
+const WORK=["in_progress","stage_review","revision"];
+let orderMode="status",onlyLate=false;const openNodes=new Set(["Ищут исполнителя","Оплата","В работе"]);
+const isLate=o=>WORK.includes(o.status)&&o.deadline_at&&new Date(o.deadline_at)<Date.now();
+const price=o=>o.agreed_gross?money(o.agreed_gross):o.budget_min_gross?money(o.budget_min_gross)+"–"+money(o.budget_max_gross):"—";
+async function drawOrders(host,arg,alive){
+  const [{data:orders,error},{data:talks}]=await Promise.all([db.from("msb_orders").select("*").order("created_at",{ascending:false}).limit(1000),db.from("chat_conversations").select("id,user_id,status,updated_at").eq("category","order").order("updated_at",{ascending:false}).limit(500)]);
+  if(error)throw error;
+  const linked=new Set(orders.map(o=>o.conversation_id)),loose=(talks||[]).filter(c=>!linked.has(c.id));
+  const names=await namesFor([...orders.flatMap(o=>[o.customer_id,o.builder_id]),...loose.map(c=>c.user_id)]);if(!alive())return;
+  const who=id=>names.get(id)||"—",reload=()=>drawOrders(host,arg,alive);
+  const active=orders.filter(o=>["awaiting_payment","payment_reported",...WORK].includes(o.status)),done=orders.filter(o=>o.status==="completed"),late=orders.filter(isLate),pay=orders.filter(o=>o.status==="payment_reported");
+  const sum=l=>l.reduce((a,o)=>a+Number(o.agreed_gross||0),0);
+  const stat=(v,l,c)=>el("div","ad-stat "+(c||""),el("b","",v),el("span","",l));
+  const tree=el("ul","ad-tree"),search=el("input");search.type="search";search.placeholder="Номер, название или ник";search.setAttribute("aria-label","Поиск по заказам");
+  const modes=el("div","cx-seg"),lateBtn=el("button","cx-chip","Просрочены");lateBtn.type="button";
+  const drawModes=()=>{modes.replaceChildren(...[["status","По этапам"],["builder","По билдерам"],["customer","По заказчикам"]].map(([k,l])=>{const b=el("button","",l);b.type="button";b.style.padding="6px 14px";b.setAttribute("aria-pressed",String(orderMode===k));b.onclick=()=>{orderMode=k;drawTree()};return b}));lateBtn.setAttribute("aria-pressed",String(onlyLate))};
+  lateBtn.onclick=()=>{onlyLate=!onlyLate;drawTree()};search.oninput=()=>drawTree();
+  function branch(key,label,sub,items,node,force){
+    const open=force||openNodes.has(key),li=el("li"),b=el("button","ad-node",label,el("span","cx-count",num(items.length)),sub?el("span","sum",sub):null);b.type="button";b.setAttribute("aria-expanded",String(open));
+    const ul=el("ul");ul.hidden=!open;let filled=false;const fill=()=>{if(!filled){filled=true;ul.append(...items.map(node))}};if(open)fill();
+    b.onclick=()=>{const on=ul.hidden;fill();ul.hidden=!on;b.setAttribute("aria-expanded",String(on));on?openNodes.add(key):openNodes.delete(key)};li.append(b,ul);return li;
+  }
+  function drawTree(){
+    drawModes();const q=search.value.trim().toLowerCase();
+    const list=orders.filter(o=>(!onlyLate||isLate(o))&&(!q||[o.code,o.title,who(o.customer_id),who(o.builder_id)].join(" ").toLowerCase().includes(q))),groups=[];
+    if(orderMode==="status")STAGES.forEach(([name,keys])=>groups.push([name,list.filter(o=>keys.includes(o.status)).sort((a,b)=>keys.indexOf(a.status)-keys.indexOf(b.status))]));
+    else{const map=new Map();list.forEach(o=>{const id=orderMode==="builder"?o.builder_id:o.customer_id,k=id||"none";if(!map.has(k))map.set(k,[]);map.get(k).push(o)});[...map].sort((a,b)=>b[1].length-a[1].length).forEach(([id,l])=>groups.push([id==="none"?"Билдер не назначен":who(id),l,id]))}
+    const nodes=groups.filter(g=>g[1].length).map(([name,l,id])=>branch(id||name,name,sum(l)?"на "+money(sum(l)):"",l,orderNode,!!q||onlyLate));
+    const chats=onlyLate?[]:loose.filter(c=>!q||who(c.user_id).toLowerCase().includes(q));
+    if(chats.length)nodes.push(branch("loose","Обсуждения без заказа","",chats,looseNode,!!q));
+    tree.replaceChildren(...(nodes.length?nodes:[el("li","",note(q||onlyLate?"Ничего не найдено.":"Заказов пока нет."))]));
+  }
+  function orderNode(o){
+    const li=el("li","ad-order"),badge=el("span","ad-badge",STATUS[o.status]||o.status);badge.style.setProperty("--c",(STAGES.find(s=>s[1].includes(o.status))||[])[2]||"var(--muted)");
+    const when=isLate(o)?el("small","ad-late","Просрочен: срок был "+day(o.deadline_at)):el("small","",WORK.includes(o.status)&&o.deadline_at?"Срок до "+day(o.deadline_at):"Создан "+day(o.created_at));
+    const b=el("button","ad-node",el("span","",el("b","",o.code+" · "+o.title),when),el("span","",who(o.customer_id),el("small","",o.builder_id?"билдер "+who(o.builder_id):"билдер не назначен")),el("span","ad-money",price(o)),badge);b.type="button";b.setAttribute("aria-expanded","false");
+    let box=null;b.onclick=async()=>{if(box){const on=box.hidden;box.hidden=!on;b.setAttribute("aria-expanded",String(on));return}b.setAttribute("aria-expanded","true");box=el("div","ad-detail",note("Загружаем…"));li.append(box);try{await orderDetail(o,box)}catch(e){box.replaceChildren(note(errText(e)))}};
+    li.append(b);return li;
+  }
+  async function orderDetail(o,box){
+    const [{data:stages},{data:msgs,count}]=await Promise.all([db.from("msb_order_stages").select("*").eq("order_id",o.id).order("stage_no"),o.conversation_id?db.from("chat_messages").select("sender_id,body,created_at",{count:"exact"}).eq("conversation_id",o.conversation_id).order("created_at",{ascending:false}).limit(3):{data:[],count:0}]);
+    const extra=await namesFor((msgs||[]).map(m=>m.sender_id));
+    const info=el("section","",el("h3","","Заказ"),kv("Тип",o.mode==="direct"?"Прямой":"Для студии"),kv("Стоимость",price(o)),o.builder_payout?kv("Билдеру",money(o.builder_payout)):null,o.platform_fee?kv("Комиссия",money(o.platform_fee)):null,kv("Создан",day(o.created_at)),o.paid_at?kv("Оплачен",day(o.paid_at)):null,o.deadline_at?kv("Срок",day(o.deadline_at),isLate(o)?"ad-late":""):null,o.completed_at?kv("Завершён",day(o.completed_at)):null);
+    const steps=el("section","",el("h3","","Этапы"));
+    (stages||[]).forEach(s=>{const c=s.approved_at?"done":s.submitted_at?"wait":"";const t=s.approved_at?"принят "+day(s.approved_at):s.submitted_at?"сдан "+day(s.submitted_at)+", ждёт решения":"ещё не сдан";steps.append(el("div","ad-stage "+c,el("i"),el("span","",s.title),el("small","",t+(s.customer_note?" · Заказчик: "+s.customer_note:""))))});
+    if(!stages?.length)steps.append(note("Этапы появятся после начала работы."));
+    const chat=el("section","",el("h3","","Переписка"+(count?", сообщений: "+num(count):"")));
+    [...(msgs||[])].reverse().forEach(m=>chat.append(el("p","ad-msg",el("b","",(extra.get(m.sender_id)||"Участник")+": "),m.body.slice(0,160)+(m.body.length>160?"…":""))));
+    if(!msgs?.length)chat.append(note(o.conversation_id?"Сообщений пока нет.":"Чат удалён или ещё не создан."));
+    const acts=el("div","ad-actions");
+    if(o.conversation_id){const a=el("a","cx-btn primary","Открыть чат");a.href="chat.html?order="+encodeURIComponent(o.id);acts.append(a)}
+    if(o.status==="payment_reported")acts.append(btn("Подтвердить оплату","",async()=>{if(!confirm("Оплата заказа "+o.code+" действительно поступила?"))return;await rpc("msb_admin_confirm_order_payment",{p_order:o.id});toast("Оплата подтверждена.");await reload()}));
+    if(o.conversation_id)acts.append(btn("Удалить переписку","danger",async()=>{if(!confirm("Удалить переписку заказа "+o.code+" и все файлы? Сам заказ останется."))return;await worker("DELETE","/order-chat/"+encodeURIComponent(o.id));toast("Переписка удалена.");await reload()}));
+    acts.append(btn("Удалить заказ","danger",async()=>{if(!confirm("Удалить заказ "+o.code+", переписку и все файлы? Вернуть их будет нельзя."))return;await worker("DELETE","/admin/order/"+encodeURIComponent(o.id));toast("Заказ удалён.");await reload()}));
+    box.replaceChildren(info,steps,chat,acts);
+  }
+  function looseNode(c){
+    const li=el("li","ad-order"),a=el("a","cx-btn","Открыть чат");a.href="chat.html?chat="+c.id;
+    li.append(el("div","ad-row",el("span","",el("b","",who(c.user_id)),el("small","",(c.status==="open"?"Открыт":"Закрыт")+", последнее действие "+ago(c.updated_at))),a,btn("Удалить чат","danger",async()=>{if(!confirm("Удалить чат с игроком "+who(c.user_id)+" и все файлы? Вернуть их будет нельзя."))return;await worker("DELETE","/admin/conversation/"+encodeURIComponent(c.id));toast("Чат удалён.");await reload()})));
+    li.firstChild.style.padding="12px 8px";li.firstChild.firstChild.style.flex="1 1 200px";return li;
+  }
+  host.replaceChildren(el("div","ad-stats",stat(num(active.length),"активных заказов на "+money(sum(active))),stat(num(pay.length),"оплат ждут проверки",pay.length?"hot":""),stat(num(late.length),"просрочено",late.length?"bad":""),stat(num(done.length),"завершено на "+money(sum(done))),stat(orders.length?Math.round(done.length/orders.length*100)+"%":"—","заказов доведено до конца")),
+    el("section","ad-panel",el("div","ad-bar",search,modes,lateBtn,btn("Обновить","",reload)),tree));
+  drawTree();
 }
-function drawOrders(){
-  const q=$("orderSearch").value.trim().toLowerCase(),list=orders.filter(o=>!q||[o.code,o.title,names.get(o.customer_id),names.get(o.builder_id)].join(" ").toLowerCase().includes(q));
-  $("orders").replaceChildren(...list.map(o=>{
-    const row=el("div","ad-item ad-order"),info=el("div"),actions=el("div","ad-actions");
-    info.append(el("b","",o.code+" · "+o.title),el("small","",(STATUS[o.status]||o.status)+" · "+(o.mode==="direct"?"прямой заказ":"заказ студии")),el("small","","Заказчик: "+(names.get(o.customer_id)||"—")+" · Билдер: "+(names.get(o.builder_id)||"не назначен")));
-    if(o.conversation_id){const a=el("a","cx-btn","Чат");a.href="chat.html?order="+encodeURIComponent(o.id);actions.append(a)}
-    const del=el("button","cx-btn danger","Удалить");del.type="button";del.onclick=async()=>{
-      if(!confirm("Удалить заказ "+o.code+", переписку и все файлы? Вернуть их будет нельзя."))return;del.disabled=true;
-      try{const {data:{session:s}}=await db.auth.getSession(),r=await fetch("https://msbuilders-files.bochman5515.workers.dev/admin/order/"+encodeURIComponent(o.id),{method:"DELETE",headers:{Authorization:"Bearer "+s.access_token}}),res=await r.json().catch(()=>({}));if(!r.ok)throw new Error(res.error||"Не удалось удалить заказ.");toast("Заказ удалён.");await loadOrders()}catch(e){fail(e)}finally{del.disabled=false}
-    };actions.append(del);row.append(info,actions);return row}));
-  if(!list.length)$("orders").append(el("p","",q?"Ничего не найдено.":"Заказов пока нет."));
+
+// ---------- участники ----------
+const FILTERS=admin?[["all","Все"],["day","Сегодня"],["week","За неделю"],["team","Команда"],["builders","Билдеры"],["nomc","Без Minecraft"]]:[["all","Все"],["day","Сегодня"],["week","За неделю"]];
+let mFilter="all",mSearch="";
+async function drawMembers(host,arg,alive){
+  const list=el("div","ad-people"),card=el("section","ad-panel"),chips=el("div","cx-chips"),total=el("p","ad-note"),search=el("input");
+  search.type="search";search.placeholder="Ник, имя или Minecraft";search.setAttribute("aria-label","Поиск участников");search.value=mSearch;
+  let current=arg||"",asked=0,timer;
+  const drawChips=()=>chips.replaceChildren(...FILTERS.map(([k,l])=>{const b=el("button","cx-chip",l);b.type="button";b.setAttribute("aria-pressed",String(mFilter===k));b.onclick=()=>{mFilter=k;drawChips();load()};return b}));
+  async function load(offset=0){
+    const my=++asked;const d=await rpc("msb_staff_members",{p_search:mSearch,p_filter:mFilter,p_offset:offset}).catch(e=>{if(my===asked)list.replaceChildren(el("div","cx-empty",errText(e)));return null});
+    if(!d||my!==asked)return;
+    if(!offset)list.replaceChildren();else list.lastChild.remove();
+    total.textContent="Найдено: "+num(d.total);
+    d.rows.forEach(m=>{const b=el("button","cx-row",avatar(m.display_name,m.avatar_path),el("span","cx-row-main",el("span","cx-line",el("span","cx-name",m.display_name),el("span","cx-time",ago(m.last_active))),el("span","cx-prev",[m.username&&"@"+m.username,m.minecraft_username&&"Minecraft: "+m.minecraft_username].filter(Boolean).join(" · ")||"Minecraft не привязан"),m.roles.length?el("span","cx-meta",m.roles.map(r=>ROLE[r]||r).join(", ")):null));b.type="button";b.dataset.id=m.id;b.setAttribute("aria-current",String(m.id===current));b.onclick=()=>show(m.id);list.append(b)});
+    if(!d.total)list.append(el("div","cx-empty","Никого не нашли."));
+    const n=offset+d.rows.length;if(n<d.total){const w=el("div","cx-side-foot",btn("Показать ещё","",()=>load(n)));list.append(w)}
+  }
+  async function show(id){
+    current=id;history.replaceState(null,"","#members/"+id);list.querySelectorAll(".cx-row").forEach(r=>r.setAttribute("aria-current",String(r.dataset.id===id)));
+    card.replaceChildren(note("Загружаем…"));
+    try{const m=await rpc("msb_staff_member",{p_user:id});if(current===id&&alive())drawCard(m)}catch(e){if(current===id)card.replaceChildren(note(errText(e)))}
+    if(matchMedia("(max-width:1100px)").matches)card.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function drawCard(m){
+    const pub=el("a","cx-btn","Публичная страница");pub.href="player.html?id="+encodeURIComponent(m.id);pub.target="_blank";pub.rel="noopener";
+    const locked=!admin&&m.roles.includes("admin"),self=m.id===uid;
+    const head=el("div","ad-card-head",avatar(m.display_name,m.avatar_path),el("div","",el("h2","",m.display_name),note([m.username&&"@"+m.username,m.roles.map(r=>ROLE[r]||r).join(", ")||"Игрок"].filter(Boolean).join(" · "))),pub,self?null:btn("Написать","primary",async()=>{const c=await rpc("msb_open_support_chat",{p_user:m.id});location.href="chat.html?chat="+c}));
+    const facts=el("div","ad-lines",kv("Был на сайте или сервере",ago(m.last_active)),kv("Зарегистрирован",day(m.created_at)),kv("Minecraft",m.minecraft_username||"не привязан"),kv("Время на сервере",m.playtime_seconds?num(Math.floor(m.playtime_seconds/3600))+" ч":"—"),kv("Заказов",num(m.orders_count)),kv("Профиль",m.is_public?"виден всем":"скрыт"),m.warnings?kv("Удалений модерацией",num(m.warnings),"ad-late"):null);
+    const reasonHost=el("div");
+    const ask=(what,field,key)=>{
+      const pick=el("select"),own=el("input"),box=el("div","ad-reason",el("h3","","Удалить "+what+"?"),note("Игрок получит причину в чате поддержки. Вернуть удалённое нельзя."),pick,own);
+      ["Непристойное изображение или текст","Оскорбление","Реклама","Чужая работа","Другая причина"].forEach(r=>pick.append(el("option","",r)));own.placeholder="Опишите причину";own.maxLength=300;own.hidden=true;own.setAttribute("aria-label","Причина");pick.setAttribute("aria-label","Причина удаления");pick.onchange=()=>{own.hidden=pick.value!=="Другая причина";if(!own.hidden)own.focus()};
+      const cancel=btn("Отмена","",()=>box.remove());
+      box.append(el("div","ad-row",btn("Удалить","danger",async()=>{
+        await rpc("msb_moderate_profile",{p_user:m.id,p_field:field,p_key:key||null,p_reason:own.hidden?pick.value:own.value.trim()});
+        let extra="";if(key)try{await worker("DELETE","/staff/photo/"+key.split("/").map(encodeURIComponent).join("/"))}catch(e){extra=" Сам файл остался в хранилище: обновите воркер.";console.warn(e)}
+        toast("Удалено, игрок получил сообщение."+extra,extra?"error":"");await show(m.id);load();
+      }),cancel));
+      reasonHost.replaceChildren(box);box.scrollIntoView({behavior:"smooth",block:"nearest"});pick.focus();
+    };
+    const photos=el("div","ad-photos"),photo=(label,what,field,key,cls)=>{const i=el("img");i.alt=label;i.loading="lazy";i.src=window.MSBFiles.url(key);i.style.cursor="zoom-in";i.onclick=()=>zoom(i.src,label);photos.append(el("div","ad-photo "+(cls||""),i,el("span","",label),locked?null:btn("Удалить","danger",()=>ask(what,field,key))))};
+    if(m.avatar_path)photo("Аватар","аватар","avatar",m.avatar_path);if(m.skin_path)photo("Скин","скин","skin",m.skin_path,"contain");
+    (m.build_photos||[]).filter(Boolean).forEach((k,i)=>photo("Постройка гордости "+(i+1),"фото постройки","pride",k));(m.builder_work_photos||[]).filter(Boolean).forEach((k,i)=>photo("Работа билдера "+(i+1),"фото работы","work",k));
+    const content=el("div","ad-section",el("h3","","Фото и описание"),locked?note("Профиль администратора может менять только администратор."):null,photos.children.length?photos:note("Фото в профиле нет."),m.bio?el("div","ad-quote",m.bio):null,m.bio&&!locked?el("div","ad-row",btn("Удалить «О себе»","danger",()=>ask("текст «О себе»","bio"))):null,reasonHost);
+    card.replaceChildren(head,facts,admin?roleEditor(m):"",content);
+  }
+  function roleEditor(m){
+    const ROLES=[["support","Отвечает игрокам, удаляет недопустимые фото"],["manager","Ведёт чаты по заказам"],["architect","Рассматривает заявки, выдаёт роль билдера"],["builder","Берёт заказы, виден в каталоге"]],checks={},set=new Set(m.roles),grid=el("div","ad-checks");
+    ROLES.forEach(([k,hint])=>{const i=el("input");i.type="checkbox";i.checked=set.has(k);checks[k]=i;grid.append(el("label","ad-check",i,ROLE[k],el("small","",hint)))});
+    const budget=el("input");budget.type="number";budget.min="1";budget.step="100";budget.placeholder="Например, 5000";if(m.builder_budget)budget.value=m.builder_budget;const bl=el("label","ad-note","Цена услуг билдера от, ₽",budget);bl.style.maxWidth="260px";const sync=()=>{bl.hidden=!checks.builder.checked};checks.builder.onchange=sync;sync();
+    return el("div","ad-section",el("h3","","Роли"),set.has("admin")?note("Это администратор: ему доступно всё независимо от отметок."):null,grid,bl,el("div","ad-row",btn("Сохранить роли","primary",async()=>{
+      const sum=Number(budget.value),builder=checks.builder.checked;if(builder&&!(sum>0)){toast("Укажите цену услуг билдера больше 0 ₽.","error");budget.focus();return}
+      for(const [k] of ROLES){if(checks[k].checked===set.has(k))continue;const {error}=checks[k].checked?await db.from("msb_staff_roles").insert({user_id:m.id,role:k,granted_by:uid}):await db.from("msb_staff_roles").delete().eq("user_id",m.id).eq("role",k);if(error)throw error;checks[k].checked?set.add(k):set.delete(k)}
+      if(builder||m.builder_budget)await rpc("admin_set_builder_budget",{p_user_id:m.id,p_budget:builder?sum:null});
+      toast("Роли сохранены.");await show(m.id);load();
+    })));
+  }
+  search.oninput=()=>{mSearch=search.value.trim();clearTimeout(timer);timer=setTimeout(()=>load(),280)};
+  drawChips();card.append(note("Выберите участника в списке, чтобы посмотреть профиль"+(admin?", выдать роль":"")+" или удалить недопустимое фото."));
+  host.replaceChildren(el("div","ad-members",el("section","ad-panel",el("div","ad-bar",search),chips,Object.assign(total,{style:"margin:12px 0"}),list),card));
+  await Promise.all([load(),arg?show(arg):null]);
 }
-$("orderSearch").oninput=drawOrders;$("reloadOrders").onclick=()=>loadOrders().catch(fail);
-await loadOrders();
+
+// ---------- журнал ----------
+async function drawLog(host,arg,alive){
+  const d=await rpc("msb_admin_staff_log",{p_actor:arg||null});if(!alive())return;
+  const person=(id,name)=>{const b=el("button","",name||"удалённый участник");b.type="button";b.onclick=()=>{location.hash="members/"+id};return b};
+  const FIELD={avatar:"аватар",skin:"скин",pride:"фото постройки",work:"фото работы",bio:"текст «О себе»"};
+  const line=l=>{const x=l.details||{},t=person(l.target_id,l.target);let what,more="";
+    if(l.action==="role_granted")what=["выдал роль «"+(ROLE[x.role]||x.role)+"»: ",t];
+    else if(l.action==="role_revoked")what=["отозвал роль «"+(ROLE[x.role]||x.role)+"»: ",t];
+    else if(l.action==="photo_removed"||l.action==="bio_removed"){what=["удалил "+(FIELD[x.field]||"данные")+" у игрока ",t];more="Причина: "+x.reason+(x.text?". Удалённый текст: "+x.text:"")}
+    else if(l.action==="chat_closed"||l.action==="chat_open"){const a=el("a","",(TOPIC[x.category]||"чат").toLowerCase());a.href="chat.html?chat="+x.conversation;a.style.color="var(--yellow)";what=[(l.action==="chat_open"?"снова открыл":"закрыл")+" чат (",a,") с игроком ",t]}
+    else what=[l.action+" ",t];
+    return el("div","",el("time","",stamp(l.created_at)),el("span","",person(l.actor_id,l.actor)," ",...what,more?el("small","",more):null))};
+  const rows=el("tbody");d.team.forEach(p=>{const b=btn("Действия","",()=>{location.hash="log/"+p.id});b.style.minHeight="36px";rows.append(el("tr","",el("td","",p.display_name),el("td","",p.roles.filter(r=>r!=="builder").map(r=>ROLE[r]||r).join(", ")),el("td","n",num(p.replies)),el("td","n",num(p.actions)),el("td","",ago(p.last_active)),el("td","",b)))});
+  const one=arg&&d.team.find(p=>p.id===arg);
+  host.replaceChildren(
+    el("section","ad-panel",el("h2","","Работа команды за 30 дней"),el("div","ad-scroll",el("table","",el("thead","",el("tr","",el("th","","Сотрудник"),el("th","","Роль"),el("th","n","Ответов игрокам"),el("th","n","Действий"),el("th","","Был на сайте"),el("th",""))),rows))),
+    el("section","ad-panel",el("div","ad-bar",el("h2","",arg?"Действия: "+(one?.display_name||"участник"):"Последние действия"),arg?btn("Показать все","",()=>{location.hash="log"}):null),d.log.length?el("div","ad-log",...d.log.map(line)):note("Записей пока нет. Журнал ведётся с момента установки.")));
+}
+await route();
 })();
 </script>
 <script>

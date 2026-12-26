@@ -12790,6 +12790,8 @@ const [{data:stats,error:statsError},{data:builderInfo},{data:directoryRecord},{
 const {data:look}=await db.from("profiles").select("card_style,skin_path").eq("id",data.id).maybeSingle();
 const viewer=authResult?.session?.user||null;
 const isBuilder=!!builderInfo;
+// Поддержке и администраторам: переход к модерации этого профиля.
+if(viewer){const {data:own}=await db.from("msb_staff_roles").select("role").eq("user_id",viewer.id);if((own||[]).some(r=>["admin","support"].includes(r.role))){const a=document.createElement("a");a.href="staff.html#members/"+data.id;a.textContent="Модерация профиля";a.style.cssText="display:inline-block;margin:0 0 14px;padding:11px 16px;background:var(--yellow);color:var(--black);border:2px solid var(--black);box-shadow:var(--shadow-sm);font:800 13px var(--body);text-decoration:none";root.before(a)}}
 const profileLevel=Math.max(1,Number(directoryRecord?.profile_level||data.profile_level)||1);
 const displayName=data.minecraft_username||data.display_name||data.username||"Игрок";
 const roles={support:"Поддержка",manager:"Менеджер",architect:"Архитектор",builder:"Билдер"};

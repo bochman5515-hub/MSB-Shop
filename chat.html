@@ -12779,6 +12779,9 @@ body:has(.cx){overflow-x:hidden}
 .cx-price{flex:1 1 100%;display:grid;gap:8px;font:600 13px/1.5 var(--body);color:var(--white)}
 .cx-price input{width:100%;accent-color:var(--yellow)}
 .cx-price output{font:800 17px var(--body);color:var(--yellow)}
+.cx-facts{flex:1 1 100%}
+.cx-budget{display:flex;align-items:center;gap:10px;color:var(--white);font:700 13px var(--body)}
+.cx .cx-budget input{width:120px;min-height:44px;padding:8px 11px;background:var(--bg);color:var(--white);border:2px solid var(--line);box-shadow:none;font:600 14px var(--body)}
 .cx-note{color:var(--muted);font:500 13px/1.5 var(--body)}
 .cx-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;padding:18px 20px;background:var(--bg)}
 .cx-day{align-self:center;margin:14px 0 8px;padding:4px 11px;background:var(--panel);color:var(--muted);font:600 11.5px var(--body)}
@@ -12883,7 +12886,7 @@ body:has(.cx){overflow-x:hidden}
         <div class="cx-find"><input class="cx-search" id="search" type="search" placeholder="Ник, заказ или текст" aria-label="Поиск по чатам"><button class="cx-chip" id="showClosed" type="button" aria-pressed="false">Закрытые</button></div>
       </div>
       <div class="cx-list" id="list"><p class="cx-empty">Загружаем чаты…</p></div>
-      <div class="cx-side-foot" id="staffLink" hidden><a class="cx-btn" href="staff.html">Роли и заказы</a></div>
+      <div class="cx-side-foot" id="staffLink" hidden><a class="cx-btn" href="staff.html">Управление</a></div>
     </aside>
 
     <section class="cx-main" id="main" aria-label="Переписка">
@@ -12897,6 +12900,7 @@ body:has(.cx){overflow-x:hidden}
           <span class="cx-ava" id="headAva"></span>
           <div class="cx-head-text"><h2 id="headTitle"></h2><div class="cx-meta" id="headMeta"></div></div>
           <details class="cx-menu" id="menu" hidden><summary class="cx-btn" aria-label="Действия с чатом">⋯</summary><div class="cx-menu-list">
+            <a class="cx-btn" id="openProfile">Профиль игрока</a>
             <button class="cx-btn" id="toggleStatus" type="button"></button>
             <button class="cx-btn danger" id="deleteChat" type="button">Удалить чат</button>
           </div></details>
@@ -12930,7 +12934,7 @@ const $=id=>document.getElementById(id);
 const WORKER="https://msbuilders-files.bochman5515.workers.dev";
 let toastTimer;
 function toast(text,type=""){const t=$("toast");t.textContent=text;t.className="cx-toast "+type;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},type==="error"?9000:5000)}
-const fail=e=>toast(e?.message||String(e),"error");
+const fail=e=>toast(e?.code==="PGRST202"||/could not find the function/i.test(e?.message||"")?"Сначала выполните staff-tools-setup.sql в Supabase.":e?.message||String(e),"error");
 const db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
 window.msbSupabase=db;
 if(!db){$("list").innerHTML='<p class="cx-empty">Не удалось подключиться. Обновите страницу.</p>';return}
@@ -12953,7 +12957,7 @@ const {data:roleRows}=await db.from("msb_staff_roles").select("role").eq("user_i
 const roles=(roleRows||[]).map(x=>x.role),has=(...list)=>list.some(r=>roles.includes(r)),admin=has("admin");
 const inboxTopics=Object.keys(TOPICS).filter(t=>has(...TOPICS[t].roles)||(t==="order"&&has("builder","architect"))); // билдерам видны свободные заказы студии
 const staff=inboxTopics.length>0;
-$("staffLink").hidden=!admin;
+$("staffLink").hidden=!has("admin","support");$("staffLink").firstElementChild.textContent=admin?"Управление":"Игроки и модерация";
 
 let chats=[],people=new Map(),active=null,box=staff?"inbox":"mine",topic="all",status="open",drawn="";
 const drafts=new Map(),blobs=new Map();
@@ -13116,12 +13120,15 @@ function drawHead(){
   meta.append(el("span","",parts.join(" · ")));
   $("composer").hidden=!open;$("closed").hidden=open;
   $("body").placeholder="Напишите сообщение…";
-  $("menu").hidden=!admin;$("toggleStatus").textContent=open?"Закрыть чат":"Открыть снова";$("deleteChat").hidden=!!c.order;
+  // Закрывать чат может сотрудник, который отвечает за тему; удалять только администратор.
+  const manage=!c.mine&&has(...TOPICS[c.category]?.roles||["admin"]);
+  $("menu").hidden=!manage&&!admin;$("toggleStatus").hidden=!manage&&!admin;$("toggleStatus").textContent=open?"Закрыть чат":"Открыть снова";$("deleteChat").hidden=!admin||!!c.order;
+  $("openProfile").hidden=c.mine;$("openProfile").href=has("admin","support")?"staff.html#members/"+c.user_id:"player.html?id="+encodeURIComponent(c.user_id);
 }
 $("toggleStatus").onclick=async()=>{
   const c=active,next=c.status==="open"?"closed":"open";$("menu").open=false;
   if(!confirm(next==="closed"?"Закрыть чат? Участники больше не смогут в него писать.":"Открыть чат снова?"))return;
-  try{await api("PATCH","/admin/conversation/"+encodeURIComponent(c.id),{status:next});await loadChats();toast(next==="closed"?"Чат закрыт.":"Чат снова открыт.")}catch(e){fail(e)}
+  try{const {error}=await db.rpc("msb_set_chat_status",{p_conversation:c.id,p_status:next});if(error)throw error;await loadChats();toast(next==="closed"?"Чат закрыт.":"Чат снова открыт.")}catch(e){fail(e)}
 };
 $("deleteChat").onclick=async()=>{
   const c=active;$("menu").open=false;
@@ -13133,7 +13140,7 @@ document.addEventListener("click",e=>{if(!$("menu").contains(e.target))$("menu")
 // ---------- действия по заказу (правила прежние) ----------
 async function drawOrder(){
   const c=active,host=$("orderActions"),nodes=[];
-  if(!c?.order){$("order").hidden=true;return}
+  if(!c?.order){$("order").hidden=true;if(c&&c.topic==="builder"&&!c.mine&&has("admin","architect"))await drawApplication(c);return}
   const {data:o,error}=await db.from("msb_orders").select("id,code,mode,status,builder_id,customer_id,budget_min_gross,budget_max_gross,customer_price_confirmed,accepted_at,completed_at,conversation_id").eq("id",c.order.id).maybeSingle();
   if(error||!o||active?.id!==c.id)return;
   const button=(label,cls,run)=>{const b=el("button","cx-btn "+cls,label);b.type="button";b.onclick=async()=>{b.disabled=true;try{await run()}catch(e){fail(e)}finally{b.disabled=false}};nodes.push(b)};
@@ -13152,6 +13159,25 @@ async function drawOrder(){
   const aged=o.status==="completed"&&o.completed_at&&Date.now()-new Date(o.completed_at).getTime()>=30*86400000&&(o.customer_id===uid||o.builder_id===uid);
   if(admin||aged)button("Удалить переписку","danger",async()=>{if(!confirm("Удалить переписку и все файлы? Сам заказ и отзыв останутся."))return;await api("DELETE","/order-chat/"+encodeURIComponent(o.id));toList();await loadChats();toast("Переписка удалена.")});
   host.replaceChildren(...nodes);$("order").hidden=!nodes.length;
+}
+
+// ---------- заявка в билдеры: решение архитектора ----------
+async function drawApplication(c){
+  const {data:m,error}=await db.rpc("msb_staff_member",{p_user:c.user_id});
+  if(active?.id!==c.id)return;
+  if(error){fail(error);return}
+  const host=$("orderActions"),link=el("a","cx-btn","Посмотреть профиль");link.href="player.html?id="+encodeURIComponent(c.user_id);link.target="_blank";link.rel="noopener";
+  if(m.roles.includes("builder")){host.replaceChildren(el("p","cx-note","Роль билдера уже выдана."),link);$("order").hidden=false;return}
+  const facts=[m.minecraft_username?"Minecraft: "+m.minecraft_username:"Minecraft не привязан",m.playtime_seconds?Math.floor(m.playtime_seconds/3600)+" ч на сервере":"",(m.build_photos||[]).filter(Boolean).length+" фото в профиле"].filter(Boolean).join(" · ");
+  const label=el("label","cx-budget","Цена услуг от, ₽"),price=el("input"),give=el("button","cx-btn primary","Выдать роль билдера");
+  price.type="number";price.min="1";price.step="100";price.placeholder="5000";label.append(price);give.type="button";
+  give.onclick=async()=>{
+    const sum=Number(price.value);if(!Number.isInteger(sum)||sum<1){toast("Укажите цену услуг целым числом больше 0 ₽.","error");price.focus();return}
+    if(!confirm("Выдать игроку «"+personName(people.get(c.user_id))+"» роль билдера с ценой от "+sum.toLocaleString("ru-RU")+" ₽?"))return;
+    give.disabled=true;
+    try{const {error}=await db.rpc("msb_grant_builder",{p_conversation:c.id,p_budget:sum});if(error)throw error;toast("Роль билдера выдана, игрок получил сообщение.");if(active?.id===c.id){await drawOrder();await loadMessages()}await loadChats()}catch(e){fail(e)}finally{give.disabled=false}
+  };
+  host.replaceChildren(el("p","cx-note cx-facts",facts),label,give,link);$("order").hidden=false;
 }
 
 // ---------- сообщения ----------
