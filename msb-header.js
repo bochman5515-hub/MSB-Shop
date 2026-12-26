@@ -91,6 +91,9 @@
     }
   }
 
+  window.msbToast = toast;
+  window.msbCopyText = copyText;
+
   document.addEventListener("click", function (e) {
     var copyBtn = e.target.closest ? e.target.closest("[data-copy-ip]") : null;
     if (!copyBtn) return;

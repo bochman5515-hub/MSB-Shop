@@ -127,7 +127,24 @@ const idc=document.createElement("article");idc.className="idc";if(["archive","s
   <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ ПРОФИЛЯ</span><span class="idc-xp-num" id="idcXpNum"></span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div><p class="idc-xp-next" id="idcXpNext"></p></div>
   <div class="idc-bottom"><div class="idc-code"><div id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum"></span></div></div>
  </div>`;
-wrap.appendChild(idc);card.append(wrap);root.replaceChildren(card);
+wrap.appendChild(idc);card.append(wrap);
+// Действия под карточкой, как в демо: «Настроить карточку» (свой профиль) и «Скопировать ссылку».
+{
+ const actions=document.createElement("div");actions.className="player-actions";
+ if(viewer&&viewer.id===data.id){
+  const edit=document.createElement("a");edit.className="button green small";edit.href="account.html#settings";edit.textContent="Настроить карточку";actions.appendChild(edit);
+ }
+ const copy=document.createElement("button");copy.type="button";copy.className="button dark small";copy.textContent="Скопировать ссылку";
+ copy.addEventListener("click",()=>{
+  const link=new URL("player.html",location.href);
+  if(data.username)link.searchParams.set("username",data.username);else link.searchParams.set("id",data.id);
+  if(window.msbCopyText)window.msbCopyText(link.href);
+  else if(navigator.clipboard)navigator.clipboard.writeText(link.href).then(()=>window.msbToast&&window.msbToast("Скопировано: "+link.href),()=>window.msbToast&&window.msbToast("Скопируйте вручную: "+link.href,true));
+ });
+ actions.appendChild(copy);
+ card.appendChild(actions);
+}
+root.replaceChildren(card);
 if(flatAvatarSrc){
  const flatImg=idc.querySelector(".idc-skin-flat img.avatar");
  if(flatImg)flatImg.addEventListener("error",()=>{if(window.MSBSkin)idc.querySelector(".idc-skin-flat").innerHTML=MSBSkin.avatar(displayName,64)},{once:true});
