@@ -43,7 +43,6 @@
     <div class="footer-bottom"><span>© <span id="profileYear"></span> Msbuilders</span><span>Не является официальным продуктом Mojang или Microsoft.</span><span>MSB / V.2.0</span></div>
   </div>
 </footer>
-<div class="lightbox" id="lightbox" aria-label="Просмотр постройки"><img alt=""></div>
 <script>document.getElementById('profileYear').textContent=new Date().getFullYear();</script>
 <script src="msb-header.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -53,33 +52,22 @@
 <script>
 (async()=>{
 const root=document.getElementById("profile");
-const lightbox=document.getElementById("lightbox"),lightboxImg=lightbox.querySelector("img");
-lightbox.addEventListener("click",()=>lightbox.classList.remove("open"));
 const safe=(v)=>String(v??"");
 const fileUrl=(key)=>window.MSBFiles?.url?window.MSBFiles.url(key):"";
 const dateText=(value)=>value?new Date(value).toLocaleDateString("ru-RU"):"—";
-const number=(v)=>Number(v||0).toLocaleString("ru-RU");
 const showError=(message)=>{root.innerHTML="";const box=document.createElement("div");box.className="notice";box.textContent=message;root.appendChild(box)};
 if(!window.MSB_SUPABASE?.url||!window.MSB_SUPABASE?.anonKey||!window.supabase?.createClient){showError("Не удалось подключить сервис профилей.");return}
 const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);window.msbSupabase=db;
 const params=new URLSearchParams(location.search);
-const profileFields="id,username,display_name,minecraft_username,bio,avatar_path,build_photos,builder_work_photos,profile_links,created_at,is_public,profile_level";
-const legacyProfileFields="id,username,display_name,minecraft_username,bio,avatar_path,build_photos,profile_links,created_at,is_public,profile_level";
+const profileFields="id,username,display_name,minecraft_username,bio,avatar_path,profile_links,created_at,is_public,profile_level";
 let query=db.from("profiles").select(profileFields);
 if(params.get("id"))query=query.eq("id",params.get("id"));else if(params.get("username"))query=query.ilike("username",params.get("username"));else{showError("Не указан адрес профиля.");return}
-let {data,error}=await query.maybeSingle();
-// Совместимость на случай, если миграция отдельной галереи ещё не выполнена.
-if(error&&/builder_work_photos/i.test(error.message||"")){
- let legacy=db.from("profiles").select(legacyProfileFields);
- if(params.get("id"))legacy=legacy.eq("id",params.get("id"));else legacy=legacy.ilike("username",params.get("username"));
- const result=await legacy.maybeSingle();data=result.data;error=result.error;if(data)data.builder_work_photos=[];
-}
+const {data,error}=await query.maybeSingle();
 if(error||!data||!data.is_public){showError("Профиль не найден или скрыт владельцем.");return}
-const [{data:stats,error:statsError},{data:builderInfo},{data:directoryRecord},{data:staffRoles},{data:authResult}]=await Promise.all([
+const [{data:stats},{data:builderInfo},{data:directoryRecord},{data:authResult}]=await Promise.all([
  db.from("minecraft_stats").select("minecraft_uuid,minecraft_username,player_points,vault_balance,playtime_seconds,advancements_completed,advancements_total,updated_at").eq("user_id",data.id).maybeSingle(),
  db.from("public_builder_directory").select("builder_budget,avg_rating,review_count,builder_available,completed_orders_count").eq("id",data.id).maybeSingle(),
  db.from("public_profile_directory").select("profile_level,follower_count").eq("id",data.id).maybeSingle(),
- db.from("public_profile_staff_roles").select("role").eq("user_id",data.id),
  db.auth.getSession()
 ]);
 // Стиль карточки и свой скин. Отдельный запрос: если SQL ещё не выполнен, профиль всё равно откроется.
@@ -88,8 +76,6 @@ const viewer=authResult?.session?.user||null;
 const isBuilder=!!builderInfo;
 const profileLevel=Math.max(1,Number(directoryRecord?.profile_level||data.profile_level)||1);
 const displayName=data.minecraft_username||data.display_name||data.username||"Игрок";
-const roles={support:"Поддержка",manager:"Менеджер",architect:"Архитектор",builder:"Билдер"};
-const rolesText=(staffRoles||[]).map(r=>roles[r.role]||r.role);
 const socialDefs=[
  {key:"telegram",label:"TELEGRAM",color:"#2aabee",hosts:["t.me","telegram.me"],base:"https://t.me/"},
  {key:"discord",label:"DISCORD",color:"#5865f2",hosts:["discord.gg","discord.com","discordapp.com"],base:"https://discord.gg/"},
@@ -150,63 +136,6 @@ if(window.MSBSkin){
  skinFrame.dataset.nick=skinNick;
  MSBSkin.mount(idc);
 }
-const below=document.createElement("div");below.className="profile-below";
-const workPanel=document.createElement("section");workPanel.className="profile-panel";
-function appendWorkGallery(titleText,photoKeys,emptyText,limit){
- const title=document.createElement("h2");title.className="panel-title";title.textContent=titleText;workPanel.appendChild(title);
- const photos=Array.isArray(photoKeys)?photoKeys.filter(Boolean).slice(0,limit):[];
- if(!photos.length){const empty=document.createElement("div");empty.className="build-empty";empty.textContent=emptyText;workPanel.appendChild(empty);return}
- const grid=document.createElement("div");grid.className="build-grid";
- photos.forEach((key,i)=>{
-  const url=fileUrl(key);if(!url)return;
-  const item=document.createElement("div");item.className="build-item";
-  const img=document.createElement("img");img.src=url;img.alt=titleText.toLowerCase()+" "+(i+1);img.loading="lazy";
-  img.addEventListener("error",()=>{item.remove()});
-  item.addEventListener("click",()=>{lightboxImg.src=url;lightboxImg.alt=img.alt;lightbox.classList.add("open")});
-  const caption=document.createElement("div");caption.className="build-caption";caption.textContent="РАБОТА / "+String(i+1).padStart(2,"0");
-  item.append(img,caption);grid.appendChild(item);
- });
- if(grid.children.length)workPanel.appendChild(grid);
- else{const empty=document.createElement("div");empty.className="build-empty";empty.textContent="Не удалось загрузить изображения.";workPanel.appendChild(empty)}
-}
-appendWorkGallery("ПОСТРОЙКИ ГОРДОСТИ",data.build_photos,"Участник пока не добавил постройки гордости.",3);
-if(isBuilder){
- const divider=document.createElement("div");divider.className="gallery-divider";workPanel.appendChild(divider);
- appendWorkGallery("РАБОТЫ БИЛДЕРА",data.builder_work_photos,"Билдер пока не добавил отдельные работы.",6);
-}
-const infoPanel=document.createElement("section");infoPanel.className="profile-panel";
-const infoTitle=document.createElement("h2");infoTitle.className="panel-title";infoTitle.textContent="ИНФОРМАЦИЯ О СТРОИТЕЛЕ";
-const infoStack=document.createElement("div");infoStack.className="info-stack";
-function infoBlock(label,value,cls="info-value"){const block=document.createElement("div");block.className="info-block";const l=document.createElement("div");l.className="info-label";l.textContent=label;const v=document.createElement("div");v.className=cls;v.textContent=value;block.append(l,v);infoStack.appendChild(block);return block}
-if(isBuilder){
- infoBlock("Стоимость услуг",Number(builderInfo.builder_budget)>0?"от "+number(builderInfo.builder_budget)+" ₽":"Не указана");
- infoBlock("Рейтинг заказчиков",Number(builderInfo.review_count)>0?Number(builderInfo.avg_rating).toFixed(1)+" / 10 · "+number(builderInfo.review_count)+" оценок":"Нет оценок");
- infoBlock("Выполненные заказы",number(builderInfo.completed_orders_count));
- infoBlock("Статус заказов",builderInfo.builder_available===false?"Сейчас занят":"Принимает заказы");
-}else infoBlock("Статус аккаунта","Участник MS Builders");
-if(rolesText.length){const block=document.createElement("div");block.className="info-block";const l=document.createElement("div");l.className="info-label";l.textContent="РОЛИ";const pills=document.createElement("div");pills.className="meta-pills";rolesText.forEach(role=>{const span=document.createElement("span");span.className="pill gold";span.textContent=role;pills.appendChild(span)});block.append(l,pills);infoStack.appendChild(block)}
-const joinedBlock=infoBlock("В MS Builders с",dateText(data.created_at));
-const mcBlock=infoBlock("Minecraft",stats?.minecraft_username||data.minecraft_username||"Аккаунт не привязан","info-text");
-const actionBlock=document.createElement("div");actionBlock.className="info-block";const actionLabel=document.createElement("div");actionLabel.className="info-label";actionLabel.textContent="ДЕЙСТВИЯ";const actions=document.createElement("div");actions.className="action-row";
-if(isBuilder){const order=document.createElement("a");order.className="action-btn primary";order.href="account.html?newOrder=1&mode=direct&builder="+encodeURIComponent(data.id);order.textContent="Заказать работу";actions.appendChild(order)}
-const share=document.createElement("button");share.type="button";share.className="action-btn";share.textContent="Скопировать ссылку";share.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);share.textContent="Ссылка скопирована"}catch{share.textContent="Скопируйте адрес из браузера"}});actions.appendChild(share);
-const followCount=document.createElement("span");followCount.className="pill";followCount.textContent="★ "+number(directoryRecord?.follower_count)+" подписчиков";actions.appendChild(followCount);
-if(viewer&&viewer.id!==data.id){
- let isFollowing=false;try{const {data:followData}=await db.from("profile_favorites").select("profile_id").eq("follower_id",viewer.id).eq("profile_id",data.id).maybeSingle();isFollowing=!!followData}catch{}
- const follow=document.createElement("button");follow.type="button";follow.className="action-btn";follow.textContent=isFollowing?"★ В избранном":"☆ В избранное";
- follow.addEventListener("click",async()=>{follow.disabled=true;try{if(isFollowing){const {error}=await db.from("profile_favorites").delete().eq("follower_id",viewer.id).eq("profile_id",data.id);if(error)throw error;isFollowing=false}else{const {error}=await db.from("profile_favorites").insert({follower_id:viewer.id,profile_id:data.id});if(error)throw error;isFollowing=true}follow.textContent=isFollowing?"★ В избранном":"☆ В избранное"}catch(e){alert("Не удалось изменить избранное: "+e.message)}finally{follow.disabled=false}});
- actions.appendChild(follow);
-}else if(!viewer){const login=document.createElement("a");login.className="action-btn";login.href="auth.html";login.textContent="Войти, чтобы добавить в избранное";actions.appendChild(login)}
-actionBlock.append(actionLabel,actions);infoStack.appendChild(actionBlock);
-if(stats){
- const statsBlock=document.createElement("div");statsBlock.className="info-block";const statsTitle=document.createElement("div");statsTitle.className="info-label";statsTitle.textContent="СТАТИСТИКА MINECRAFT";const grid=document.createElement("div");grid.className="stats-grid";
- const seconds=Math.max(0,Number(stats.playtime_seconds)||0),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);
- const statRows=[["PlayerPoints",number(stats.player_points),"Основная валюта"],["Vault",number(stats.vault_balance),"Вторая валюта"],["Время в игре",hours?`${number(hours)} ч ${minutes} мин`:`${number(minutes)} мин`,""],["Достижения",number(stats.advancements_completed)+" / "+number(stats.advancements_total),"Выполнено"]];
- statRows.forEach(([label,value,note])=>{const box=document.createElement("div");box.className="stat";const l=document.createElement("div");l.className="stat-label";l.textContent=label;const v=document.createElement("div");v.className="stat-value";v.textContent=value;box.append(l,v);if(note){const n=document.createElement("div");n.className="stat-note";n.textContent=note;box.appendChild(n)}grid.appendChild(box)});
- statsBlock.append(statsTitle,grid);infoStack.appendChild(statsBlock);
-}else if(statsError){infoBlock("Статистика Minecraft","Не удалось загрузить статистику.","info-text")}
-infoPanel.append(infoTitle,infoStack);
-below.append(workPanel,infoPanel);root.appendChild(below);
 if(isBuilder){
  const reviewsPanel=document.createElement("section");reviewsPanel.className="profile-panel";
  const reviewsTitle=document.createElement("h2");reviewsTitle.className="panel-title";reviewsTitle.textContent="ОТЗЫВЫ ЗАКАЗЧИКОВ";
