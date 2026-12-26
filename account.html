@@ -52,13 +52,13 @@
     <h1 class="id-card-heading">ID-КАРТОЧКА</h1>
     <div class="idc-wrap" id="accountIdCard">
       <article class="idc" style="--rank:#c9aa62" aria-label="ID-карточка MS Builders">
-        <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat">MS</div><span class="idc-skin-hint">Потяните, чтобы повернуть</span></div></div>
+        <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat" id="idcSkinFlat">MS</div><span class="idc-skin-hint" aria-hidden="true">Тяните или крутите колесо</span></div></div>
         <div class="idc-body">
           <div class="idc-top"><h2 class="idc-nick" id="idcNick">Игрок</h2><span class="idc-status" id="idcRank">СТРОИТЕЛЬ I</span></div>
           <div class="idc-socials" id="idcSocials"></div>
           <div class="idc-about-row"><p class="idc-about empty" id="idcAbout">Игрок пока ничего не рассказал о себе.</p><div class="idc-badge" title="Уровень профиля"><span>УР.</span><strong id="idcLevel">1</strong></div></div>
           <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ СТРОИТЕЛЬСТВА</span><span class="idc-xp-num" id="idcXpNum">0 XP</span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><p class="idc-xp-next" id="idcXpNext">Привяжите Minecraft, чтобы открыть статистику.</p></div>
-          <div class="idc-bottom"><div class="idc-code"><div class="idc-barcode" id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div></div>
+          <div class="idc-bottom"><div class="idc-code"><div id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div></div>
         </div>
       </article>
     </div>
@@ -67,7 +67,6 @@
       <div class="minecraft-link"><label>Привязка Minecraft</label><div id="minecraftStatus" class="link-status">Проверяем привязку…</div><div class="hint">Для подтверждения получите одноразовый код и введите на сервере: <code>/link MSB-XXXXX</code>. Код действует 5 минут.</div><div id="minecraftCodeBox" class="code-box" hidden><div class="code-label">Ваш код привязки</div><div id="minecraftCode" class="link-code"></div><div id="minecraftCommand" class="hint"></div><div class="actions"><button class="btn" type="button" id="copyMinecraftCommand">Копировать команду</button></div><div id="minecraftCountdown" class="hint"></div></div><button class="btn primary" type="button" id="requestMinecraftCode">Получить код привязки</button></div>
       <section class="minecraft-stats" id="minecraftStats" hidden><h2 class="section-title">Статистика Minecraft</h2><div class="stats-grid"><div class="stat-card"><span>PlayerPoints</span><strong id="statPoints">—</strong><small>Основная валюта сервера</small></div><div class="stat-card"><span>Баланс Vault</span><strong id="statVault">—</strong><small>Экономика сервера</small></div><div class="stat-card"><span>Время на сервере</span><strong id="statPlaytime">—</strong><small id="statPlaytimeNote">—</small></div><div class="stat-card"><span>Достижения</span><strong id="statAdvancements">—</strong><small id="statAdvancementsNote">—</small></div></div><div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div><div class="hint" id="statsUpdated"></div></section>
       <section class="xp-stats" id="builderXpSection" hidden><h2 class="section-title">Опыт сообщества</h2><div class="stats-grid"><div class="stat-card"><span>Уровень</span><strong id="builderXpLevel">—</strong><small id="builderXpRank">Ранг Discord</small></div><div class="stat-card"><span>Постоянный опыт</span><strong id="builderXpTotal">—</strong><small>XP</small></div><div class="stat-card"><span>До следующего уровня</span><strong id="builderXpRemaining">—</strong><small>Опыт до повышения</small></div><div class="stat-card"><span>Недельный опыт</span><strong id="builderXpWeekly">—</strong><small id="builderXpPlace">Место в рейтинге: —</small></div></div><div class="stats-progress"><div><span id="builderXpProgressLabel">Прогресс уровня</span><b id="builderXpProgressText">—</b></div><div class="stats-track"><i id="builderXpProgressBar"></i></div></div><div class="hint" id="builderXpStatus">Загрузка опыта…</div></section>
-      <div class="skin-preview" id="minecraftSkinBox" hidden><div class="skin-viewer-wrap"><canvas id="minecraftSkinCanvas" aria-label="Интерактивная 3D-модель скина Minecraft"></canvas></div><span id="minecraftSkinLabel">Скин привязанного игрока</span><div class="skin-controls"><button class="btn" type="button" id="skinRotate">Автовращение: выкл.</button><button class="btn" type="button" id="skinReset">Сбросить вид</button></div><div class="hint" id="skinViewerStatus">Загрузка 3D-модели…</div></div>
       <section class="build-gallery" id="prideSection"><h2 class="section-title">Постройки гордости</h2><p class="hint">Три постройки, которыми вы гордитесь. Фотографии загружаются в настройках профиля.</p><div class="build-slots" id="prideShowcase"></div></section>
     </section>
     <section class="account-panel" id="builderPanel">
@@ -173,7 +172,7 @@
 </div></section></section><div class="foot"><a href="index.html">← Вернуться на главную</a></div>
 </main>
 <script src="msb-header.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="msb-skin.js"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id), notice=$("notice"), loading=$("loading"), app=$("app");
@@ -309,9 +308,10 @@ function updateIdCard(){
   $("idcAbout").classList.toggle("empty",!bio);
   const linkDraft=readProfileLinksForm();
   renderIdCardLinks(linkDraft.data||profile?.profile_links||{});
-  $("idcCodeNum").textContent="MSB · "+(nick||user.id.slice(0,8)).toUpperCase();
-  const seed=(nick||user.id).split("").reduce((a,c)=>a+c.charCodeAt(0),0);
-  $("idcBarcode").innerHTML=Array.from({length:34},(_,i)=>{const w=((seed*(i+3)+i*17)%4)+1;return `<i style="width:${w}px"></i>`}).join("");
+  const codeKey=nick||user.id.slice(0,8);
+  const issued=profile?.created_at?new Date(profile.created_at).toLocaleDateString("ru-RU"):"";
+  $("idcCodeNum").textContent=(window.MSBSkin?MSBSkin.cardNumber(codeKey):"MSB · "+codeKey.toUpperCase())+(issued?" · "+issued:"");
+  $("idcBarcode").innerHTML=window.MSBSkin?MSBSkin.barcode(codeKey):"";
 }
 
 const {data:sessionData,error:sessionError}=await db.auth.getSession();
@@ -502,24 +502,6 @@ function renderMinecraftStatus(linked, stats){
   updateIdCard();
   loadBuilderRole().catch(error=>console.warn("Не удалось обновить роли после привязки:",error));
   renderCardSkin();
-}
-function initMinecraftSkinViewer(playerName){
-  const status=$("skinViewerStatus"), canvas=$("minecraftSkinCanvas");
-  if(!window.skinview3d){status.textContent="3D-просмотрщик не загрузился. Обновите страницу или проверьте соединение.";return;}
-  if(window.msbSkinViewer){window.msbSkinViewer.dispose();window.msbSkinViewer=null;}
-  try{
-    const portrait=canvas.parentElement;
-  const viewer=new skinview3d.SkinViewer({canvas,width:Math.max(220,portrait.clientWidth),height:Math.max(300,portrait.clientHeight),skin:skinUrl(playerName),fov:32, zoom:0.78});
-    viewer.controls.enableRotate=true; viewer.controls.enableZoom=true; viewer.controls.enablePan=false;
-    viewer.autoRotate=false; viewer.cameraLight.intensity=0.65; viewer.globalLight.intensity=2.2;
-    window.msbSkinViewer=viewer;
-    viewer.loadSkin(skinUrl(playerName)).then(()=>{status.textContent="Готово. Перетаскивайте модель для вращения, используйте колесо мыши или жест масштабирования.";}).catch(()=>{status.textContent="Не удалось получить исходную текстуру скина по нику. Проверьте, что у аккаунта есть доступная Mojang-скин-текстура.";});
-    $("skinRotate").onclick=()=>{viewer.autoRotate=!viewer.autoRotate;$("skinRotate").textContent="Автовращение: "+(viewer.autoRotate?"вкл.":"выкл.")};
-    $("skinReset").onclick=()=>{viewer.autoRotate=false;viewer.zoom=0.82;viewer.camera.position.set(0,0,35);viewer.controls.reset();$("skinRotate").textContent="Автовращение: выкл."};
-    const resize=()=>{const w=Math.max(220,canvas.parentElement.clientWidth);const h=Math.max(300,canvas.parentElement.clientHeight);viewer.width=w;viewer.height=h};
-    if(window.ResizeObserver){const ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);viewer.__msbResizeObserver=ro;}
-  }catch(e){status.textContent="Ошибка запуска 3D-просмотра: "+(e?.message||e);}
-
 }
 function renderMinecraftStats(stats){
   lastStats=stats||null;renderStyles();
@@ -763,19 +745,31 @@ function movePortfolioPhoto(from,to){
   return withPortfolio(async()=>{const photos=portfolioPhotos();photos.splice(to,0,photos.splice(from,1)[0]);await savePortfolio(photos);message("Порядок фото сохранён.","success")});
 }
 
-function skinUrl(playerName){return profile?.skin_path?window.MSBFiles.url(profile.skin_path):"https://minotar.net/skin/"+encodeURIComponent(playerName)}
 function renderCardSkin(){
   const own=!!profile?.skin_path,named=/^[A-Za-z0-9_]{3,16}$/.test(linkedMinecraftNick);
   $("skinRemove").hidden=!own;
   $("skinHint").textContent=own?"Сейчас на карточке ваш загруженный скин.":named?"Сейчас скин подтягивается по нику из Minecraft. Чтобы показать другой, загрузите PNG 64×64 или 64×32.":"Загрузите PNG 64×64 или 64×32 или привяжите Minecraft, и скин подтянется по нику.";
-  const skinBox=$("minecraftSkinBox"),cardSkin=$("idcSkinView"),canvas=$("minecraftSkinCanvas");
-  if(!own&&!named){skinBox.hidden=true;canvas.parentElement.hidden=true;if(window.msbSkinViewer){window.msbSkinViewer.dispose();window.msbSkinViewer=null}return}
-  skinBox.hidden=false;
-  const wrap=canvas.parentElement;wrap.hidden=false;
-  if(cardSkin&&wrap.parentElement!==cardSkin){cardSkin.appendChild(wrap);wrap.style.cssText="position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:transparent";canvas.style.cssText="width:100%;height:100%"}
-  $("minecraftSkinLabel").textContent=(own?"Ваш загруженный скин":"Скин игрока "+linkedMinecraftNick)+" · вращайте мышью или пальцем; колёсико меняет масштаб";
-  if(window.msbSkinViewer)window.msbSkinViewer.loadSkin(skinUrl(linkedMinecraftNick)).catch(()=>{$("skinViewerStatus").textContent="Не удалось загрузить текстуру скина."});
-  else initMinecraftSkinViewer(linkedMinecraftNick);
+  const frame=$("idcSkinFrame"),view=$("idcSkinView");
+  if(!frame||!view||!window.MSBSkin)return;
+  const siteNick=String(profile?.username||$("username").value||"").trim();
+  const skinNick=named?linkedMinecraftNick:(siteNick||"msb");
+  const flat=$("idcSkinFlat");
+  if(flat){
+    const flatName=linkedMinecraftNick||profile?.display_name||siteNick||"MS";
+    flat.textContent="";
+    const avatarUrl=profile?.avatar_path?window.MSBFiles.url(profile.avatar_path):"";
+    if(avatarUrl){
+      const img=document.createElement("img");img.className="avatar";img.src=avatarUrl;img.alt="";
+      img.addEventListener("error",()=>{if(window.MSBSkin)flat.innerHTML=MSBSkin.avatar(flatName,64)},{once:true});
+      flat.appendChild(img);
+    }else if(window.MSBSkin){
+      flat.innerHTML=MSBSkin.avatar(flatName,64);
+    }
+  }
+  if(frame.dataset.nick&&frame.dataset.nick!==skinNick)view.querySelectorAll("canvas.idc-skin-canvas").forEach(canvas=>canvas.remove());
+  frame.dataset.nick=skinNick;
+  MSBSkin.setSource(skinNick,own?window.MSBFiles.url(profile.skin_path):"");
+  MSBSkin.mount($("accountIdCard"));
 }
 async function saveSkin(path,done){
   const old=profile.skin_path||"";

@@ -1129,9 +1129,12 @@ section.account-page .idc[data-style="grunge"] .idc-barcode { color: #f2efe6!imp
 section.account-page .idc[data-style="grunge"] .idc-code-num { color: #b2ada0!important }
 section.account-page .idc[data-style="grunge"] .idc-portfolio { --button-bg: #d9232c!important;--button-color: #fff!important;--fill: #f2efe6!important;font-family: var(--mono)!important;font-weight: 800!important;letter-spacing: .04em!important;text-transform: uppercase!important }
 
-/* Служебное: пустой баннер уведомлений скрыт, плоский скин скрыт (как раньше) */
+/* Служебное: пустой баннер уведомлений скрыт */
 #notice { display: none; }
-.idc-skin-flat { display: none; }
+
+/* Штрихкод ID-карточки (SVG как в демо) */
+#idcBarcode { line-height: 0; }
+#idcBarcode svg { display: block; }
 
 /* Каркас страницы: фиксированная шапка демо, отступ сверху = высота шапки + зазор */
 .wrap {
