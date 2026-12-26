@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050403">
-<title>ID-карточка — MS Builders</title>
+<title>Профиль — MS Builders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link
     href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@1,700;1,900&family=Pixelify+Sans:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Oxanium:wght@500;600;700;800&display=swap"
@@ -49,7 +49,7 @@
     <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
   </aside>
   <div class="account-main">
-    <h1 class="id-card-heading">ID-КАРТОЧКА</h1>
+    <h1 class="id-card-heading">ПРОФИЛЬ</h1>
     <div class="idc-wrap" id="accountIdCard">
       <article class="idc" style="--rank:#c9aa62" aria-label="ID-карточка MS Builders">
         <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat" id="idcSkinFlat">MS</div><span class="idc-skin-hint" aria-hidden="true">Тяните или крутите колесо</span></div></div>
@@ -76,7 +76,7 @@
     </section>
     <section class="account-panel" id="ordersPanel">
       <div class="panel-heading"><span>ORDERS / WORKFLOW</span><h2>Заказы и проекты</h2><p>Оформление заказов, согласование стоимости, этапы строительства и передача готовых файлов.</p></div>
-      <div class="order-toolbar"><button class="btn primary" id="showOrderForm" type="button">+ Создать заказ</button><button class="btn" id="refreshOrders" type="button">Обновить</button></div>
+      <div class="order-toolbar"><button class="btn primary" id="showOrderForm" type="button">+ Новый заказ</button><button class="btn" id="refreshOrders" type="button">Обновить</button></div>
       <form id="msbOrderForm" class="order-form" hidden>
         <h3>Новый заказ</h3>
         <div class="field"><label for="orderMode">Способ заказа</label><select id="orderMode" name="mode"><option value="direct">У конкретного билдера</option><option value="studio">В студию MS Builders</option></select></div>
@@ -376,13 +376,21 @@ $("copyProfileShare")?.addEventListener("click",async()=>{
 
 $("email").textContent=user.email||"Email не указан";
 let isBuilder=false;
+function openAccountPanel(target){
+  const button=[...document.querySelectorAll(".account-nav-btn")].find(item=>item.dataset.panel===target);
+  if(!button)return;
+  document.querySelectorAll(".account-nav-btn").forEach(item=>item.classList.toggle("active",item===button));
+  document.querySelectorAll(".account-panel").forEach(panel=>panel.classList.toggle("active",panel.id===target));
+}
+const ACCOUNT_PANEL_HASH={settings:"settingsPanel",orders:"ordersPanel",builder:"builderPanel",players:"playersPanel",player:"playerPanel"};
+function applyAccountHash(){
+  const hash=location.hash.replace(/^#/,"");
+  if(ACCOUNT_PANEL_HASH[hash])openAccountPanel(ACCOUNT_PANEL_HASH[hash]);
+}
 document.querySelectorAll(".account-nav-btn").forEach(button=>{
-  button.addEventListener("click",()=>{
-    const target=button.dataset.panel;
-    document.querySelectorAll(".account-nav-btn").forEach(item=>item.classList.toggle("active",item===button));
-    document.querySelectorAll(".account-panel").forEach(panel=>panel.classList.toggle("active",panel.id===target));
-  });
+  button.addEventListener("click",()=>openAccountPanel(button.dataset.panel));
 });
+window.addEventListener("hashchange",applyAccountHash);
 
 const playerSearchResults=$("playerSearchResults"), playerFavoritesList=$("playerFavoritesList");
 let directoryFavorites=new Set(), directoryTimer=null, directoryBusy=false;
@@ -917,7 +925,7 @@ async function deleteBuilderWorkPhoto(index,button){
     renderBuildSlots();message("Работа билдера удалена.","success");
   }catch(error){button.disabled=false;message("Не удалось удалить работу: "+error.message,"error")}
 }
-try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;renderBuildSlots();renderCardSkin();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
+try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;applyAccountHash();renderBuildSlots();renderCardSkin();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{
 const file=$("avatarFile").files[0];if(!file)return;
 if(file.size>10*1024*1024){message("Исходный файл больше 10 МБ. Выберите изображение поменьше.","error");$("avatarFile").value="";return}
