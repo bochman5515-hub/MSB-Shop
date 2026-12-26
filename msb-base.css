@@ -6182,3 +6182,33 @@ a.idc-social:hover { transform: translateY(-2px); }
   letter-spacing: .04em;
   text-transform: uppercase;
 }
+
+/* MSB-Shop: аватар в кнопке аккаунта (шапка внутренних страниц) */
+
+.header-avatar {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--panel-light);
+  color: var(--yellow);
+  border: 2px solid var(--black);
+  font: 800 10px var(--mono);
+}
+
+.header-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.account-button {
+  text-decoration: none;
+}
+
+.account-button span {
+  white-space: nowrap;
+}

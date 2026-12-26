@@ -27,7 +27,7 @@
       <a href="chat.html" class="nav-link" data-page="chats">Чаты</a>
       <a href="index.html#about" class="nav-link" data-page="about">О нас</a>
     </nav>
-    <div class="header-actions"><a class="button yellow account-button" href="account.html"><span class="header-avatar" id="headerAvatar">MS</span><span id="headerAccountName">Личный кабинет</span></a><button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Открыть меню"><span></span><span></span><span></span></button></div>
+    <div class="header-actions"><a class="button yellow account-button" href="auth.html"><span class="header-avatar" id="headerAvatar" hidden>MS</span><span id="headerAccountName">Войти</span></a><button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Открыть меню"><span></span><span></span><span></span></button></div>
   </div>
 </header>
 
@@ -63,7 +63,6 @@ const db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
 if(!db){toast("Не удалось подключиться. Обновите страницу.","error");return}
 const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
 const uid=session.user.id;
-$("headerAccountName").textContent=session.user.user_metadata?.username||session.user.email?.split("@")[0]||"Профиль";$("headerAvatar").textContent=$("headerAccountName").textContent.slice(0,2).toUpperCase();
 document.documentElement.style.setProperty("--cx-top",document.querySelector(".site-header").offsetHeight+"px");
 const {data:mine,error:roleError}=await db.from("msb_staff_roles").select("role").eq("user_id",uid);
 if(roleError){fail(roleError);return}
@@ -134,5 +133,6 @@ $("orderSearch").oninput=drawOrders;$("reloadOrders").onclick=()=>loadOrders().c
 await loadOrders();
 })();
 </script>
+<script src="msb-account.js"></script>
 </body>
 </html>

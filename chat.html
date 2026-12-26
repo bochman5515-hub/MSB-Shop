@@ -27,7 +27,7 @@
       <a href="chat.html" class="nav-link active" data-page="chats">Чаты</a>
       <a href="index.html#about" class="nav-link" data-page="about">О нас</a>
     </nav>
-    <div class="header-actions"><a class="button yellow account-button" href="account.html"><span class="header-avatar" id="headerAvatar">MS</span><span id="headerAccountName">Личный кабинет</span></a><button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Открыть меню"><span></span><span></span><span></span></button></div>
+    <div class="header-actions"><a class="button yellow account-button" href="auth.html"><span class="header-avatar" id="headerAvatar" hidden>MS</span><span id="headerAccountName">Войти</span></a><button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Открыть меню"><span></span><span></span><span></span></button></div>
   </div>
 </header>
 
@@ -99,7 +99,6 @@ window.msbSupabase=db;
 if(!db){$("list").innerHTML='<p class="cx-empty">Не удалось подключиться. Обновите страницу.</p>';return}
 const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
 const uid=session.user.id;
-$("headerAccountName").textContent=session.user.user_metadata?.username||session.user.email?.split("@")[0]||"Профиль";$("headerAvatar").textContent=$("headerAccountName").textContent.slice(0,2).toUpperCase();
 // На телефоне окно чата занимает всё место под шапкой, какой бы высоты она ни была.
 const fitHeader=()=>document.documentElement.style.setProperty("--cx-top",document.querySelector(".site-header").offsetHeight+"px");
 fitHeader();addEventListener("resize",fitHeader);
@@ -411,5 +410,6 @@ async function poll(){if(polling||document.hidden)return;polling=true;try{await 
 setInterval(poll,12000);document.addEventListener("visibilitychange",poll);
 })();
 </script>
+<script src="msb-account.js"></script>
 </body>
 </html>
