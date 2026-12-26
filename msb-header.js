@@ -2,6 +2,18 @@
 (function () {
   var btn = document.getElementById("menuButton");
   var nav = document.getElementById("navigation");
+  var header = document.querySelector(".site-header");
+
+  // Высота фиксированной шапки -> CSS-переменная --cx-top (отступы контента)
+  function fitHeader() {
+    if (header) {
+      document.documentElement.style.setProperty("--cx-top", header.offsetHeight + "px");
+    }
+  }
+  fitHeader();
+  window.addEventListener("resize", fitHeader);
+  window.addEventListener("load", fitHeader);
+
   if (!btn || !nav) return;
 
   function set(open) {
