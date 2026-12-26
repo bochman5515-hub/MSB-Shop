@@ -255,7 +255,7 @@ function drawList(){
     const p=chatPerson(c),t=TOPICS[c.topic],av=el("span","cx-ava");avatar(av,p?personName(p):"MS",p?.avatar_path,t.color);
     const main=el("span","cx-row-main"),l1=el("span","cx-line"),l2=el("span","cx-line"),meta=el("span","cx-meta");
     l1.append(el("span","cx-name",chatTitle(c)),el("span","cx-time",shortTime(c.last?.created_at||c.updated_at)));
-    l2.append(el("span","cx-prev",c.last?(c.last.sender_id===uid?"Вы: ":"")+c.last.body:"Откройте, чтобы посмотреть переписку"));if(c.unread){const n=el("span","cx-new");n.title="Непрочитано";l2.append(n)}
+    l2.append(el("span","cx-prev",c.last?(c.last.sender_id===uid?"Вы: ":"")+chatBodyText(c.last.body):"Откройте, чтобы посмотреть переписку"));if(c.unread){const n=el("span","cx-new");n.title="Непрочитано";l2.append(n)}
     const dot=el("span","cx-dot");dot.style.setProperty("--c",t.color);meta.append(dot,el("span","",c.order?ORDER_STATUS[c.order.status]||c.order.status:t.name));
     if(c.waiting)meta.append(el("span","cx-wait","ждёт ответа"));
     main.append(l1,l2,meta);row.append(av,main);host.append(row);
@@ -386,13 +386,25 @@ async function loadMessages(first=false){
   }
   if(c.unread||first){await db.from("chat_read_states").upsert({conversation_id:c.id,user_id:uid,last_read_at:new Date().toISOString()});const x=chats.find(i=>i.id===c.id);if(x?.unread){x.unread=false;c.unread=false;drawSide()}}
 }
+// Читаемое имя файла: старые вложения иногда хранят в original_name сырой ключ вида
+// «2h9yeB9iC6...jpg» — такое имя заменяем на «Файл.jpg».
+function chatFileName(name,key){
+  const raw=String(name||"").trim();
+  const ext=((raw||String(key||"")).match(/\.([A-Za-z0-9]{1,6})$/i)||[])[1]||"";
+  if(!raw||/^[A-Za-z0-9_-]{40,}(\.[A-Za-z0-9]{1,6})?$/.test(raw))return "Файл"+(ext?"."+ext:"");
+  return raw;
+}
+function chatBodyText(body){
+  return String(body||"").replace(/^Файл:\s*(\S+)\s*$/, (all,name)=>"Файл: "+chatFileName(name));
+}
 function getBlob(a){if(!blobs.has(a.object_key))blobs.set(a.object_key,window.MSBFiles.download(a.object_key).then(b=>URL.createObjectURL(b)).catch(e=>{blobs.delete(a.object_key);throw e}));return blobs.get(a.object_key)}
 function fileNode(a){
   const box=el("div","cx-files"),isImage=/^image\/(jpeg|jpg|png|webp)$/i.test(a.content_type||"")||/\.(jpe?g|png|webp)$/i.test(a.original_name||"");
-  const save=()=>{const b=el("button","cx-btn cx-file",a.original_name+" · "+(a.size_bytes>=1048576?(a.size_bytes/1048576).toFixed(1)+" МБ":Math.max(1,Math.round(a.size_bytes/1024))+" КБ"));b.type="button";b.title="Скачать";b.onclick=async()=>{b.disabled=true;try{const x=el("a");x.href=await getBlob(a);x.download=a.original_name;x.click()}catch(e){fail(e)}finally{b.disabled=false}};return b};
+  const label=chatFileName(a.original_name,a.object_key);
+  const save=()=>{const b=el("button","cx-btn cx-file",label+" · "+(a.size_bytes>=1048576?(a.size_bytes/1048576).toFixed(1)+" МБ":Math.max(1,Math.round(a.size_bytes/1024))+" КБ"));b.type="button";b.title="Скачать";b.onclick=async()=>{b.disabled=true;try{const x=el("a");x.href=await getBlob(a);x.download=label;x.click()}catch(e){fail(e)}finally{b.disabled=false}};return b};
   if(!isImage){box.append(save());return box}
-  const i=el("img");i.alt=a.original_name;i.tabIndex=0;i.setAttribute("role","button");box.append(i);
-  getBlob(a).then(u=>{const stick=atBottom();i.onload=()=>{if(stick)toBottom()};i.src=u;i.onclick=()=>zoom(u,a.original_name);i.onkeydown=e=>{if(e.key==="Enter")i.onclick()}}).catch(()=>box.replaceChildren(save()));
+  const i=el("img");i.alt=label;i.tabIndex=0;i.setAttribute("role","button");box.append(i);
+  getBlob(a).then(u=>{const stick=atBottom();i.onload=()=>{if(stick)toBottom()};i.src=u;i.onclick=()=>zoom(u,label);i.onkeydown=e=>{if(e.key==="Enter")i.onclick()}}).catch(()=>box.replaceChildren(save()));
   return box;
 }
 function zoom(src,name){$("msbLightboxName").textContent=name;$("msbLightboxImage").src=src;$("msbLightbox").classList.add("open");$("msbLightboxClose").focus()}
