@@ -23,7 +23,7 @@
 .builder-card-live .builder-card-actions .button{flex:1;justify-content:center;min-width:110px}
 .builder-sort{min-width:190px}
 .builder-directory-empty{grid-column:1/-1;padding:44px 24px;text-align:center;border:2px dashed var(--border);color:var(--muted);background:rgba(31,33,39,.7)}
-.builder-card-live .badge{background:rgba(10,10,12,.78)}
+.builder-card-live .badge:not(.green):not(.orange){background:rgba(10,10,12,.78)}
 @media(max-width:1150px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.grid-4{grid-template-columns:1fr}.builder-card-live{min-height:340px}.builder-card-live:hover{transform:translateY(-3px) scale(1.01)}.builder-price-row{align-items:flex-start}.builder-rating{font-size:13px}.builder-rating strong{font-size:15px}}
 
