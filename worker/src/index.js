@@ -429,6 +429,24 @@ export default {
       return json(request, { deleted: true, filesDeleted: (files || []).length });
     }
 
+    // Модерация: стереть файл, который этот же сотрудник только что убрал из профиля игрока
+    // (msb_moderate_profile проверяет права и пишет журнал). Другие файлы так удалить нельзя.
+    if (request.method === "DELETE" && parts[0] === "staff" && parts[1] === "photo" && parts.length >= 3) {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const key = decodeKey(parts.slice(2));
+      if (!safeKey(key) || !(key.startsWith("avatars/") || key.startsWith("portfolio/")))
+        return json(request, { error: "Invalid key" }, 400);
+      const logged = await serviceRequest(env,
+        `msb_staff_log?actor_id=eq.${user.id}&action=eq.photo_removed&details->>key=eq.${encodeURIComponent(key)}&select=target_id&limit=1`, { method: "GET" });
+      if (!logged.ok) return json(request, { error: "Не удалось проверить журнал модерации" }, 500);
+      const rows = await logged.json();
+      // Файл должен лежать в папке того игрока, чей профиль модерировали.
+      if (!rows?.length || key.split("/")[1] !== rows[0].target_id) return json(request, { error: "Forbidden" }, 403);
+      await env.MSB_FILES.delete(key);
+      return json(request, { deleted: true });
+    }
+
     if (request.method === "DELETE" && parts[0] === "object" && parts.length >= 2) {
       const user = await getUser(request, env);
       if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
