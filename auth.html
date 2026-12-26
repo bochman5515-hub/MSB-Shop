@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@1,700;1,900&family=Pixelify+Sans:wght@400..700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@1,700;1,900&family=Pixelify+Sans:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Oxanium:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   >
   
@@ -19,10 +19,10 @@
 
     :root {
       color-scheme: dark;
-      --bg:#050403; --panel:rgba(15,11,8,.88); --gold:#d9a441;
+      --bg:#050403; --panel:rgba(15,11,8,.88); --gold:#ffd23f;
       --gold2:#c96a3c; --text:#ece4da; --muted:#9b8d80;
       --line:rgba(255,255,255,.11);
-      --gradient:linear-gradient(120deg,#d9a441,#b8693a);
+      --gradient:linear-gradient(120deg,#ffd23f,#b8693a);
     }
     * { box-sizing:border-box; }
     body {
@@ -12508,7 +12508,9 @@ a.idc-social:hover { transform: translateY(-2px); }
 main.wrap, main.app { margin-top: 36px; }
 
 </style>
-<style>
+<style>:root{--m-gold:#d6b15e;--m-gold-light:#f0d58d;--m-gold-deep:#8f6a2e;--m-gold-2:#d9a441;--m-panel-dark:#11100f;--m-panel-2:#1b1b1e;--m-ink:#17120a;--m-white-2:#f5eee2;--m-white-3:#eee9df;--m-muted:#a69d8e;--m-bg:#0b0b0d;--m-panel:#151517;--m-panel-light:#202023;--m-border:#39332a}
+html[data-theme="retro"]{--m-gold:#ffdb51;--m-gold-light:#ffe98a;--m-gold-deep:#c9a227;--m-gold-2:#ffd23f;--m-panel-dark:#1a1b20;--m-panel-2:#262930;--m-ink:#0e0e11;--m-white-2:#fff8ea;--m-white-3:#fbf4e6;--m-muted:#aaaab8;--m-bg:#16171b;--m-panel:#1f2127;--m-panel-light:#2a2d35;--m-border:#41414c}
+
 /* ===== ПЕРЕКЛЮЧАТЕЛЬ ОФОРМЛЕНИЯ ===== */
 .msb-theme-btn{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:8px 14px;margin-right:10px;flex:none;background:var(--yellow);color:var(--black);border:3px solid var(--black);box-shadow:var(--shadow-sm);font:800 12px var(--body);letter-spacing:.02em;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .2s ease}
 .msb-theme-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--black)}
@@ -12522,6 +12524,9 @@ main.wrap, main.app { margin-top: 36px; }
 .msb-wipe.go{clip-path:circle(150vmax at var(--x) var(--y))}
 .msb-wipe.out{opacity:0}
 @media (prefers-reduced-motion: reduce){.msb-wipe,.msb-theme-ico,.msb-theme-btn{transition:none}}
+
+/* ===== ФОН ЗА СКИНОМ: один однотонный цвет (как в 3D-просмотрщике) ===== */
+.idc-skin-view{background:#e9dfc5 !important;background-image:none !important}
 
 /* ===== ВХОД: новая разметка под общий дизайн ===== */
 body:has(#authForm) main.wrap{max-width:560px;margin:48px auto 72px;padding:0 16px}

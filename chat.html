@@ -7,7 +7,7 @@
 <title>Обращения — MS Builders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link
-    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@1,700;1,900&family=Pixelify+Sans:wght@400..700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@1,700;1,900&family=Pixelify+Sans:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Oxanium:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   >
 
@@ -41,7 +41,7 @@ a{color:inherit;text-decoration:none}
 .navigation{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px;margin:0 auto;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.12);min-width:0;max-width:calc(100% - 420px)}
 .nav-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;background:#2b2e37;color:#e8e9f0;border:2px solid #17181d;box-shadow:inset 3px 3px 0 rgba(255,255,255,.12),inset -3px -3px 0 rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.07);font:800 12px var(--body);white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .16s,background .16s}
 .nav-link:hover{background:#373b47;color:#fff;transform:translateY(-1px)}
-.nav-link.active{background:linear-gradient(120deg,var(--yellow-light),var(--yellow));color:#17120a;border-color:var(--black)}
+.nav-link.active{background:linear-gradient(120deg,var(--yellow-light),var(--yellow));color:#0e0e11;border-color:var(--black)}
 .header-actions{flex:0 0 210px;display:flex;justify-content:flex-end}
 .account-button{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:8px 18px;max-width:220px;background:linear-gradient(135deg,var(--yellow-light),var(--yellow));color:#17130b;border:1px solid rgba(255,231,170,.5);box-shadow:0 5px 0 #725326,0 8px 18px rgba(0,0,0,.25);font:800 12px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .header-avatar{width:27px;height:27px;flex:none;display:grid;place-items:center;background:#29251d;color:var(--yellow-light);border:1px solid rgba(0,0,0,.4);font:800 10px var(--mono)}
@@ -134,7 +134,7 @@ a{color:inherit;text-decoration:none}
   .title{font-size:24px}
 }
 .order-chat-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}.order-chat-actions .btn{min-height:34px;padding:7px 11px;font-size:11px}.order-chat-actions input{width:150px;min-height:34px;padding:7px 9px;background:#111;color:#f4eee3;border:1px solid #b9924c}
-.order-price-picker{display:grid;gap:9px;padding:12px;margin:10px 0;border:1px solid #d6b15e55;background:#d6b15e0b}.order-price-picker label{font-size:12px;color:#ffdb51}.order-price-picker input[type="range"]{width:100%;accent-color:#ffdb51}.order-price-summary{font-size:11px;line-height:1.6;color:#e7d8b6}
+.order-price-picker{display:grid;gap:9px;padding:12px;margin:10px 0;border:1px solid #ffdb5155;background:#ffdb510b}.order-price-picker label{font-size:12px;color:#ffdb51}.order-price-picker input[type="range"]{width:100%;accent-color:#ffdb51}.order-price-summary{font-size:11px;line-height:1.6;color:#e7d8b6}
 
 /* ===== ДИЗАЙН SHOP-DEMO ===== */
 
@@ -12647,7 +12647,9 @@ a.idc-social:hover { transform: translateY(-2px); }
 main.wrap, main.app { margin-top: 36px; }
 
 </style>
-<style>
+<style>:root{--m-gold:#d6b15e;--m-gold-light:#f0d58d;--m-gold-deep:#8f6a2e;--m-gold-2:#d9a441;--m-panel-dark:#11100f;--m-panel-2:#1b1b1e;--m-ink:#17120a;--m-white-2:#f5eee2;--m-white-3:#eee9df;--m-muted:#a69d8e;--m-bg:#0b0b0d;--m-panel:#151517;--m-panel-light:#202023;--m-border:#39332a}
+html[data-theme="retro"]{--m-gold:#ffdb51;--m-gold-light:#ffe98a;--m-gold-deep:#c9a227;--m-gold-2:#ffd23f;--m-panel-dark:#1a1b20;--m-panel-2:#262930;--m-ink:#0e0e11;--m-white-2:#fff8ea;--m-white-3:#fbf4e6;--m-muted:#aaaab8;--m-bg:#16171b;--m-panel:#1f2127;--m-panel-light:#2a2d35;--m-border:#41414c}
+
 /* ===== ПЕРЕКЛЮЧАТЕЛЬ ОФОРМЛЕНИЯ ===== */
 .msb-theme-btn{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:8px 14px;margin-right:10px;flex:none;background:var(--yellow);color:var(--black);border:3px solid var(--black);box-shadow:var(--shadow-sm);font:800 12px var(--body);letter-spacing:.02em;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .2s ease}
 .msb-theme-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--black)}
@@ -12661,6 +12663,9 @@ main.wrap, main.app { margin-top: 36px; }
 .msb-wipe.go{clip-path:circle(150vmax at var(--x) var(--y))}
 .msb-wipe.out{opacity:0}
 @media (prefers-reduced-motion: reduce){.msb-wipe,.msb-theme-ico,.msb-theme-btn{transition:none}}
+
+/* ===== ФОН ЗА СКИНОМ: один однотонный цвет (как в 3D-просмотрщике) ===== */
+.idc-skin-view{background:#e9dfc5 !important;background-image:none !important}
 
 /* ===== ВХОД: новая разметка под общий дизайн ===== */
 body:has(#authForm) main.wrap{max-width:560px;margin:48px auto 72px;padding:0 16px}
