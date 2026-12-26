@@ -15,7 +15,7 @@
 .builder-card-live .builder-person-copy small{display:block;margin-top:4px;color:#c4bcae;font:600 10px var(--mono)}
 .builder-card-live .card-copy{color:#e2ded5;min-height:62px}
 .builder-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,219,81,.28)}
-.builder-card-live .builder-price{margin:0;padding:0;border:0;color:var(--yellow-light);font:800 17px var(--display)}
+.builder-card-live .builder-price{margin:0;padding:0;border:0;color:var(--yellow);font:800 17px var(--display)}
 .builder-rating{display:inline-flex;align-items:baseline;gap:5px;padding:0;border:0;background:transparent;color:#f2d58d;width:max-content;white-space:nowrap;background-image:linear-gradient(100deg,#fff0b5 0%,#e5bd62 45%,#b98536 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px rgba(255,219,81,.2))}
 .builder-rating strong{font:800 17px var(--display);-webkit-text-fill-color:transparent}
 .builder-rating .rating-star{font-size:16px;-webkit-text-fill-color:#e7c46f}
