@@ -96,7 +96,6 @@ function createLink(label,url,color){
 const flatAvatarSrc=data.avatar_path?fileUrl(data.avatar_path):"";
 const flatAvatarHtml=flatAvatarSrc?'<img class="avatar" src="'+flatAvatarSrc+'" alt="" />':(window.MSBSkin?MSBSkin.avatar(displayName,64):"");
 const card=document.createElement("section");card.className="id-card-section";
-const heading=document.createElement("h1");heading.className="id-card-heading";heading.textContent="ПРОФИЛЬ";
 const wrap=document.createElement("div");wrap.className="idc-wrap";
 const idc=document.createElement("article");idc.className="idc";if(["archive","studio","pink","grunge"].includes(look?.card_style))idc.dataset.style=look.card_style;idc.innerHTML=`
  <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat">${flatAvatarHtml}</div><span class="idc-skin-hint" aria-hidden="true">Тяните или крутите колесо</span></div></div>
@@ -107,7 +106,7 @@ const idc=document.createElement("article");idc.className="idc";if(["archive","s
   <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ ПРОФИЛЯ</span><span class="idc-xp-num" id="idcXpNum"></span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div><p class="idc-xp-next" id="idcXpNext"></p></div>
   <div class="idc-bottom"><div class="idc-code"><div id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum"></span></div></div>
  </div>`;
-wrap.appendChild(idc);card.append(heading,wrap);root.replaceChildren(card);
+wrap.appendChild(idc);card.append(wrap);root.replaceChildren(card);
 if(flatAvatarSrc){
  const flatImg=idc.querySelector(".idc-skin-flat img.avatar");
  if(flatImg)flatImg.addEventListener("error",()=>{if(window.MSBSkin)idc.querySelector(".idc-skin-flat").innerHTML=MSBSkin.avatar(displayName,64)},{once:true});

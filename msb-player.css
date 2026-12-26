@@ -2,7 +2,6 @@
 :root { --gold: var(--yellow); --text: var(--white); --line: var(--border); --grad: linear-gradient(120deg, var(--yellow), var(--orange)); }
 .page-wrap { width:min(100%,1450px);margin:auto }
 .profile-shell { display:grid;gap:24px }
-.id-card-heading { margin:0 0 14px;font:800 clamp(24px,3vw,38px) Oxanium,Inter,sans-serif;color:#fbf6ee;letter-spacing:-.035em }
 .profile-panel { min-width:0;padding:22px;border:1px solid #ffd23f40;background:linear-gradient(145deg,#1e2027,#181a20);box-shadow:4px 4px 0 #000 }
 .panel-title { margin:0 0 18px;color:#ffd23f;font:800 20px Oxanium,Inter,sans-serif;letter-spacing:.02em }
 .build-empty { padding:32px 18px;border:1px dashed #ffd23f55;color:var(--muted);font-size:13px;text-align:center;line-height:1.6 }
