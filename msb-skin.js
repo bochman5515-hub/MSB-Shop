@@ -621,6 +621,111 @@ function buildSkinGeometry(slim) {
   };
 }
 
+/* Та же модель, но руки и ноги разрезаны пополам — для локтей и коленей.
+   meta на каждую вершину: [0 — неподвижная, .5 — кольцо сустава, 1 — ниже сустава;
+   1, если грань принадлежит нижней половине] */
+function buildBentGeometry(slim) {
+  const base = buildSkinGeometry(slim);
+  const verts = [];
+  const meta = [];
+  const idx = [];
+  const ranges = [];
+  const joints = [];
+
+  for (let part = 0; part < 6; part++) {
+    const offset = idx.length;
+    const limb = part > 1;
+
+    /* два слоя по 6 граней по 4 вершины */
+    for (let layer = 0; layer < 2; layer++) {
+      const start = (part * 2 + layer) * 24;
+      const face = f => [0, 1, 2, 3].map(i => Array.from(base.verts.slice((start + f * 4 + i) * 8, (start + f * 4 + i + 1) * 8)));
+      const push = (quad, weights, lower) => {
+        const first = verts.length / 8;
+        quad.forEach((v, i) => { verts.push(...v); meta.push(weights[i], lower); });
+        idx.push(first, first + 1, first + 2, first + 2, first + 1, first + 3);
+      };
+
+      if (!limb) {
+        for (let f = 0; f < 6; f++) push(face(f), [0, 0, 0, 0], 0);
+        continue;
+      }
+
+      /* боковые грани: верх (tl, tr) и низ (bl, br) делим посередине */
+      for (let f = 0; f < 4; f++) {
+        const [tl, tr, bl, br] = face(f);
+        const half = (a, b) => a.map((value, k) => (value + b[k]) / 2);
+        const ml = half(tl, bl);
+        const mr = half(tr, br);
+
+        push([tl, tr, ml, mr], [0, 0, .5, .5], 0);
+        push([ml, mr, bl, br], [.5, .5, 1, 1], 1);
+      }
+
+      push(face(4), [0, 0, 0, 0], 0);
+      push(face(5), [1, 1, 1, 1], 1);
+
+      if (layer === 0) {
+        const all = [0, 1, 2, 3, 4, 5].flatMap(face);
+        const mid = axis => (Math.min(...all.map(v => v[axis])) + Math.max(...all.map(v => v[axis]))) / 2;
+        joints[part] = [mid(1), mid(2)];
+      }
+    }
+
+    ranges.push({ offset, count: idx.length - offset });
+  }
+
+  return {
+    rest: new Float32Array(verts),
+    meta,
+    idx: new Uint16Array(idx),
+    ranges,
+    joints
+  };
+}
+
+/* Сгибает конечности: кольцо сустава поворачивается на половину угла и
+   растягивается по глубине, поэтому щели на сгибе не появляется */
+function bendGeometry(geo, angles, out) {
+  out.set(geo.rest);
+
+  let v = 0;
+
+  for (let part = 0; part < 6; part++) {
+    const end = (geo.ranges[part].offset + geo.ranges[part].count) / 6 * 4;
+    const angle = angles[part] || 0;
+    const [jy, jz] = geo.joints[part] || [0, 0];
+
+    for (; v < end; v++) {
+      const weight = geo.meta[v * 2];
+      const lower = geo.meta[v * 2 + 1];
+      const o = v * 8;
+
+      if (weight && angle) {
+        const c = Math.cos(angle * weight);
+        const sn = Math.sin(angle * weight);
+        const y = out[o + 1] - jy;
+        const z = (out[o + 2] - jz) / (weight < 1 ? c : 1);
+
+        out[o + 1] = jy + c * y - sn * z;
+        out[o + 2] = jz + sn * y + c * z;
+      }
+
+      if (lower && angle) {
+        const c = Math.cos(angle);
+        const sn = Math.sin(angle);
+        const ny = out[o + 6];
+        const nz = out[o + 7];
+
+        out[o + 6] = c * ny - sn * nz;
+        out[o + 7] = sn * ny + c * nz;
+      }
+    }
+  }
+
+  return out;
+}
+
 /* Точки вращения частей: шея, центр корпуса, плечи, бёдра */
 const SKIN_PIVOTS = [
   [0, 8, 0],
@@ -847,6 +952,10 @@ function createSkinViewer(nick) {
 
   const vbo = gl.createBuffer();
   const ibo = gl.createBuffer();
+  const bentVbo = gl.createBuffer();
+  const bentIbo = gl.createBuffer();
+  let bent = null;
+  let bentVerts = null;
   const shadowVbo = gl.createBuffer();
   const shadowIbo = gl.createBuffer();
   const tex = gl.createTexture();
@@ -959,6 +1068,11 @@ function createSkinViewer(nick) {
       viewer.count = geometry.idx.length;
       viewer.verts = geometry.verts;
       viewer.fitKey = "";
+
+      bent = buildBentGeometry(slim);
+      bentVerts = new Float32Array(bent.rest.length);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bentIbo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bent.idx, gl.STATIC_DRAW);
     }
 
     gl.activeTexture(gl.TEXTURE0);
@@ -994,27 +1108,15 @@ function createSkinViewer(nick) {
       viewer.fitKey = fitKey;
     }
 
-    /* Стиль «Фэнтези»: герой парит в боевой стойке и изредка делает оборот */
+    /* Стиль «Фэнтези»: герой парит и мягко покачивается, локти и колени гнутся */
     const fantasy = canvas.closest(".idc")?.dataset.style === "studio";
     const t = reduceMotion ? 0 : viewer.progress;
-
-    /* раз в 10 секунд — оборот вокруг себя за 1,8 с, с разгоном и торможением */
-    let spin = 0;
-    let flourish = 0;
-
-    if (fantasy && !reduceMotion && !viewer.drag) {
-      const k = (t % 10 - 6) / 1.8;
-
-      if (k > 0 && k < 1) {
-        spin = Math.PI * 2 * k * k * k * (k * (k * 6 - 15) + 10);
-        flourish = Math.sin(Math.PI * k) ** 2;
-      }
-    }
-
-    const hover = fantasy ? 1.2 + .8 * Math.sin(1.5 * t) + 1.3 * flourish : 0;
-    /* камера чуть дальше, чтобы поднятая рука и парение не обрезались */
-    const fit = fantasy ? { ...viewer.fit, dist: viewer.fit.dist * 1.2 } : viewer.fit;
-    const camRot = mat4Mul(mat4RotX(viewer.pitch), mat4RotY(viewer.yaw + spin));
+    const hover = fantasy ? 1 + .7 * Math.sin(1.4 * t) : 0;
+    /* камера чуть дальше, чтобы разведённые руки и парение не обрезались */
+    const fit = fantasy ? { ...viewer.fit, dist: viewer.fit.dist * 1.1 } : viewer.fit;
+    /* поза по наброску фронтальная, поэтому модель по умолчанию стоит анфас */
+    const turnBack = fantasy ? SKIN_VIEW_YAW : 0;
+    const camRot = mat4Mul(mat4RotX(viewer.pitch), mat4RotY(viewer.yaw - turnBack));
     const base = mat4Mul(camRot, mat4Translate(-fit.tx, -fit.ty, -fit.tz));
     const view = mat4Translate(0, 0, -fit.dist);
     const proj = mat4Perspective(SKIN_FOV, aspect, 4, 400);
@@ -1054,28 +1156,45 @@ function createSkinViewer(nick) {
       [-.024 * shift, 0, .008]
     ];
 
+    /* углы в локтях и коленях и общее покачивание всей фигуры */
+    let bends = null;
+    let sway3 = null;
+
     if (fantasy) {
-      const a = Math.sin(1.5 * t - .7);
-      const b = Math.sin(.9 * t + 1);
+      /* волны с небольшим отставанием друг от друга — тело «перетекает» */
+      const a = Math.sin(1.4 * t - .6);
+      const b = Math.sin(1.4 * t - 1.3);
+      const c = Math.sin(.7 * t);
 
       rots = [
-        /* голова всё так же следит за курсором, подбородок чуть приподнят */
-        [headRx - .07, headRy, headRz + .06],
-        [bodyRx - .06, bodyRy - .1, bodyRz + .03],
-        /* правая рука вскинута вверх, будто держит заклинание */
-        [-.42 + .06 * b, 0, -2.5 + .1 * a + .15 * flourish],
-        /* левая отведена в сторону и назад */
-        [.28 - .05 * b, 0, .72 + .09 * a + 1.2 * flourish],
-        /* одна нога согнута вперёд, вторая свободно отстаёт */
-        [-.55 + .07 * a, 0, -.07],
-        [.38 - .07 * a, 0, .11]
+        [headRx + .03 * a, headRy + turnBack * lookWeight, headRz + .05 + .02 * c],
+        [bodyRx - .02, bodyRy, bodyRz],
+        /* руки опущены и разведены в стороны, чуть отведены назад */
+        [.12 + .04 * b, 0, -.52 - .07 * a],
+        [.1 - .04 * b, 0, .58 + .07 * a],
+        /* правая нога согнута в колене и уведена назад, левая вытянута вниз */
+        [-.34 + .05 * a, -.6, -.26 - .02 * c],
+        [.06 + .03 * b, 0, -.03 + .015 * c]
       ];
+
+      bends = [0, 0, -.28 - .08 * b, -.26 - .08 * b, 1.85 + .12 * b, .1 + .04 * a];
+
+      sway3 = mat4Mul(
+        mat4Translate(0, 12, 0),
+        mat4Mul(mat4RotY(.05 * c), mat4Mul(mat4RotZ(.025 * a), mat4Translate(0, -12, 0)))
+      );
     }
 
     /* 1. Персонаж */
     gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    if (bends) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, bentVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, bendGeometry(bent, bends, bentVerts), gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bentIbo);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    }
 
     gl.enableVertexAttribArray(aPos);
     gl.enableVertexAttribArray(aUV);
@@ -1113,10 +1232,12 @@ function createSkinViewer(nick) {
         mat4RotX(rx),
         mat4Mul(mat4RotY(ry), mat4RotZ(rz))
       );
-      const local = mat4Mul(
+      let local = mat4Mul(
         mat4Translate(px, py + hover, pz),
         mat4Mul(partRot, mat4Translate(-px, -py, -pz))
       );
+
+      if (sway3) local = mat4Mul(sway3, local);
       const model = mat4Mul(base, local);
       const worldModel = mat4Mul(toTarget, local);
 
@@ -1128,7 +1249,9 @@ function createSkinViewer(nick) {
         partRot[8], partRot[9], partRot[10]
       ]));
 
-      gl.drawElements(gl.TRIANGLES, 72, gl.UNSIGNED_SHORT, part * 144);
+      const range = bends ? bent.ranges[part] : { offset: part * 72, count: 72 };
+
+      gl.drawElements(gl.TRIANGLES, range.count, gl.UNSIGNED_SHORT, range.offset * 2);
     }
 
     /* 2. Мягкая тень под ногами — прозрачная, без записи глубины */
