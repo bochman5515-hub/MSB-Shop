@@ -5931,15 +5931,16 @@ a.idc-social:hover { transform: translateY(-2px); }
   --dim: #5c4a72;
   --rank: #e2508f;
   --red: #b80f3a;
+  --ground: calc(var(--u) * 17); /* общая «земля» пальм и города */
 
   row-gap: calc(var(--u) * 1.8);
   padding: calc(var(--u) * 2.6) calc(var(--u) * 3.4) calc(var(--u) * 3);
   color: var(--ink);
   background:
     var(--star) right calc(var(--u) * 2.6) top calc(var(--u) * 2.4) / calc(var(--u) * 4.2) no-repeat,
-    var(--palm-tall) right -1% top 24% / auto 62% no-repeat,
-    var(--palm-low) right 13% top 46% / auto 36% no-repeat,
-    var(--city) right bottom 22% / 62% auto no-repeat,
+    var(--palm-tall) right calc(var(--u) * 5) bottom var(--ground) / calc(var(--u) * 20) auto no-repeat,
+    var(--palm-low) right 0 bottom var(--ground) / calc(var(--u) * 14) auto no-repeat,
+    var(--city) right calc(var(--u) * 2) bottom var(--ground) / calc(var(--u) * 40) auto no-repeat,
     linear-gradient(115deg, #ffc4dc 0%, #ffe4ef 34%, #f3dcf2 58%, #ffb3d1 100%);
 }
 
@@ -5965,8 +5966,13 @@ a.idc-social:hover { transform: translateY(-2px); }
 .idc[data-style="pink"] .idc-xp-num { text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff; }
 @container (max-width: 760px) {
   .idc[data-style="pink"] {
-    background-position: right calc(var(--u) * 2.6) top calc(var(--u) * 2.4), right -4% top 57%, right 18% top 66%, right bottom 18%, 0 0;
-    background-size: calc(var(--u) * 4.2), auto 26%, auto 15%, 90% auto, auto;
+    /* те же высоты для всех трёх слоёв, чтобы низ совпадал */
+    background-position:
+      right calc(var(--u) * 2.6) top calc(var(--u) * 2.4),
+      right calc(var(--u) * 5) bottom var(--ground),
+      right 0 bottom var(--ground),
+      right calc(var(--u) * 2) bottom var(--ground),
+      0 0;
   }
 }
 
