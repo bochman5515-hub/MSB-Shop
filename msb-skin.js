@@ -994,8 +994,27 @@ function createSkinViewer(nick) {
       viewer.fitKey = fitKey;
     }
 
-    const fit = viewer.fit;
-    const camRot = mat4Mul(mat4RotX(viewer.pitch), mat4RotY(viewer.yaw));
+    /* Стиль «Фэнтези»: герой парит в боевой стойке и изредка делает оборот */
+    const fantasy = canvas.closest(".idc")?.dataset.style === "studio";
+    const t = reduceMotion ? 0 : viewer.progress;
+
+    /* раз в 10 секунд — оборот вокруг себя за 1,8 с, с разгоном и торможением */
+    let spin = 0;
+    let flourish = 0;
+
+    if (fantasy && !reduceMotion && !viewer.drag) {
+      const k = (t % 10 - 6) / 1.8;
+
+      if (k > 0 && k < 1) {
+        spin = Math.PI * 2 * k * k * k * (k * (k * 6 - 15) + 10);
+        flourish = Math.sin(Math.PI * k) ** 2;
+      }
+    }
+
+    const hover = fantasy ? 1.2 + .8 * Math.sin(1.5 * t) + 1.3 * flourish : 0;
+    /* камера чуть дальше, чтобы поднятая рука и парение не обрезались */
+    const fit = fantasy ? { ...viewer.fit, dist: viewer.fit.dist * 1.2 } : viewer.fit;
+    const camRot = mat4Mul(mat4RotX(viewer.pitch), mat4RotY(viewer.yaw + spin));
     const base = mat4Mul(camRot, mat4Translate(-fit.tx, -fit.ty, -fit.tz));
     const view = mat4Translate(0, 0, -fit.dist);
     const proj = mat4Perspective(SKIN_FOV, aspect, 4, 400);
@@ -1026,7 +1045,7 @@ function createSkinViewer(nick) {
     headRz += (.055 * lookYaw - headRz) * lookWeight;
     bodyRy += ((-.05 + .16 * lookYaw) - bodyRy) * lookWeight;
 
-    const rots = [
+    let rots = [
       [headRx, headRy, headRz],
       [bodyRx, bodyRy, bodyRz],
       [-.02 + .03 * micro, 0, -.068 - .014 * shift + .012 * slimK],
@@ -1034,6 +1053,24 @@ function createSkinViewer(nick) {
       [.028 * shift + .012 * slimK, 0, -.008],
       [-.024 * shift, 0, .008]
     ];
+
+    if (fantasy) {
+      const a = Math.sin(1.5 * t - .7);
+      const b = Math.sin(.9 * t + 1);
+
+      rots = [
+        /* голова всё так же следит за курсором, подбородок чуть приподнят */
+        [headRx - .07, headRy, headRz + .06],
+        [bodyRx - .06, bodyRy - .1, bodyRz + .03],
+        /* правая рука вскинута вверх, будто держит заклинание */
+        [-.42 + .06 * b, 0, -2.5 + .1 * a + .15 * flourish],
+        /* левая отведена в сторону и назад */
+        [.28 - .05 * b, 0, .72 + .09 * a + 1.2 * flourish],
+        /* одна нога согнута вперёд, вторая свободно отстаёт */
+        [-.55 + .07 * a, 0, -.07],
+        [.38 - .07 * a, 0, .11]
+      ];
+    }
 
     /* 1. Персонаж */
     gl.useProgram(program);
@@ -1077,7 +1114,7 @@ function createSkinViewer(nick) {
         mat4Mul(mat4RotY(ry), mat4RotZ(rz))
       );
       const local = mat4Mul(
-        mat4Translate(px, py, pz),
+        mat4Translate(px, py + hover, pz),
         mat4Mul(partRot, mat4Translate(-px, -py, -pz))
       );
       const model = mat4Mul(base, local);
