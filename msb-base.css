@@ -5725,15 +5725,15 @@ a.idc-social:hover { transform: translateY(-2px); }
 
 /* нижний узор движется покадрово, как пальмы на «Розовом зине» */
 @media (prefers-reduced-motion: no-preference) {
-  .idc[data-style="studio"]::after { background-image: url("Assets/studio/ornament.webp"); }
-  .idc[data-style="studio"] { animation: studio-flow 9s ease-in-out infinite alternate; }
-  .idc[data-style="studio"]::before { animation: studio-shimmer 3.2s steps(8) infinite alternate; }
+  .idc[data-style="studio"]::after { background-image: url("Assets/studio/ornament.webp?v=2"); }
+  .idc[data-style="studio"] { animation: studio-flow 16s ease-in-out infinite alternate; }
+  .idc[data-style="studio"]::before { animation: studio-shimmer 5s ease-in-out infinite alternate; }
 }
 
 @keyframes studio-flow { from { background-position: 0 0; } to { background-position: 100% 0; } }
 @keyframes studio-shimmer {
   from { filter: none; }
-  to { filter: brightness(1.07) drop-shadow(0 0 4px #fff3d8); }
+  to { filter: brightness(1.03); }
 }
 
 /* --- 3. «Розовый зин»: удостоверение в духе курортного штата --- */
