@@ -733,9 +733,10 @@ section.account-page .account-nav, section.account-page .account-nav-btn, sectio
 }
 .header-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* Предпросмотр: те же стили карточки, что на player.html (msb-base.css), только уже. */
+/* Предпросмотр: те же стили карточки, что на player.html (msb-base.css); по ширине равен панелям настроек */
+#profilePreview { width:100%;min-width:0 }
 #profilePreview[hidden] { display:none }
-#accountIdCard { width:100%;max-width:1040px;margin:0 auto }
+#accountIdCard { width:100%;max-width:none;margin:0 }
 .idc:not([data-style]) .idc-skin-view { background:#e9dfc5 !important;background-image:none !important }
 .gallery-editor { display:grid;gap:14px }
 .gallery-editor[hidden] { display:none }
