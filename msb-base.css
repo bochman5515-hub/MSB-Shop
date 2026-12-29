@@ -5931,7 +5931,7 @@ a.idc-social:hover { transform: translateY(-2px); }
   --dim: #5c4a72;
   --rank: #e2508f;
   --red: #b80f3a;
-  --ground: calc(var(--u) * 17); /* общая «земля» пальм и города */
+  --ground: calc(var(--u) * 11); /* общая «земля» пальм и города */
 
   row-gap: calc(var(--u) * 1.8);
   padding: calc(var(--u) * 2.6) calc(var(--u) * 3.4) calc(var(--u) * 3);
@@ -6045,26 +6045,6 @@ a.idc-social:hover { transform: translateY(-2px); }
 .idc[data-style="pink"] .idc-bar i { background: #f3c6da; }
 .idc[data-style="pink"] .idc-bar i.on { background: var(--rank); }
 
-/* подпись владельца и название города */
-.idc[data-style="pink"] .idc-bottom { flex-wrap: wrap; align-items: flex-end; }
-.idc[data-style="pink"] .idc-bottom::before {
-  content: attr(data-sign);
-  max-width: 45%;
-  overflow: hidden;
-  white-space: nowrap;
-  padding: 0 .3em;
-  border-bottom: 2px solid var(--ink);
-  font: 700 clamp(18px, calc(var(--u) * 3.4), 44px)/1.1 "Caveat", cursive;
-}
-.idc[data-style="pink"] .idc-bottom::after {
-  content: "Build City";
-  order: 1;
-  flex-basis: 100%;
-  text-align: right;
-  font: 700 clamp(22px, calc(var(--u) * 4.4), 58px)/1 "Caveat", cursive;
-  color: #c92f72;
-  transform: rotate(-5deg);
-}
 .idc[data-style="pink"] .idc-barcode { color: var(--ink); }
 .idc[data-style="pink"] .idc-code-num { color: var(--ink); }
 
