@@ -5285,14 +5285,15 @@ a.idc-social:hover { transform: translateY(-2px); }
   border: 0;
   border-radius: 0;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%28-18 5.5 5%29' fill='%23f2a0bb' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") right 6px top 4px / 36px 34px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%2841 5.5 5%29' fill='%23f6bccd' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") left 38% top 2px / 22px 21px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23d6457a' d='M4 0h2v2h-2zM2 2h2v2h-2zM6 2h2v2h-2zM4 4h2v2h-2z'/%3E%3Cpath fill='%23eebd7e' d='M4 2h2v2h-2z'/%3E%3Cpath fill='%23e9789f' d='M19 1h2v1h-2zM23 1h2v1h-2zM18 2h8v2h-8zM19 4h6v1h-6zM20 5h4v1h-4zM21 6h2v1h-2z'/%3E%3Cpath fill='%23b81e5b' d='M11 3h2v2h-2zM29 3h2v2h-2z'/%3E%3Cpath fill='%23d6457a' d='M0 7h2v1h-2zM2 9h2v1h-2zM4 9h2v1h-2zM6 9h2v1h-2zM8 7h2v1h-2zM10 9h2v1h-2zM12 9h2v1h-2zM14 9h2v1h-2zM16 7h2v1h-2zM18 9h2v1h-2zM20 9h2v1h-2zM22 9h2v1h-2zM24 7h2v1h-2zM26 9h2v1h-2zM28 9h2v1h-2zM30 9h2v1h-2z'/%3E%3Cpath fill='%23f2a0bb' d='M0 10h32v1h-32z'/%3E%3C/svg%3E") left bottom / auto 14px repeat-x,
+    url("Assets/studio/ornament.png") center bottom / 100% auto no-repeat,
+    url("Assets/studio/star-1.png") right -8px top -10px / 68px 68px no-repeat,
+    url("Assets/studio/star-3.png") left 34% top -14px / 48px 48px no-repeat,
     #f3e4ca;
+  image-rendering: pixelated;
   clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 4px 8px, 4px 4px, 8px 4px);
 }
 
-.style-mini-studio .style-mini-avatar { border: 0; border-radius: 0; background: #fbf0dc; box-shadow: inset 0 0 0 3px #d6457a; }
+.style-mini-studio .style-mini-avatar { position: relative; z-index: 2; border: 0; border-radius: 0; background: #fbf0dc; box-shadow: inset 0 0 0 3px #d6457a; }
 .style-mini-studio .style-mini-info { position: relative; z-index: 1; }
 .style-mini-studio .style-mini-nick { font-family: "Playfair Display", Georgia, serif; font-size: 18px; font-weight: 900; color: #b81e5b; }
 .style-mini-studio .style-mini-line { height: 4px; border-radius: 0; background: #d6457a; opacity: 1; }
@@ -5594,7 +5595,7 @@ a.idc-social:hover { transform: translateY(-2px); }
   --c2: 16px;
 
   font-family: var(--display);
-  padding-bottom: calc(var(--u) * 8.2);
+  padding-bottom: calc(var(--u) * 14.5);
   background:
     radial-gradient(ellipse at 45% 35%, #fbf1dc 0%, transparent 62%),
     #f3e4ca;
@@ -5603,29 +5604,29 @@ a.idc-social:hover { transform: translateY(-2px); }
 /* большие пиксельные звёзды, повёрнутые в разные стороны */
 .idc[data-style="studio"]::before {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%28-18 5.5 5%29' fill='%23f2a0bb' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") right calc(var(--u) * -3) top calc(var(--u) * -3) / calc(var(--u) * 25) calc(var(--u) * 23.50) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%2824 5.5 5%29' fill='%23e9789f' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") left calc(var(--u) * -4) top 58% / calc(var(--u) * 21) calc(var(--u) * 19.74) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%2841 5.5 5%29' fill='%23f6bccd' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") left 31% top calc(var(--u) * -3) / calc(var(--u) * 15) calc(var(--u) * 14.10) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%28-34 5.5 5%29' fill='%23eebd7e' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") right 24% bottom calc(var(--u) * 5) / calc(var(--u) * 13) calc(var(--u) * 12.22) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%2813 5.5 5%29' fill='%23f2a0bb' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") right calc(var(--u) * -2) bottom calc(var(--u) * 8) / calc(var(--u) * 18) calc(var(--u) * 16.92) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%28-34 5.5 5%29' fill='%23eebd7e' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") left 19% top calc(var(--u) * 1) / calc(var(--u) * 4.5) calc(var(--u) * 4.23) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%2824 5.5 5%29' fill='%23e9789f' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") right 33% top 24% / calc(var(--u) * 3.6) calc(var(--u) * 3.38) no-repeat;
-  opacity: .72;
+    url("Assets/studio/star-1.png") right calc(var(--u) * -6) top calc(var(--u) * -9) / calc(var(--u) * 36) calc(var(--u) * 36) no-repeat,
+    url("Assets/studio/star-2.png") left calc(var(--u) * -9) bottom calc(var(--u) * -2) / calc(var(--u) * 34) calc(var(--u) * 34) no-repeat,
+    url("Assets/studio/star-3.png") left 36% top calc(var(--u) * -8) / calc(var(--u) * 24) calc(var(--u) * 24) no-repeat,
+    url("Assets/studio/star-4.png") right 27% bottom calc(var(--u) * 1) / calc(var(--u) * 27) calc(var(--u) * 27) no-repeat,
+    url("Assets/studio/star-3.png") left calc(var(--u) * 9) top calc(var(--u) * -6) / calc(var(--u) * 19) calc(var(--u) * 19) no-repeat,
+    url("Assets/studio/star-2.png") right calc(var(--u) * 17) top 36% / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat;
+  image-rendering: pixelated;
   -webkit-mask-image: none;
   mask-image: none;
 }
 
-/* пиксельный орнамент по нижнему краю */
+/* нижний узор: ленты, шипы и капли */
 .idc[data-style="studio"]::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(var(--u) * 5.8);
+  height: calc(var(--u) * 15);
   z-index: 0;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23d6457a' d='M4 0h2v2h-2zM2 2h2v2h-2zM6 2h2v2h-2zM4 4h2v2h-2z'/%3E%3Cpath fill='%23eebd7e' d='M4 2h2v2h-2z'/%3E%3Cpath fill='%23e9789f' d='M19 1h2v1h-2zM23 1h2v1h-2zM18 2h8v2h-8zM19 4h6v1h-6zM20 5h4v1h-4zM21 6h2v1h-2z'/%3E%3Cpath fill='%23b81e5b' d='M11 3h2v2h-2zM29 3h2v2h-2z'/%3E%3Cpath fill='%23d6457a' d='M0 7h2v1h-2zM2 9h2v1h-2zM4 9h2v1h-2zM6 9h2v1h-2zM8 7h2v1h-2zM10 9h2v1h-2zM12 9h2v1h-2zM14 9h2v1h-2zM16 7h2v1h-2zM18 9h2v1h-2zM20 9h2v1h-2zM22 9h2v1h-2zM24 7h2v1h-2zM26 9h2v1h-2zM28 9h2v1h-2zM30 9h2v1h-2z'/%3E%3Cpath fill='%23f2a0bb' d='M0 10h32v1h-32z'/%3E%3C/svg%3E") center bottom / auto 100% repeat-x;
+  background: url("Assets/studio/ornament.png") center bottom / auto 100% no-repeat;
+  image-rendering: pixelated;
 }
 
 /* контур и тень по пиксельным углам (box-shadow срезается clip-path) */
@@ -5635,12 +5636,7 @@ a.idc-social:hover { transform: translateY(-2px); }
 .idc-wrap:has(> .idc[data-style="studio"])::before { background: #e9a8ba; box-shadow: inset 5px 5px 0 #f6c9d5, inset -5px -5px 0 #c96f8b; }
 
 .idc[data-style="studio"] .idc-skin { --n: max(5px, calc(var(--u) * 1)); padding: 4px; background: #d6457a; }
-.idc[data-style="studio"] .idc-skin-view {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%2841 5.5 5%29' fill='%23f6bccd' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") right 4% top 5% / 42% auto no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2.5 -2.5 16 15' shape-rendering='crispEdges'%3E%3Cpath transform='rotate%28-34 5.5 5%29' fill='%23eebd7e' fill-opacity='1' d='M5 0h1v1h-1zM4 1h3v2h-3zM0 3h11v1h-11zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v2h-5zM2 8h3v1h-3zM6 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E") left 5% bottom 12% / 26% auto no-repeat,
-    #fbf0dc;
-}
+.idc[data-style="studio"] .idc-skin-view { background: #fbf0dc; }
 .idc[data-style="studio"] .idc-skin-hint { color: #a3345f; }
 
 .idc[data-style="studio"] .idc-nick {
@@ -5702,7 +5698,8 @@ a.idc-social:hover { transform: translateY(-2px); }
 .idc[data-style="studio"] .idc-barcode { color: #b81e5b; }
 
 @container (max-width: 760px) {
-  .idc[data-style="studio"] { padding-bottom: calc(var(--u) * 9); }
+  .idc[data-style="studio"] { padding-bottom: calc(var(--u) * 14); }
+  .idc[data-style="studio"]::after { background-size: 100% auto; }
 }
 
 /* --- 3. «Розовый зин»: удостоверение в духе курортного штата --- */
