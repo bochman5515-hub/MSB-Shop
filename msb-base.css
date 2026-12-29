@@ -5595,7 +5595,6 @@ a.idc-social:hover { transform: translateY(-2px); }
   --c2: 16px;
 
   font-family: var(--display);
-  padding-bottom: calc(var(--u) * 14.5);
   background:
     radial-gradient(ellipse at 45% 35%, #fbf1dc 0%, transparent 62%),
     #f3e4ca;
@@ -5608,7 +5607,7 @@ a.idc-social:hover { transform: translateY(-2px); }
     url("Assets/studio/star-2.png") left calc(var(--u) * -9) bottom calc(var(--u) * -2) / calc(var(--u) * 34) calc(var(--u) * 34) no-repeat,
     url("Assets/studio/star-3.png") left 36% top calc(var(--u) * -8) / calc(var(--u) * 24) calc(var(--u) * 24) no-repeat,
     url("Assets/studio/star-4.png") right 27% bottom calc(var(--u) * 1) / calc(var(--u) * 27) calc(var(--u) * 27) no-repeat,
-    url("Assets/studio/star-3.png") left calc(var(--u) * 9) top calc(var(--u) * -6) / calc(var(--u) * 19) calc(var(--u) * 19) no-repeat,
+    url("Assets/studio/star-5.png") left calc(var(--u) * 10) top calc(var(--u) * -6) / calc(var(--u) * 21) calc(var(--u) * 21) no-repeat,
     url("Assets/studio/star-2.png") right calc(var(--u) * 17) top 36% / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat;
   image-rendering: pixelated;
   -webkit-mask-image: none;
@@ -5621,7 +5620,7 @@ a.idc-social:hover { transform: translateY(-2px); }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: calc(var(--u) * 1.5);
   height: calc(var(--u) * 15);
   z-index: 0;
   pointer-events: none;
@@ -5698,9 +5697,15 @@ a.idc-social:hover { transform: translateY(-2px); }
 .idc[data-style="studio"] .idc-barcode { color: #b81e5b; }
 
 @container (max-width: 760px) {
-  .idc[data-style="studio"] { padding-bottom: calc(var(--u) * 14); }
   .idc[data-style="studio"]::after { background-size: 100% auto; }
 }
+
+/* высота как у остальных карточек: у шрифта с засечками строки выше */
+.idc[data-style="studio"] .idc-nick { line-height: .9; padding-bottom: .08em; margin-bottom: -.08em; }
+.idc[data-style="studio"] .idc-label,
+.idc[data-style="studio"] .idc-xp-num,
+.idc[data-style="studio"] .idc-xp-next,
+.idc[data-style="studio"] .idc-code-num { line-height: 1.15; }
 
 /* --- 3. «Розовый зин»: удостоверение в духе курортного штата --- */
 /* Pricedown (Typodermic) на сайт можно положить только с веб-лицензией.
