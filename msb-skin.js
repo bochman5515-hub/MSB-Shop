@@ -1173,8 +1173,8 @@ function createSkinViewer(nick) {
         [headRx + .03 * a, headRy + turnBack * lookWeight, headRz + .05 + .02 * c],
         [0, bodyRy, bodyRz],
         /* руки опущены почти вдоль тела и отведены назад */
-        [.3 + .04 * b, 0, -.24 - .035 * a],
-        [.3 - .04 * b, 0, .24 + .035 * a],
+        [.5 + .04 * b, 0, -.24 - .035 * a],
+        [.5 - .04 * b, 0, .24 + .035 * a],
         /* правая нога слегка согнута в колене, левая вытянута вниз */
         [-.12 + .04 * a, -.25, -.08 - .015 * c],
         [.05 + .025 * b, 0, -.02 + .012 * c]
@@ -1240,6 +1240,9 @@ function createSkinViewer(nick) {
         mat4Translate(px, py + hover, pz),
         mat4Mul(partRot, mat4Translate(-px, -py, -pz))
       );
+
+      /* плечи вместе с руками опущены чуть ниже */
+      if (fantasy && (part === 2 || part === 3)) local = mat4Mul(mat4Translate(0, -.9, 0), local);
 
       /* верх фигуры целиком чуть отклонён назад от бёдер — грудь смотрит вперёд */
       if (fantasy && part < 4) {
