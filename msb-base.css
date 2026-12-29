@@ -5632,7 +5632,6 @@ a.idc-social:hover { transform: translateY(-2px); }
 .idc-wrap:has(> .idc[data-style="studio"]) {
   filter: drop-shadow(7px 7px 0 var(--black));
 }
-.idc-wrap:has(> .idc[data-style="studio"])::before { background: #e9a8ba; box-shadow: inset 5px 5px 0 #f6c9d5, inset -5px -5px 0 #c96f8b; }
 
 .idc[data-style="studio"] .idc-skin { --n: max(5px, calc(var(--u) * 1)); padding: 4px; background: #d6457a; }
 .idc[data-style="studio"] .idc-skin-view { background: #fbf0dc; }
