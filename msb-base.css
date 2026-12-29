@@ -4710,8 +4710,8 @@ a.idc-social:hover { transform: translateY(-2px); }
 }
 
 @container (max-width: 520px) {
-  a.idc-social span { display: none; }
-  a.idc-social { padding: calc(var(--u) * .8); }
+  a.idc-social svg + span { display: none; }
+  a.idc-social:has(svg) { padding: calc(var(--u) * .8); }
   .idc-barcode { width: calc(var(--u) * 24); }
 }
 

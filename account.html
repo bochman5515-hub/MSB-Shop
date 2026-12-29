@@ -39,41 +39,29 @@
       <div id="roleBadges" class="role-badges" aria-label="Роли участника"><span class="role-chip">Участник</span></div>
     </section>
     <nav class="account-nav" aria-label="Разделы профиля">
-      <button type="button" class="account-nav-btn active" data-panel="playerPanel">Статистика игрока</button>
-      <button type="button" class="account-nav-btn" data-panel="builderPanel" id="builderNav" hidden>Информация билдера</button>
+      <button type="button" class="account-nav-btn active" data-panel="settingsPanel">Настройки профиля</button>
       <button type="button" class="account-nav-btn" data-panel="ordersPanel" id="ordersNav">Мои заказы</button>
-      <button type="button" class="account-nav-btn" data-panel="settingsPanel">Настройки профиля</button>
       <button type="button" class="account-nav-btn" data-panel="playersPanel" id="playersNav">Поиск игроков</button>
       <a class="account-nav-btn chat-nav-btn" href="chat.html">Чаты</a>
     </nav>
     <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
   </aside>
   <div class="account-main">
-    <h1 class="id-card-heading">ПРОФИЛЬ</h1>
+    <div id="profilePreview">
+    <h1 class="id-card-heading">ПРЕДПРОСМОТР ПРОФИЛЯ</h1>
     <div class="idc-wrap" id="accountIdCard">
-      <article class="idc" style="--rank:#c9aa62" aria-label="ID-карточка MS Builders">
+      <article class="idc" aria-label="ID-карточка MS Builders">
         <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat" id="idcSkinFlat">MS</div><span class="idc-skin-hint" aria-hidden="true">Тяните или крутите колесо</span></div></div>
         <div class="idc-body">
-          <div class="idc-top"><h2 class="idc-nick" id="idcNick">Игрок</h2><span class="idc-status" id="idcRank">СТРОИТЕЛЬ I</span></div>
+          <div class="idc-top"><h2 class="idc-nick" id="idcNick">Игрок</h2><span class="idc-status" id="idcRank">УЧАСТНИК MSB</span></div>
           <div class="idc-socials" id="idcSocials"></div>
           <div class="idc-about-row"><p class="idc-about empty" id="idcAbout">Игрок пока ничего не рассказал о себе.</p><div class="idc-badge" title="Уровень профиля"><span>УР.</span><strong id="idcLevel">1</strong></div></div>
-          <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ СТРОИТЕЛЬСТВА</span><span class="idc-xp-num" id="idcXpNum">0 XP</span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><p class="idc-xp-next" id="idcXpNext">Привяжите Minecraft, чтобы открыть статистику.</p></div>
+          <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ ПРОФИЛЯ</span><span class="idc-xp-num" id="idcXpNum">LVL 1</span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><p class="idc-xp-next" id="idcXpNext"></p></div>
           <div class="idc-bottom"><div class="idc-code"><div id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div></div>
         </div>
       </article>
     </div>
-    <section class="account-panel active" id="playerPanel">
-      <div class="panel-heading"><span>PLAYER / DATA</span><h2>Статистика игрока</h2><p>Игровые показатели и прогресс на сервере MS Builders.</p></div>
-      <div class="minecraft-link"><label>Привязка Minecraft</label><div id="minecraftStatus" class="link-status">Проверяем привязку…</div><div class="hint">Для подтверждения получите одноразовый код и введите на сервере: <code>/link MSB-XXXXX</code>. Код действует 5 минут.</div><div id="minecraftCodeBox" class="code-box" hidden><div class="code-label">Ваш код привязки</div><div id="minecraftCode" class="link-code"></div><div id="minecraftCommand" class="hint"></div><div class="actions"><button class="btn" type="button" id="copyMinecraftCommand">Копировать команду</button></div><div id="minecraftCountdown" class="hint"></div></div><button class="btn primary" type="button" id="requestMinecraftCode">Получить код привязки</button></div>
-      <section class="minecraft-stats" id="minecraftStats" hidden><h2 class="section-title">Статистика Minecraft</h2><div class="stats-grid"><div class="stat-card"><span>PlayerPoints</span><strong id="statPoints">—</strong><small>Основная валюта сервера</small></div><div class="stat-card"><span>Баланс Vault</span><strong id="statVault">—</strong><small>Экономика сервера</small></div><div class="stat-card"><span>Время на сервере</span><strong id="statPlaytime">—</strong><small id="statPlaytimeNote">—</small></div><div class="stat-card"><span>Достижения</span><strong id="statAdvancements">—</strong><small id="statAdvancementsNote">—</small></div></div><div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div><div class="hint" id="statsUpdated"></div></section>
-      <section class="xp-stats" id="builderXpSection" hidden><h2 class="section-title">Опыт сообщества</h2><div class="stats-grid"><div class="stat-card"><span>Уровень</span><strong id="builderXpLevel">—</strong><small id="builderXpRank">Ранг Discord</small></div><div class="stat-card"><span>Постоянный опыт</span><strong id="builderXpTotal">—</strong><small>XP</small></div><div class="stat-card"><span>До следующего уровня</span><strong id="builderXpRemaining">—</strong><small>Опыт до повышения</small></div><div class="stat-card"><span>Недельный опыт</span><strong id="builderXpWeekly">—</strong><small id="builderXpPlace">Место в рейтинге: —</small></div></div><div class="stats-progress"><div><span id="builderXpProgressLabel">Прогресс уровня</span><b id="builderXpProgressText">—</b></div><div class="stats-track"><i id="builderXpProgressBar"></i></div></div><div class="hint" id="builderXpStatus">Загрузка опыта…</div></section>
-      <section class="build-gallery" id="prideSection"><h2 class="section-title">Постройки гордости</h2><p class="hint">Три постройки, которыми вы гордитесь. Фотографии загружаются в настройках профиля.</p><div class="build-slots" id="prideShowcase"></div></section>
-    </section>
-    <section class="account-panel" id="builderPanel">
-      <div class="panel-heading"><span>BUILDER / PROFILE</span><h2>Информация билдера</h2><p>Портфолио работ и текущая доступность для заказов.</p></div>
-      <div class="builder-status-card"><div><b>Статус для заказчиков</b><p class="hint">Укажите, готовы ли вы сейчас принимать новые проекты.</p></div><select id="builderStatus"><option value="available">Свободен</option><option value="busy">Занят</option></select><button class="btn primary" id="saveBuilderStatus" type="button">Сохранить статус</button></div>
-      <section class="build-gallery" id="buildGallery"><h2 class="section-title">Мои работы</h2><p class="hint">До 6 отдельных работ билдера. Они не связаны с «Постройками гордости» и отображаются в публичном профиле отдельной галереей. PNG, JPG или WEBP; каждое изображение автоматически сжимается до 1 МБ.</p><div class="build-slots" id="buildSlots"></div></section>
-    </section>
+    </div>
     <section class="account-panel" id="ordersPanel">
       <div class="panel-heading"><span>ORDERS / WORKFLOW</span><h2>Заказы и проекты</h2><p>Оформление заказов, согласование стоимости, этапы строительства и передача готовых файлов.</p></div>
       <div class="order-toolbar"><button class="btn primary" id="showOrderForm" type="button">+ Новый заказ</button><button class="btn" id="refreshOrders" type="button">Обновить</button></div>
@@ -94,7 +82,7 @@
       <section class="order-board" id="studioOrderBoard" hidden><div class="order-board-heading"><div><h3>Заказы студии</h3><p class="hint">Заявки доступны билдерам с соответствующей ролью. Первый, кто возьмёт заказ, закрепит его за собой.</p></div><span class="order-board-count" id="studioOrderCount">0</span></div><div id="studioOrderList" class="order-list"></div></section>
       <section class="order-list-section"><h3>Мои заказы</h3><div id="myOrderList" class="order-list"><div class="orders-empty"><strong>Загрузка заказов…</strong></div></div></section>
     </section>
-    <section class="account-panel" id="settingsPanel">
+    <section class="account-panel active" id="settingsPanel">
       <div class="panel-heading"><span>ACCOUNT / SETTINGS</span><h2>Настройки профиля</h2><p>Изменение публичного имени, адреса страницы и описания.</p></div>
       <div class="profile-identity"><div><div class="hint">Email виден только вам и не публикуется в профиле.</div></div></div>
       <form id="profileForm"><div class="profile-settings">
@@ -128,7 +116,7 @@
             <label class="field"><span>Адрес ссылки 3</span><input id="customLink3Url" maxlength="300" placeholder="https://..."></label>
           </div>
         </div>
-        <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div>
+        <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div></div>
         <div class="field"><label for="skinFile">Скин игрока</label>
           <div class="skin-row"><label class="btn primary" for="skinFile">Загрузить скин (PNG)</label><input id="skinFile" type="file" accept="image/png" hidden><button class="btn" id="skinRemove" type="button" hidden>Убрать свой скин</button></div>
           <div class="hint" id="skinHint"></div></div>
@@ -139,17 +127,32 @@
           <div class="styles-grid" id="stylesGrid" role="radiogroup" aria-label="Стиль карточки"></div>
         </section>
         <section class="settings-pane" data-pane="portfolio" role="tabpanel" hidden>
-          <p class="hint">Три постройки, которыми вы гордитесь. Фото сохраняются сразу и появляются в статистике и на публичной странице.</p>
+          <div class="builder-status-card" id="builderStatusCard" hidden><div><b>Статус для заказчиков</b><p class="hint">Укажите, готовы ли вы сейчас принимать новые проекты.</p></div><select id="builderStatus"><option value="available">Свободен</option><option value="busy">Занят</option></select><button class="btn primary" id="saveBuilderStatus" type="button">Сохранить статус</button></div>
+          <div class="gallery-editor" id="worksEditor" hidden>
+          <h3 class="section-title">Мои работы</h3>
+          <p class="hint">До 6 отдельных работ билдера. Фото сохраняются сразу.</p>
+          <label class="portfolio-drop" id="worksDrop"><input type="file" id="worksFiles" accept="image/png,image/jpeg,image/webp" multiple hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><strong id="worksDropText">Перетащите фото сюда или нажмите, чтобы выбрать</strong><span class="hint">JPG, PNG или WebP · до 6 фото · сжимаются автоматически</span></label>
+          <div class="portfolio-edit-head"><span class="field-label">Мои работы: фотографии</span><span class="badge yellow portfolio-count" id="worksCount">0 / 6</span></div>
+          <div class="portfolio-edit-grid" id="worksEditGrid"></div>
+          <p class="styles-off" id="worksOff" hidden>Галерея работ недоступна: администратору нужно выполнить builder-work-gallery-setup.sql в Supabase.</p>
+          </div>
+          <div class="gallery-editor">
+          <h3 class="section-title">Постройки гордости</h3>
+          <p class="hint">Три постройки, которыми вы гордитесь. Фото сохраняются сразу и видны в каталоге строителей.</p>
           <label class="portfolio-drop" id="portfolioDrop"><input type="file" id="portfolioFiles" accept="image/png,image/jpeg,image/webp" multiple hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><strong id="portfolioDropText">Перетащите фото сюда или нажмите, чтобы выбрать</strong><span class="hint">JPG, PNG или WebP · до 3 фото · сжимаются автоматически</span></label>
-          <div class="portfolio-edit-head"><span class="field-label">Фотографии в портфолио</span><span class="badge yellow" id="portfolioCount">0 / 3</span></div>
+          <div class="portfolio-edit-head"><span class="field-label">Постройки гордости: фотографии</span><span class="badge yellow portfolio-count" id="portfolioCount">0 / 3</span></div>
           <div class="portfolio-edit-grid" id="portfolioEditGrid"></div>
+          </div>
         </section>
         <section class="settings-pane" data-pane="info" role="tabpanel" hidden>
-          <div class="settings-info-grid" id="settingsInfoGrid"></div>
+          <div class="minecraft-link"><label>Привязка Minecraft</label><div id="minecraftStatus" class="link-status">Проверяем привязку…</div><div class="hint">Для подтверждения получите одноразовый код и введите на сервере: <code>/link MSB-XXXXX</code>. Код действует 5 минут.</div><div id="minecraftCodeBox" class="code-box" hidden><div class="code-label">Ваш код привязки</div><div id="minecraftCode" class="link-code"></div><div id="minecraftCommand" class="hint"></div><div class="actions"><button class="btn" type="button" id="copyMinecraftCommand">Копировать команду</button></div><div id="minecraftCountdown" class="hint"></div></div><button class="btn primary" type="button" id="requestMinecraftCode">Получить код привязки</button></div>
+          <section class="minecraft-stats" id="minecraftStats" hidden><h2 class="section-title">Статистика Minecraft</h2><div class="stats-grid"><div class="stat-card"><span>PlayerPoints</span><strong id="statPoints">—</strong><small>Основная валюта сервера</small></div><div class="stat-card"><span>Баланс Vault</span><strong id="statVault">—</strong><small>Экономика сервера</small></div><div class="stat-card"><span>Время на сервере</span><strong id="statPlaytime">—</strong><small id="statPlaytimeNote">—</small></div><div class="stat-card"><span>Достижения</span><strong id="statAdvancements">—</strong><small id="statAdvancementsNote">—</small></div></div><div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div><div class="hint" id="statsUpdated"></div></section>
+          <section class="xp-stats" id="builderXpSection" hidden><h2 class="section-title">Опыт сообщества</h2><div class="stats-grid"><div class="stat-card"><span>Уровень</span><strong id="builderXpLevel">—</strong><small id="builderXpRank">Ранг Discord</small></div><div class="stat-card"><span>Постоянный опыт</span><strong id="builderXpTotal">—</strong><small>XP</small></div><div class="stat-card"><span>До следующего уровня</span><strong id="builderXpRemaining">—</strong><small>Опыт до повышения</small></div><div class="stat-card"><span>Недельный опыт</span><strong id="builderXpWeekly">—</strong><small id="builderXpPlace">Место в рейтинге: —</small></div></div><div class="stats-progress"><div><span id="builderXpProgressLabel">Прогресс уровня</span><b id="builderXpProgressText">—</b></div><div class="stats-track"><i id="builderXpProgressBar"></i></div></div><div class="hint" id="builderXpStatus">Загрузка опыта…</div></section>
+          <section class="build-gallery" id="prideSection"><h2 class="section-title">Постройки гордости</h2><p class="hint">Три постройки, которыми вы гордитесь. Фотографии загружаются на вкладке «Портфолио».</p><div class="build-slots" id="prideShowcase"></div></section>
           <div class="grid">
           <div class="field"><label for="displayName">Отображаемое имя</label><input id="displayName" maxlength="40" required placeholder="Например, Builder"></div>
-          <div class="field"><label for="username">Адрес профиля</label><input id="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="например, builder_01"><div class="hint">3–20 символов: латинские буквы, цифры и _ . Должно быть уникальным.</div>
-          <div class="field"><label for="avatarFile">Аватар профиля</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div>
+          <div class="field"><label for="username">Адрес профиля</label><input id="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="например, builder_01"><div class="hint">3–20 символов: латинские буквы, цифры и _ . Должно быть уникальным.</div></div>
+          <div class="field"><label for="avatarFile">Аватар профиля</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
           </div>
         </section>
       <div class="actions" id="settingsActions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
@@ -294,50 +297,36 @@ function renderIdCardLinks(links) {
   (Array.isArray(links?.custom)?links.custom:[]).slice(0,3).forEach(item=>{
     const href=normalizeCustomProfileUrl(item?.url);
     const label=String(item?.label||"").trim().slice(0,24);
-    if(href&&label) entries.push({label,url:href,color:"#8f6a2e",custom:true});
+    if(href&&label) entries.push({label,url:href,color:"#8f6a2e"});
   });
   if(!entries.length) {
-    const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Соцсети не указаны";host.appendChild(empty);return;
+    const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Социальные сети не указаны";host.appendChild(empty);return;
   }
-  const glyphs={
-    telegram:["..........#","........###","......#####","....#######","..#########","...###.####","....#..####",".......###."],
-    discord:[".##...##.","#########","##.###.##","##.###.##","#########",".##.#.##.","..#...#.."],
-    youtube:[".#####.","#######","##.####","##..###","##.####","#######",".#####."],
-    patreon:["#...####.","#..######","#.#######","#.#######","#.#######","#..######","#...####.","#........"],
-    custom:[".........","##.....##","#.#####.#","#.#####.#",".#.....#.","##.....##","........."],
-    boosty:["...####.","..####..",".####...","#######.","..####..","..###...",".###....",".##....."]
-  };
   entries.forEach(item=>{
     const link=document.createElement("a");
-    link.className="idc-social"+(item.custom?" custom-social":"");
-    link.dataset.social=(PROFILE_SOCIALS.find(s=>s.label===item.label)?.key)||"custom";
+    link.className="idc-social";
     link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
-    link.setAttribute("aria-label",item.label);
     link.style.setProperty("--brand",item.color);
-    const key=PROFILE_SOCIALS.find(s=>s.label===item.label)?.key;
-    const rows=item.custom?glyphs.custom:(key?glyphs[key]:null);
-    if(rows){
-      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-      svg.setAttribute("viewBox",`0 0 ${rows[0].length} ${rows.length}`);
-      svg.setAttribute("shape-rendering","crispEdges");
-      svg.setAttribute("aria-hidden","true");
-      svg.setAttribute("class","idc-social-icon");
-      rows.forEach((line,y)=>[...line].forEach((cell,x)=>{
-        if(cell==="#"){const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");rect.setAttribute("x",x);rect.setAttribute("y",y);rect.setAttribute("width","1");rect.setAttribute("height","1");svg.appendChild(rect);}
-      }));
-      link.appendChild(svg);
-    }
     const label=document.createElement("span");label.textContent=item.label;link.appendChild(label);
     host.appendChild(link);
   });
 }
+function renderCardLevel(){
+  const level=Math.max(1,Number(profile?.profile_level)||1);
+  $("idcLevel").textContent=String(level);
+  $("idcXpNum").textContent="LVL "+level;
+  $("idcXpNext").textContent=profile?.created_at?"В MS Builders с "+new Date(profile.created_at).toLocaleDateString("ru-RU"):"";
+  $("idcBar").innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<Math.min(20,level)?"on":""}"></i>`).join("");
+  $("idcBar").setAttribute("aria-valuenow",String(Math.min(100,level*5)));
+}
 function updateIdCard(){
+  renderCardLevel();
   const name=$("displayName").value.trim()||"Игрок";
   const nick=$("username").value.trim();
   const bio=$("bio").value.trim();
   $("idcNick").textContent=linkedMinecraftNick||name;
   if($("sidebarName")) $("sidebarName").textContent=linkedMinecraftNick||name;
-  $("idcAbout").textContent=bio||"Игрок пока ничего не рассказал о себе.";
+  $("idcAbout").textContent=bio||"Участник MS Builders. Информация о себе пока не добавлена.";
   $("idcAbout").classList.toggle("empty",!bio);
   const linkDraft=readProfileLinksForm();
   renderIdCardLinks(linkDraft.data||profile?.profile_links||{});
@@ -381,11 +370,15 @@ function openAccountPanel(target){
   if(!button)return;
   document.querySelectorAll(".account-nav-btn").forEach(item=>item.classList.toggle("active",item===button));
   document.querySelectorAll(".account-panel").forEach(panel=>panel.classList.toggle("active",panel.id===target));
+  $("profilePreview").hidden=target!=="settingsPanel";
 }
-const ACCOUNT_PANEL_HASH={settings:"settingsPanel",orders:"ordersPanel",builder:"builderPanel",players:"playersPanel",player:"playerPanel"};
+const ACCOUNT_PANEL_HASH={settings:"settingsPanel",orders:"ordersPanel",builder:"settingsPanel",players:"playersPanel",player:"settingsPanel"};
+// Старые ссылки #player и #builder ведут на соответствующие вкладки настроек.
+const ACCOUNT_TAB_HASH={player:"info",builder:"portfolio"};
 function applyAccountHash(){
   const hash=location.hash.replace(/^#/,"");
   if(ACCOUNT_PANEL_HASH[hash])openAccountPanel(ACCOUNT_PANEL_HASH[hash]);
+  if(ACCOUNT_TAB_HASH[hash])openSettingsTab(ACCOUNT_TAB_HASH[hash]);
 }
 document.querySelectorAll(".account-nav-btn").forEach(button=>{
   button.addEventListener("click",()=>openAccountPanel(button.dataset.panel));
@@ -482,8 +475,11 @@ async function loadBuilderRole(){
   const isAdmin=roleSet.has("admin");
   const isSupport=roleSet.has("support")||isAdmin;
   isBuilder=roleSet.has("builder")||roleSet.has("architect")||isAdmin;
-  $("builderNav").hidden=!isBuilder;
-  $("builderPanel").hidden=!isBuilder;
+  $("builderStatusCard").hidden=!isBuilder;
+  $("worksEditor").hidden=!isBuilder;
+  const cardRoles={support:"Поддержка",manager:"Менеджер",architect:"Архитектор",builder:"Билдер"};
+  const cardRolesText=(roles||[]).map(r=>cardRoles[r.role]).filter(Boolean);
+  $("idcRank").textContent=cardRolesText.length?cardRolesText.join(" · "):"УЧАСТНИК MSB";
   if(profile)renderStyles();
   $("sidebarRole").textContent=isAdmin?"Администратор MS Builders":isSupport?"Поддержка MS Builders":isBuilder?"Билдер MS Builders":"Участник MS Builders";
   const labels=["Участник"];
@@ -604,23 +600,13 @@ async function loadMinecraftLink(){
     const result=await bridgeRequest("/msb/player/me");
     renderMinecraftStatus(!!result.linked,result.stats);
     renderBuilderXp(result.xp,!!result.linked);
-    const xp=Number(result.xp?.xp)||0;
-    const next=Number(result.xp?.next_level_xp)||500;
-    const current=Number(result.xp?.current_level_xp)||0;
-    const pct=result.xp?.available?Math.max(0,Math.min(100,(xp-current)/Math.max(1,next-current)*100)):0;
-    $("idcLevel").textContent=String((Number(result.xp?.level)||0)+1);
     const syncedProfileLevel=Math.max(1,Number(result.xp?.level||0)+1);
-    if(profile && Number(profile.profile_level||1)!==syncedProfileLevel){
+    if(result.xp?.available && profile && Number(profile.profile_level||1)!==syncedProfileLevel){
       const {error:levelSyncError}=await db.from("profiles").update({profile_level:syncedProfileLevel}).eq("id",user.id);
       if(!levelSyncError)profile.profile_level=syncedProfileLevel;
       else console.warn("Не удалось обновить публичный уровень профиля:",levelSyncError);
     }
-    $("idcXpNum").textContent=xp.toLocaleString("ru-RU")+" XP";
-    $("idcBar").innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<Math.round(pct/5)?"on":""}"></i>`).join("");
-    $("idcBar").setAttribute("aria-valuenow",String(Math.round(pct)));
-    $("idcXpNext").textContent=result.linked?(result.xp?.available?`До следующего уровня: ${Number(result.xp.xp_to_next_level||0).toLocaleString("ru-RU")} XP`:"Опыт Discord пока недоступен."):"Привяжите Minecraft, чтобы открыть статистику.";
-    $("idcRank").textContent="СТРОИТЕЛЬ I";
-    if(result.stats?.minecraft_username) $("idcCodeNum").textContent="MSB · "+result.stats.minecraft_username.toUpperCase();
+    renderCardLevel();
   }catch(error){
     $("minecraftStatus").textContent="Не удалось проверить привязку: "+error.message;
     $("minecraftStatus").style.color="#ffb3a6";
@@ -721,68 +707,85 @@ async function saveCardStyle(key){
   renderStyles();
 }
 
-function portfolioPhotos(){return (Array.isArray(profile?.build_photos)?profile.build_photos:[]).filter(Boolean).slice(0,PORTFOLIO_MAX)}
-let portfolioBusy=false,portfolioDrag=null;
-function renderPortfolio(){
-  const photos=portfolioPhotos(),grid=$("portfolioEditGrid");
-  $("portfolioCount").textContent=photos.length+" / "+PORTFOLIO_MAX;
-  $("portfolioDrop").classList.toggle("busy",portfolioBusy);
-  $("portfolioDropText").textContent=portfolioBusy?"Загружаем фото…":photos.length>=PORTFOLIO_MAX?"Загружено 3 из 3. Удалите фото, чтобы добавить другое":"Перетащите фото сюда или нажмите, чтобы выбрать";
-  grid.innerHTML=photos.length?"":'<p class="hint portfolio-empty">Фотографий пока нет. Добавьте первые работы.</p>';
-  photos.forEach((key,i)=>{
-    const item=document.createElement("figure");item.className="portfolio-thumb";item.draggable=true;item.title="Перетащите, чтобы изменить порядок";
-    const img=document.createElement("img");img.src=window.MSBFiles.url(key);img.alt="Постройка "+(i+1);img.draggable=false;
-    const del=document.createElement("button");del.type="button";del.className="portfolio-remove";del.setAttribute("aria-label","Удалить фото "+(i+1));del.innerHTML=SVG_CLOSE;
-    del.addEventListener("click",()=>removePortfolioPhoto(key));
-    item.addEventListener("dragstart",e=>{portfolioDrag=i;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(i));item.classList.add("dragging")});
-    item.addEventListener("dragend",()=>{portfolioDrag=null;item.classList.remove("dragging")});
-    item.addEventListener("dragover",e=>{if(portfolioDrag===null||portfolioDrag===i)return;e.preventDefault();item.classList.add("over")});
-    item.addEventListener("dragleave",()=>item.classList.remove("over"));
-    item.addEventListener("drop",e=>{if(portfolioDrag===null)return;e.preventDefault();e.stopPropagation();const from=portfolioDrag;portfolioDrag=null;movePortfolioPhoto(from,i)});
-    item.append(img,del);grid.appendChild(item);
-  });
+// Две галереи с одним и тем же меню загрузки: «Постройки гордости» и работы билдера.
+function createGallery({id,column,max,alt,onChange}){
+  let busy=false,drag=null;
+  const photos=()=>(Array.isArray(profile?.[column])?profile[column]:[]).filter(Boolean).slice(0,max);
+  // Колонки может не быть в базе, если не выполнен SQL.
+  const off=()=>!!profile&&!(column in profile);
+  function render(){
+    const list=photos(),grid=$(id+"EditGrid"),drop=$(id+"Drop");
+    $(id+"Count").textContent=list.length+" / "+max;
+    drop.classList.toggle("busy",busy||off());
+    $(id+"Files").disabled=busy||off();
+    $(id+"DropText").textContent=busy?"Загружаем фото…":list.length>=max?`Загружено ${max} из ${max}. Удалите фото, чтобы добавить другое`:"Перетащите фото сюда или нажмите, чтобы выбрать";
+    grid.innerHTML=list.length?"":'<p class="hint portfolio-empty">Фотографий пока нет. Добавьте первые работы.</p>';
+    list.forEach((key,i)=>{
+      const item=document.createElement("figure");item.className="portfolio-thumb";item.draggable=true;item.title="Перетащите, чтобы изменить порядок";
+      const img=document.createElement("img");img.src=window.MSBFiles.url(key);img.alt=alt+" "+(i+1);img.draggable=false;
+      const del=document.createElement("button");del.type="button";del.className="portfolio-remove";del.setAttribute("aria-label","Удалить фото "+(i+1));del.innerHTML=SVG_CLOSE;
+      del.addEventListener("click",()=>remove(key));
+      item.addEventListener("dragstart",e=>{drag=i;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(i));item.classList.add("dragging")});
+      item.addEventListener("dragend",()=>{drag=null;item.classList.remove("dragging")});
+      item.addEventListener("dragover",e=>{if(drag===null||drag===i)return;e.preventDefault();item.classList.add("over")});
+      item.addEventListener("dragleave",()=>item.classList.remove("over"));
+      item.addEventListener("drop",e=>{if(drag===null)return;e.preventDefault();e.stopPropagation();const from=drag;drag=null;move(from,i)});
+      item.append(img,del);grid.appendChild(item);
+    });
+  }
+  async function save(list){
+    const {error}=await db.from("profiles").update({[column]:list}).eq("id",user.id);
+    if(error)throw error;
+    profile[column]=list;
+  }
+  async function run(task){
+    if(busy||off())return;
+    busy=true;render();
+    try{await task()}catch(error){message("Фото не сохранены: "+dbErrorText(error),"error")}
+    finally{busy=false;render();onChange?.()}
+  }
+  function add(fileList){
+    const all=[...fileList];
+    return run(async()=>{
+      const images=all.filter(f=>PHOTO_TYPES.includes(f.type)),room=max-photos().length;
+      if(!all.length)return;
+      if(!images.length)return message("Поддерживаются только PNG, JPG и WebP.","error");
+      if(room<=0)return message(`Уже загружено ${max} фото. Удалите одно, чтобы добавить другое.`,"error");
+      const batch=images.slice(0,room),keys=[],failed=[];
+      for(const file of batch){
+        try{const blob=await compressBuildPhoto(file);keys.push((await window.MSBFiles.upload(new File([blob],"portfolio.webp",{type:"image/webp"}),"portfolio")).key)}
+        catch(error){failed.push(file.name+": "+(error.message||error))}
+      }
+      if(keys.length){
+        try{await save([...photos(),...keys])}
+        catch(error){for(const key of keys)window.MSBFiles.remove(key).catch(()=>{});throw error}
+      }
+      const skipped=all.length-batch.length;
+      if(failed.length)message("Не загружено: "+failed.join("; "),"error");
+      else message("Добавлено фото: "+keys.length+"."+(skipped?` Пропущено: ${skipped} (не больше ${max} фото, только PNG, JPG и WebP).`:""),"success");
+    });
+  }
+  function remove(key){
+    return run(async()=>{
+      await save(photos().filter(k=>k!==key));
+      window.MSBFiles.remove(key).catch(e=>console.warn("Файл убран из профиля, но R2 не подтвердил удаление:",e));
+      message("Фотография удалена.","success");
+    });
+  }
+  function move(from,to){
+    return run(async()=>{const list=photos();list.splice(to,0,list.splice(from,1)[0]);await save(list);message("Порядок фото сохранён.","success")});
+  }
+  function bind(){
+    $(id+"Files").addEventListener("change",e=>{const files=[...e.target.files];e.target.value="";add(files)});
+    const drop=$(id+"Drop");
+    drop.addEventListener("dragover",e=>{e.preventDefault();if(drag===null)drop.classList.add("over")});
+    drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+    drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");if(drag===null)add(e.dataTransfer.files)});
+  }
+  return {photos,render,bind,off};
 }
-async function savePortfolio(photos){
-  const {error}=await db.from("profiles").update({build_photos:photos}).eq("id",user.id);
-  if(error)throw error;
-  profile.build_photos=photos;
-}
-async function withPortfolio(task){
-  if(portfolioBusy)return;
-  portfolioBusy=true;renderPortfolio();
-  try{await task()}catch(error){message("Портфолио не сохранено: "+dbErrorText(error),"error")}
-  finally{portfolioBusy=false;renderBuildSlots()}
-}
-function addPortfolioFiles(fileList){
-  return withPortfolio(async()=>{
-    const all=[...fileList],images=all.filter(f=>PHOTO_TYPES.includes(f.type)),room=PORTFOLIO_MAX-portfolioPhotos().length;
-    if(!all.length)return;
-    if(!images.length)return message("Поддерживаются только PNG, JPG и WebP.","error");
-    if(room<=0)return message("В портфолио уже 3 фото. Удалите одно, чтобы добавить другое.","error");
-    const batch=images.slice(0,room),keys=[],failed=[];
-    for(const file of batch){
-      try{const blob=await compressBuildPhoto(file);keys.push((await window.MSBFiles.upload(new File([blob],"portfolio.webp",{type:"image/webp"}),"portfolio")).key)}
-      catch(error){failed.push(file.name+": "+(error.message||error))}
-    }
-    if(keys.length){
-      try{await savePortfolio([...portfolioPhotos(),...keys])}
-      catch(error){for(const key of keys)window.MSBFiles.remove(key).catch(()=>{});throw error}
-    }
-    const skipped=all.length-batch.length;
-    if(failed.length)message("Не загружено: "+failed.join("; "),"error");
-    else message("Добавлено фото: "+keys.length+"."+(skipped?" Пропущено: "+skipped+" (не больше 3 фото, только PNG, JPG и WebP).":""),"success");
-  });
-}
-function removePortfolioPhoto(key){
-  return withPortfolio(async()=>{
-    await savePortfolio(portfolioPhotos().filter(k=>k!==key));
-    window.MSBFiles.remove(key).catch(e=>console.warn("Файл убран из профиля, но R2 не подтвердил удаление:",e));
-    message("Фотография удалена.","success");
-  });
-}
-function movePortfolioPhoto(from,to){
-  return withPortfolio(async()=>{const photos=portfolioPhotos();photos.splice(to,0,photos.splice(from,1)[0]);await savePortfolio(photos);message("Порядок фото сохранён.","success")});
-}
+const prideGallery=createGallery({id:"portfolio",column:"build_photos",max:PORTFOLIO_MAX,alt:"Постройка",onChange:()=>renderPrideShowcase()});
+const worksGallery=createGallery({id:"works",column:"builder_work_photos",max:6,alt:"Работа билдера"});
 
 function renderCardSkin(){
   const own=!!profile?.skin_path,named=/^[A-Za-z0-9_]{3,16}$/.test(linkedMinecraftNick);
@@ -833,15 +836,10 @@ async function uploadSkin(file){
   }
 }
 
-function renderInfoTiles(){
-  const tiles=[["Уровень строительства","УР. "+$("idcLevel").textContent],["Опыт",$("idcXpNum").textContent],["PlayerPoints",lastStats?$("statPoints").textContent:"—"],["Время на сервере",lastStats?$("statPlaytime").textContent:"—"],["Достижения",lastStats?`${Number(lastStats.advancements_completed)||0} / ${Number(lastStats.advancements_total)||0}`:"—"]];
-  $("settingsInfoGrid").replaceChildren(...tiles.map(([label,value])=>{const tile=document.createElement("div");tile.className="info-tile";const a=document.createElement("span"),b=document.createElement("strong");a.textContent=label;b.textContent=value;tile.append(a,b);return tile}));
-}
 function openSettingsTab(name){
   document.querySelectorAll("#profileForm .settings-tab").forEach(b=>{const on=b.dataset.settingsTab===name;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on))});
   document.querySelectorAll("#profileForm .settings-pane").forEach(p=>{p.hidden=p.dataset.pane!==name});
   $("settingsActions").hidden=name==="styles"||name==="portfolio"; // там всё сохраняется сразу
-  if(name==="info")renderInfoTiles();
 }
 function bindSettings(){
   document.querySelectorAll("#profileForm .settings-tab").forEach(b=>b.addEventListener("click",()=>openSettingsTab(b.dataset.settingsTab)));
@@ -851,11 +849,9 @@ function bindSettings(){
   $("styleReset").addEventListener("click",()=>saveCardStyle("base"));
   $("skinFile").addEventListener("change",async e=>{const input=e.target,file=input.files[0];await uploadSkin(file);input.value=""});
   $("skinRemove").addEventListener("click",()=>saveSkin(null,"Свой скин убран.").catch(error=>message("Не удалось убрать скин: "+dbErrorText(error),"error")));
-  $("portfolioFiles").addEventListener("change",e=>{const files=[...e.target.files];e.target.value="";addPortfolioFiles(files)});
-  const drop=$("portfolioDrop");
-  drop.addEventListener("dragover",e=>{e.preventDefault();if(portfolioDrag===null)drop.classList.add("over")});
-  drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
-  drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");if(portfolioDrag===null)addPortfolioFiles(e.dataTransfer.files)});
+  prideGallery.bind();worksGallery.bind();
+  // Файл, брошенный мимо зоны загрузки, не должен открываться вместо кабинета.
+  ["dragover","drop"].forEach(type=>$("profileForm").addEventListener(type,e=>{if(e.dataTransfer?.types.includes("Files"))e.preventDefault()}));
 }
 bindSettings();
 
@@ -872,29 +868,19 @@ updateIdCard();
 refreshProfileShare(data);
 
 }
-function renderBuildSlots(){
-  renderPortfolio();renderStyles();
-  const pridePhotos=portfolioPhotos();
-  const builderPhotos=Array.isArray(profile?.builder_work_photos)?profile.builder_work_photos:[];
-  fillBuildSlots($("buildSlots"),builderPhotos,true,6,replaceBuilderWorkPhoto,deleteBuilderWorkPhoto,"Работа билдера");
-  fillBuildSlots($("prideShowcase"),pridePhotos,false,3,null,null,"Постройка гордости");
-}
-function fillBuildSlots(host,photos,editable,count=3,onReplace=null,onDelete=null,labelText="Постройка"){
-  if(!host) return;
+function renderPrideShowcase(){
+  const host=$("prideShowcase"),photos=prideGallery.photos();
   host.innerHTML="";
-  for(let i=0;i<count;i++){
-    const key=photos[i]||""; const slot=document.createElement("div"); slot.className="build-slot";
-    if(key){const img=document.createElement("img");img.src=window.MSBFiles.url(key);img.alt=labelText+" "+(i+1);slot.appendChild(img)}
-    if(editable){
-      const input=document.createElement("input");input.type="file";input.accept="image/png,image/jpeg,image/webp";input.setAttribute("aria-label",labelText+" "+(i+1));
-      input.addEventListener("change",()=>onReplace?.(i,input));slot.appendChild(input);
-      if(key){const del=document.createElement("button");del.type="button";del.className="btn";del.textContent="Удалить фото";del.addEventListener("click",()=>onDelete?.(i,del));slot.appendChild(del)}
-      const label=document.createElement("div");label.className="hint";label.textContent=key?"Фото загружено":"Свободное место";slot.appendChild(label);
-    }else if(!key){
-      const empty=document.createElement("div");empty.className="build-slot-empty";empty.textContent="Свободно";slot.appendChild(empty);
-    }
+  for(let i=0;i<PORTFOLIO_MAX;i++){
+    const slot=document.createElement("div");slot.className="build-slot";
+    if(photos[i]){const img=document.createElement("img");img.src=window.MSBFiles.url(photos[i]);img.alt="Постройка гордости "+(i+1);slot.appendChild(img)}
+    else{const empty=document.createElement("div");empty.className="build-slot-empty";empty.textContent="Свободно";slot.appendChild(empty)}
     host.appendChild(slot);
   }
+}
+function renderBuildSlots(){
+  prideGallery.render();worksGallery.render();renderPrideShowcase();renderStyles();
+  $("worksOff").hidden=!worksGallery.off();
 }
 async function compressBuildPhoto(file){
   const bitmap=await createImageBitmap(file);const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
@@ -902,28 +888,6 @@ async function compressBuildPhoto(file){
   canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
   for(let q=.88;q>=.35;q-=.08){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",q));if(blob&&blob.size<=1024*1024)return blob;}
   throw new Error("Не удалось сжать изображение до 1 МБ.");
-}
-async function replaceBuilderWorkPhoto(index,input){
-  const file=input.files?.[0];if(!file)return;
-  if(!["image/png","image/jpeg","image/webp"].includes(file.type)){message("Поддерживаются только PNG, JPG и WEBP.","error");input.value="";return}
-  const old=(profile.builder_work_photos||[])[index]||"";let newKey="";
-  try{
-    const blob=await compressBuildPhoto(file);
-    const uploaded=await window.MSBFiles.upload(new File([blob],"builder-work-"+(index+1)+".webp",{type:"image/webp"}),"portfolio");newKey=uploaded.key;
-    const photos=[...(profile.builder_work_photos||[])];while(photos.length<=index)photos.push("");photos[index]=newKey;
-    const {error}=await db.from("profiles").update({builder_work_photos:photos}).eq("id",user.id);if(error)throw error;
-    profile.builder_work_photos=photos;
-    if(old&&old!==newKey){try{await window.MSBFiles.remove(old)}catch(e){console.warn("Не удалось удалить предыдущую работу:",e)}}
-    renderBuildSlots();message("Работа билдера сохранена.","success");
-  }catch(error){if(newKey){try{await window.MSBFiles.remove(newKey)}catch{}}message("Не удалось сохранить работу: "+error.message,"error");input.value=""}
-}
-async function deleteBuilderWorkPhoto(index,button){
-  const photos=[...(profile.builder_work_photos||[])],old=photos[index];if(!old)return;button.disabled=true;photos.splice(index,1);
-  try{
-    const {error}=await db.from("profiles").update({builder_work_photos:photos}).eq("id",user.id);if(error)throw error;
-    profile.builder_work_photos=photos;try{await window.MSBFiles.remove(old)}catch(e){console.warn("Работа удалена из профиля, но R2 не подтвердил удаление:",e)}
-    renderBuildSlots();message("Работа билдера удалена.","success");
-  }catch(error){button.disabled=false;message("Не удалось удалить работу: "+error.message,"error")}
 }
 try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;applyAccountHash();renderBuildSlots();renderCardSkin();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{
@@ -1071,7 +1035,7 @@ setInterval(()=>{if(!document.hidden)loadOrdersSystem()},30000);
 const {data:orderRoles}=await db.from("msb_staff_roles").select("role").eq("user_id",user.id);orderRoleSet=new Set((orderRoles||[]).map(x=>x.role));
 await loadOrdersSystem();updateOrderMode();
 const orderParams=new URLSearchParams(location.search);
-if(orderParams.get("newOrder")==="1"){orderForm.hidden=false;orderMode.value=orderParams.get("mode")==="studio"?"studio":"direct";await loadOrderBuilders();if(orderParams.get("builder"))orderBuilder.value=orderParams.get("builder");updateOrderMode();document.querySelectorAll(".account-nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.panel==="ordersPanel"));document.querySelectorAll(".account-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="ordersPanel"));setTimeout(()=>orderForm.scrollIntoView({behavior:"smooth",block:"start"}),100);}
+if(orderParams.get("newOrder")==="1"){orderForm.hidden=false;orderMode.value=orderParams.get("mode")==="studio"?"studio":"direct";await loadOrderBuilders();if(orderParams.get("builder"))orderBuilder.value=orderParams.get("builder");updateOrderMode();openAccountPanel("ordersPanel");setTimeout(()=>orderForm.scrollIntoView({behavior:"smooth",block:"start"}),100);}
 
 $("logout").addEventListener("click",async()=>{const b=$("logout");b.disabled=true;const {error}=await db.auth.signOut();if(error){b.disabled=false;message(error.message,"error");return}location.replace("auth.html")});
 })();
