@@ -4132,6 +4132,26 @@ html.smooth-scroll { scroll-behavior: auto !important; }
 .nav-link[data-page="home"].active,
 .nav-link[data-page="about"].active { text-shadow: none; }
 
+/* Страницы без .nav-pill (player.html, tops.html и т.п.): активная вкладка сама рисует цветную плашку */
+@media (min-width: 1051px) {
+  .navigation:not(:has(.nav-pill)) .nav-link.active {
+    background: var(--tone, #ffd84a);
+    color: var(--on-tone, #111);
+    border-color: transparent;
+    transform: none;
+    text-shadow: 0 2px 0 rgba(0,0,0,.3);
+    box-shadow:
+      0 -3px 0 0 var(--black),
+      0 3px 0 0 var(--black),
+      -3px 0 0 0 var(--black),
+      3px 0 0 0 var(--black),
+      inset 3px 3px 0 rgba(255,255,255,.32),
+      inset -3px -3px 0 rgba(0,0,0,.28);
+  }
+  .navigation:not(:has(.nav-pill)) .nav-link[data-page="home"].active,
+  .navigation:not(:has(.nav-pill)) .nav-link[data-page="about"].active { text-shadow: none; }
+}
+
 /* ======================================================
    V26 — «Как всё устроено»: компактная полоса, 4 раздела в ряд
    ====================================================== */

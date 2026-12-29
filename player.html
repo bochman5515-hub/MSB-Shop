@@ -10,8 +10,8 @@
     rel="stylesheet"
   >
 
-  <link rel="stylesheet" href="msb-base.css">
-  <link rel="stylesheet" href="msb-player.css">
+  <link rel="stylesheet" href="msb-base.css?v=nav1">
+  <link rel="stylesheet" href="msb-player.css?v=act1">
 </head>
 <body>
 <header class="site-header">
@@ -158,8 +158,8 @@ wrap.appendChild(idc);card.append(wrap);
  // Кнопка «В избранное» для залогиненного пользователя (не свой профиль)
  if(viewer&&viewer.id!==data.id){
   let isFollowing=false;try{const {data:followData}=await db.from("profile_favorites").select("profile_id").eq("follower_id",viewer.id).eq("profile_id",data.id).maybeSingle();isFollowing=!!followData}catch{}
-  const follow=document.createElement("button");follow.type="button";follow.className="button dark small";follow.textContent=isFollowing?"★ В избранном":"☆ В избранное";
-  follow.addEventListener("click",async()=>{follow.disabled=true;try{if(isFollowing){const {error}=await db.from("profile_favorites").delete().eq("follower_id",viewer.id).eq("profile_id",data.id);if(error)throw error;isFollowing=false}else{const {error}=await db.from("profile_favorites").insert({follower_id:viewer.id,profile_id:data.id});if(error)throw error;isFollowing=true}follow.textContent=isFollowing?"★ В избранном":"☆ В избранное"}catch(e){window.msbToast&&window.msbToast("Не удалось изменить избранное: "+e.message,true)}finally{follow.disabled=false}});
+  const follow=document.createElement("button");follow.type="button";follow.className="button dark small";follow.textContent=isFollowing?"Вы подписаны":"Подписаться";
+  follow.addEventListener("click",async()=>{follow.disabled=true;try{if(isFollowing){const {error}=await db.from("profile_favorites").delete().eq("follower_id",viewer.id).eq("profile_id",data.id);if(error)throw error;isFollowing=false}else{const {error}=await db.from("profile_favorites").insert({follower_id:viewer.id,profile_id:data.id});if(error)throw error;isFollowing=true}follow.textContent=isFollowing?"Вы подписаны":"Подписаться"}catch(e){window.msbToast&&window.msbToast("Не удалось изменить избранное: "+e.message,true)}finally{follow.disabled=false}});
   actions.appendChild(follow);
  }
  card.appendChild(actions);

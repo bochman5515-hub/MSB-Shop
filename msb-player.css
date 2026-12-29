@@ -67,6 +67,11 @@
   gap: 16px;
 }
 
+/* Отступ кнопок от подложки ID-карточки (учитывает пиксельную тень 7px у .idc-wrap) */
+.id-card-section > .player-actions {
+  margin-top: clamp(18px, 2vw, 24px);
+}
+
 .profile-shell > .player-actions {
   margin-top: -4px;
 }
