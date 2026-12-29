@@ -1171,17 +1171,17 @@ function createSkinViewer(nick) {
 
       rots = [
         [headRx + .03 * a, headRy + turnBack * lookWeight, headRz + .05 + .02 * c],
-        [-.14 - .012 * a, bodyRy, bodyRz],
+        [0, bodyRy, bodyRz],
         /* руки опущены почти вдоль тела и отведены назад */
-        [.55 + .05 * b, 0, -.28 - .04 * a],
-        [.55 - .05 * b, 0, .28 + .04 * a],
+        [.3 + .04 * b, 0, -.24 - .035 * a],
+        [.3 - .04 * b, 0, .24 + .035 * a],
         /* правая нога слегка согнута в колене, левая вытянута вниз */
         [-.12 + .04 * a, -.25, -.08 - .015 * c],
         [.05 + .025 * b, 0, -.02 + .012 * c]
       ];
 
-      /* грудь вперёд: верх корпуса отклонён назад, низ — в обратную сторону */
-      bends = [0, .28 + .02 * a, -.45 - .06 * b, -.45 - .06 * b, .6 + .09 * b, .08 + .03 * a];
+      /* корпус прямой, локти согнуты чуть-чуть */
+      bends = [0, 0, -.18 - .05 * b, -.18 - .05 * b, .6 + .09 * b, .08 + .03 * a];
 
       sway3 = mat4Mul(
         mat4Translate(0, 12, 0),
@@ -1241,8 +1241,13 @@ function createSkinViewer(nick) {
         mat4Mul(partRot, mat4Translate(-px, -py, -pz))
       );
 
-      /* корпус выдвинут вперёд, чтобы грудь выступала, а плечи остались на месте */
-      if (fantasy && part === 1) local = mat4Mul(mat4Translate(0, 0, .9), local);
+      /* верх фигуры целиком чуть отклонён назад от бёдер — грудь смотрит вперёд */
+      if (fantasy && part < 4) {
+        local = mat4Mul(
+          mat4Translate(0, hover - 4, 0),
+          mat4Mul(mat4RotX(-.09), mat4Mul(mat4Translate(0, 4 - hover, 0), local))
+        );
+      }
 
       if (sway3) local = mat4Mul(sway3, local);
       const model = mat4Mul(base, local);
