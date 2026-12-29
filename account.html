@@ -5,11 +5,11 @@
 <title>Профиль — MS Builders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link
-    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@1,700;1,900&family=Pixelify+Sans:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Lilita+One&family=Oxanium:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Pixelify+Sans:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Lilita+One&family=Oxanium:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   >
 
-  <link rel="stylesheet" href="msb-base.css?v=id8">
+  <link rel="stylesheet" href="msb-base.css?v=id9">
   <link rel="stylesheet" href="msb-account.css?v=align1">
 </head>
 <body><header class="site-header">
@@ -673,7 +673,7 @@ const PHOTO_TYPES=["image/png","image/jpeg","image/webp"];
 // need/value: прогресс до открытия; hint: что написано на замке.
 const CARD_STYLES=[
   {key:"archive",name:"Архив",sample:"STAFF",desc:"Белый бейдж с фиолетовым галфтоном, круглая печать и полоса-подпись внизу.",hint:"Наиграйте 1000 часов на сервере",need:1000,value:()=>Math.floor((Number(lastStats?.playtime_seconds)||0)/3600),unit:"ч"},
-  {key:"studio",name:"Студия",sample:"ARCADE",desc:"Пиксельный аркадный пропуск: звёзды с градиентом и кнопки-клавиши.",hint:"Получите ранг билдера",need:1,value:()=>isBuilder?1:0},
+  {key:"studio",name:"Студия",sample:"ARCADE",desc:"Тёплый бежевый пропуск: розовый шрифт с засечками, пиксельные звёзды и орнамент.",hint:"Получите ранг билдера",need:1,value:()=>isBuilder?1:0},
   {key:"pink",name:"Розовый зин",sample:"Portfolio",desc:"Розовое удостоверение с пальмами, силуэтом города.",hint:"Выполните 500 достижений",need:500,value:()=>Number(lastStats?.advancements_completed)||0,unit:""},
   {key:"grunge",name:"Гранж",sample:"STICKER",desc:"Тёмный панк-стикер с красными мазками и рубленым заголовком.",hint:"Станьте спонсором проекта. Скоро",need:1,value:()=>0}
 ];
