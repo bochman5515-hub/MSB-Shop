@@ -624,6 +624,9 @@ function buildSkinGeometry(slim) {
 /* Та же модель, но руки и ноги разрезаны пополам — для локтей и коленей.
    meta на каждую вершину: [0 — неподвижная, .5 — кольцо сустава, 1 — ниже сустава;
    1, если грань принадлежит нижней половине] */
+/* Ракурс, в котором парящая поза «Фэнтези» читается лучше всего */
+const FANTASY_YAW = .65;
+
 function buildBentGeometry(slim) {
   const base = buildSkinGeometry(slim);
   const verts = [];
@@ -634,7 +637,7 @@ function buildBentGeometry(slim) {
 
   for (let part = 0; part < 6; part++) {
     const offset = idx.length;
-    const limb = part > 1;
+    const limb = part > 0;
 
     /* два слоя по 6 граней по 4 вершины */
     for (let layer = 0; layer < 2; layer++) {
@@ -1115,7 +1118,7 @@ function createSkinViewer(nick) {
     /* камера чуть дальше, чтобы разведённые руки и парение не обрезались */
     const fit = fantasy ? { ...viewer.fit, dist: viewer.fit.dist * 1.1 } : viewer.fit;
     /* поза по наброску фронтальная, поэтому модель по умолчанию стоит анфас */
-    const turnBack = fantasy ? SKIN_VIEW_YAW : 0;
+    const turnBack = fantasy ? SKIN_VIEW_YAW - FANTASY_YAW : 0;
     const camRot = mat4Mul(mat4RotX(viewer.pitch), mat4RotY(viewer.yaw - turnBack));
     const base = mat4Mul(camRot, mat4Translate(-fit.tx, -fit.ty, -fit.tz));
     const view = mat4Translate(0, 0, -fit.dist);
@@ -1168,16 +1171,17 @@ function createSkinViewer(nick) {
 
       rots = [
         [headRx + .03 * a, headRy + turnBack * lookWeight, headRz + .05 + .02 * c],
-        [bodyRx - .02, bodyRy, bodyRz],
-        /* руки опущены и разведены в стороны, чуть отведены назад */
-        [.12 + .04 * b, 0, -.52 - .07 * a],
-        [.1 - .04 * b, 0, .58 + .07 * a],
-        /* правая нога согнута в колене и уведена назад, левая вытянута вниз */
-        [-.34 + .05 * a, -.6, -.26 - .02 * c],
-        [.06 + .03 * b, 0, -.03 + .015 * c]
+        [-.14 - .012 * a, bodyRy, bodyRz],
+        /* руки опущены почти вдоль тела и отведены назад */
+        [.55 + .05 * b, 0, -.28 - .04 * a],
+        [.55 - .05 * b, 0, .28 + .04 * a],
+        /* правая нога слегка согнута в колене, левая вытянута вниз */
+        [-.12 + .04 * a, -.25, -.08 - .015 * c],
+        [.05 + .025 * b, 0, -.02 + .012 * c]
       ];
 
-      bends = [0, 0, -.28 - .08 * b, -.26 - .08 * b, 1.85 + .12 * b, .1 + .04 * a];
+      /* грудь вперёд: верх корпуса отклонён назад, низ — в обратную сторону */
+      bends = [0, .28 + .02 * a, -.45 - .06 * b, -.45 - .06 * b, .6 + .09 * b, .08 + .03 * a];
 
       sway3 = mat4Mul(
         mat4Translate(0, 12, 0),
@@ -1236,6 +1240,9 @@ function createSkinViewer(nick) {
         mat4Translate(px, py + hover, pz),
         mat4Mul(partRot, mat4Translate(-px, -py, -pz))
       );
+
+      /* корпус выдвинут вперёд, чтобы грудь выступала, а плечи остались на месте */
+      if (fantasy && part === 1) local = mat4Mul(mat4Translate(0, 0, .9), local);
 
       if (sway3) local = mat4Mul(sway3, local);
       const model = mat4Mul(base, local);
