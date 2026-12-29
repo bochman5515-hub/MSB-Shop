@@ -621,114 +621,6 @@ function buildSkinGeometry(slim) {
   };
 }
 
-/* Та же модель, но руки и ноги разрезаны пополам — для локтей и коленей.
-   meta на каждую вершину: [0 — неподвижная, .5 — кольцо сустава, 1 — ниже сустава;
-   1, если грань принадлежит нижней половине] */
-/* Ракурс, в котором парящая поза «Фэнтези» читается лучше всего */
-const FANTASY_YAW = .65;
-
-function buildBentGeometry(slim) {
-  const base = buildSkinGeometry(slim);
-  const verts = [];
-  const meta = [];
-  const idx = [];
-  const ranges = [];
-  const joints = [];
-
-  for (let part = 0; part < 6; part++) {
-    const offset = idx.length;
-    const limb = part > 0;
-
-    /* два слоя по 6 граней по 4 вершины */
-    for (let layer = 0; layer < 2; layer++) {
-      const start = (part * 2 + layer) * 24;
-      const face = f => [0, 1, 2, 3].map(i => Array.from(base.verts.slice((start + f * 4 + i) * 8, (start + f * 4 + i + 1) * 8)));
-      const push = (quad, weights, lower) => {
-        const first = verts.length / 8;
-        quad.forEach((v, i) => { verts.push(...v); meta.push(weights[i], lower); });
-        idx.push(first, first + 1, first + 2, first + 2, first + 1, first + 3);
-      };
-
-      if (!limb) {
-        for (let f = 0; f < 6; f++) push(face(f), [0, 0, 0, 0], 0);
-        continue;
-      }
-
-      /* боковые грани: верх (tl, tr) и низ (bl, br) делим посередине */
-      for (let f = 0; f < 4; f++) {
-        const [tl, tr, bl, br] = face(f);
-        const half = (a, b) => a.map((value, k) => (value + b[k]) / 2);
-        const ml = half(tl, bl);
-        const mr = half(tr, br);
-
-        push([tl, tr, ml, mr], [0, 0, .5, .5], 0);
-        push([ml, mr, bl, br], [.5, .5, 1, 1], 1);
-      }
-
-      push(face(4), [0, 0, 0, 0], 0);
-      push(face(5), [1, 1, 1, 1], 1);
-
-      if (layer === 0) {
-        const all = [0, 1, 2, 3, 4, 5].flatMap(face);
-        const mid = axis => (Math.min(...all.map(v => v[axis])) + Math.max(...all.map(v => v[axis]))) / 2;
-        joints[part] = [mid(1), mid(2)];
-      }
-    }
-
-    ranges.push({ offset, count: idx.length - offset });
-  }
-
-  return {
-    rest: new Float32Array(verts),
-    meta,
-    idx: new Uint16Array(idx),
-    ranges,
-    joints
-  };
-}
-
-/* Сгибает конечности: кольцо сустава поворачивается на половину угла и
-   растягивается по глубине, поэтому щели на сгибе не появляется */
-function bendGeometry(geo, angles, out) {
-  out.set(geo.rest);
-
-  let v = 0;
-
-  for (let part = 0; part < 6; part++) {
-    const end = (geo.ranges[part].offset + geo.ranges[part].count) / 6 * 4;
-    const angle = angles[part] || 0;
-    const [jy, jz] = geo.joints[part] || [0, 0];
-
-    for (; v < end; v++) {
-      const weight = geo.meta[v * 2];
-      const lower = geo.meta[v * 2 + 1];
-      const o = v * 8;
-
-      if (weight && angle) {
-        const c = Math.cos(angle * weight);
-        const sn = Math.sin(angle * weight);
-        const y = out[o + 1] - jy;
-        const z = (out[o + 2] - jz) / (weight < 1 ? c : 1);
-
-        out[o + 1] = jy + c * y - sn * z;
-        out[o + 2] = jz + sn * y + c * z;
-      }
-
-      if (lower && angle) {
-        const c = Math.cos(angle);
-        const sn = Math.sin(angle);
-        const ny = out[o + 6];
-        const nz = out[o + 7];
-
-        out[o + 6] = c * ny - sn * nz;
-        out[o + 7] = sn * ny + c * nz;
-      }
-    }
-  }
-
-  return out;
-}
-
 /* Точки вращения частей: шея, центр корпуса, плечи, бёдра */
 const SKIN_PIVOTS = [
   [0, 8, 0],
@@ -955,10 +847,6 @@ function createSkinViewer(nick) {
 
   const vbo = gl.createBuffer();
   const ibo = gl.createBuffer();
-  const bentVbo = gl.createBuffer();
-  const bentIbo = gl.createBuffer();
-  let bent = null;
-  let bentVerts = null;
   const shadowVbo = gl.createBuffer();
   const shadowIbo = gl.createBuffer();
   const tex = gl.createTexture();
@@ -1051,12 +939,7 @@ function createSkinViewer(nick) {
     smoothAimY: 0,
     lookYaw: -SKIN_VIEW_YAW,
     spinVel: 0,
-    spinHeat: 0,
-    /* инерция конечностей после раскрутки: разлёт в стороны и отставание */
-    flare: 0,
-    flareVel: 0,
-    trail: 0,
-    trailVel: 0
+    spinHeat: 0
   };
 
   const setSkin = skin => {
@@ -1076,11 +959,6 @@ function createSkinViewer(nick) {
       viewer.count = geometry.idx.length;
       viewer.verts = geometry.verts;
       viewer.fitKey = "";
-
-      bent = buildBentGeometry(slim);
-      bentVerts = new Float32Array(bent.rest.length);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bentIbo);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bent.idx, gl.STATIC_DRAW);
     }
 
     gl.activeTexture(gl.TEXTURE0);
@@ -1116,15 +994,8 @@ function createSkinViewer(nick) {
       viewer.fitKey = fitKey;
     }
 
-    /* Стиль «Фэнтези»: герой парит и мягко покачивается, локти и колени гнутся */
-    const fantasy = canvas.closest(".idc")?.dataset.style === "studio";
-    const t = reduceMotion ? 0 : viewer.progress;
-    const hover = fantasy ? 1 + .7 * Math.sin(1.4 * t) : 0;
-    /* камера чуть дальше, чтобы разведённые руки и парение не обрезались */
-    const fit = fantasy ? { ...viewer.fit, dist: viewer.fit.dist * (1.1 + .14 * Math.max(0, viewer.flare)) } : viewer.fit;
-    /* поза по наброску фронтальная, поэтому модель по умолчанию стоит анфас */
-    const turnBack = fantasy ? SKIN_VIEW_YAW - FANTASY_YAW : 0;
-    const camRot = mat4Mul(mat4RotX(viewer.pitch), mat4RotY(viewer.yaw - turnBack));
+    const fit = viewer.fit;
+    const camRot = mat4Mul(mat4RotX(viewer.pitch), mat4RotY(viewer.yaw));
     const base = mat4Mul(camRot, mat4Translate(-fit.tx, -fit.ty, -fit.tz));
     const view = mat4Translate(0, 0, -fit.dist);
     const proj = mat4Perspective(SKIN_FOV, aspect, 4, 400);
@@ -1155,7 +1026,7 @@ function createSkinViewer(nick) {
     headRz += (.055 * lookYaw - headRz) * lookWeight;
     bodyRy += ((-.05 + .16 * lookYaw) - bodyRy) * lookWeight;
 
-    let rots = [
+    const rots = [
       [headRx, headRy, headRz],
       [bodyRx, bodyRy, bodyRz],
       [-.02 + .03 * micro, 0, -.068 - .014 * shift + .012 * slimK],
@@ -1164,63 +1035,10 @@ function createSkinViewer(nick) {
       [-.024 * shift, 0, .008]
     ];
 
-    /* углы в локтях и коленях и общее покачивание всей фигуры */
-    let bends = null;
-    let sway3 = null;
-
-    if (fantasy) {
-      /* волны с небольшим отставанием друг от друга — тело «перетекает» */
-      const a = Math.sin(1.4 * t - .6);
-      const b = Math.sin(1.4 * t - 1.3);
-      const c = Math.sin(.7 * t);
-
-      rots = [
-        [headRx + .03 * a, headRy + turnBack * lookWeight, headRz + .05 + .02 * c],
-        [0, bodyRy, bodyRz],
-        /* руки опущены почти вдоль тела и отведены назад */
-        [.5 + .04 * b, 0, -.24 - .035 * a],
-        [.5 - .04 * b, 0, .24 + .035 * a],
-        /* правая нога слегка согнута в колене, левая вытянута вниз */
-        [-.12 + .04 * a, -.25, -.08 - .015 * c],
-        [.05 + .025 * b, 0, -.02 + .012 * c]
-      ];
-
-      /* корпус прямой, локти согнуты чуть-чуть */
-      bends = [0, 0, -.18 - .05 * b, -.18 - .05 * b, .6 + .09 * b, .08 + .03 * a];
-
-      /* от вращения руки и ноги разлетаются, а после остановки раскачиваются */
-      const f = Math.max(-.15, viewer.flare);
-      const w = viewer.trail;
-
-      rots[2][0] += .7 * w;
-      rots[2][2] -= 1.15 * f;
-      rots[3][0] -= .7 * w;
-      rots[3][2] += 1.15 * f;
-      rots[4][0] -= .45 * w;
-      rots[4][2] -= .3 * f;
-      rots[5][0] += .45 * w;
-      rots[5][2] += .3 * f;
-      bends[2] -= .5 * Math.abs(w);
-      bends[3] -= .5 * Math.abs(w);
-      bends[4] += .45 * Math.abs(w);
-      bends[5] += .45 * Math.abs(w);
-
-      sway3 = mat4Mul(
-        mat4Translate(0, 12, 0),
-        mat4Mul(mat4RotY(.05 * c), mat4Mul(mat4RotZ(.025 * a), mat4Translate(0, -12, 0)))
-      );
-    }
-
     /* 1. Персонаж */
     gl.useProgram(program);
-    if (bends) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, bentVbo);
-      gl.bufferData(gl.ARRAY_BUFFER, bendGeometry(bent, bends, bentVerts), gl.DYNAMIC_DRAW);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bentIbo);
-    } else {
-      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
-    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
 
     gl.enableVertexAttribArray(aPos);
     gl.enableVertexAttribArray(aUV);
@@ -1258,23 +1076,10 @@ function createSkinViewer(nick) {
         mat4RotX(rx),
         mat4Mul(mat4RotY(ry), mat4RotZ(rz))
       );
-      let local = mat4Mul(
-        mat4Translate(px, py + hover, pz),
+      const local = mat4Mul(
+        mat4Translate(px, py, pz),
         mat4Mul(partRot, mat4Translate(-px, -py, -pz))
       );
-
-      /* плечи вместе с руками опущены чуть ниже */
-      if (fantasy && (part === 2 || part === 3)) local = mat4Mul(mat4Translate(0, -.9, 0), local);
-
-      /* верх фигуры целиком чуть отклонён назад от бёдер — грудь смотрит вперёд */
-      if (fantasy && part < 4) {
-        local = mat4Mul(
-          mat4Translate(0, hover - 4, 0),
-          mat4Mul(mat4RotX(-.09), mat4Mul(mat4Translate(0, 4 - hover, 0), local))
-        );
-      }
-
-      if (sway3) local = mat4Mul(sway3, local);
       const model = mat4Mul(base, local);
       const worldModel = mat4Mul(toTarget, local);
 
@@ -1286,9 +1091,7 @@ function createSkinViewer(nick) {
         partRot[8], partRot[9], partRot[10]
       ]));
 
-      const range = bends ? bent.ranges[part] : { offset: part * 72, count: 72 };
-
-      gl.drawElements(gl.TRIANGLES, range.count, gl.UNSIGNED_SHORT, range.offset * 2);
+      gl.drawElements(gl.TRIANGLES, 72, gl.UNSIGNED_SHORT, part * 144);
     }
 
     /* 2. Мягкая тень под ногами — прозрачная, без записи глубины */
@@ -1345,21 +1148,7 @@ function createSkinViewer(nick) {
     /* плавное доведение поворота после перетаскивания */
     const turn = 1 - Math.exp(-10 * dt);
 
-    const yawStep = (viewer.targetYaw - viewer.yaw) * turn;
-
-    viewer.yaw += yawStep;
-
-    /* две пружины: чем быстрее крутят, тем сильнее разлёт; затухают сами */
-    if (!reduceMotion && dt > 0) {
-      const omega = yawStep / dt;
-      const flareGoal = Math.min(1, Math.abs(omega) / 14);
-      const trailGoal = Math.max(-1, Math.min(1, omega / 10));
-
-      viewer.flareVel += (55 * (flareGoal - viewer.flare) - 4.2 * viewer.flareVel) * dt;
-      viewer.flare += viewer.flareVel * dt;
-      viewer.trailVel += (48 * (trailGoal - viewer.trail) - 3.4 * viewer.trailVel) * dt;
-      viewer.trail += viewer.trailVel * dt;
-    }
+    viewer.yaw += (viewer.targetYaw - viewer.yaw) * turn;
     viewer.pitch += (viewer.targetPitch - viewer.pitch) * turn;
 
     if (!reduceMotion) viewer.progress += dt;
