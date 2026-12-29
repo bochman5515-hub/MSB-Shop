@@ -1051,7 +1051,12 @@ function createSkinViewer(nick) {
     smoothAimY: 0,
     lookYaw: -SKIN_VIEW_YAW,
     spinVel: 0,
-    spinHeat: 0
+    spinHeat: 0,
+    /* инерция конечностей после раскрутки: разлёт в стороны и отставание */
+    flare: 0,
+    flareVel: 0,
+    trail: 0,
+    trailVel: 0
   };
 
   const setSkin = skin => {
@@ -1116,7 +1121,7 @@ function createSkinViewer(nick) {
     const t = reduceMotion ? 0 : viewer.progress;
     const hover = fantasy ? 1 + .7 * Math.sin(1.4 * t) : 0;
     /* камера чуть дальше, чтобы разведённые руки и парение не обрезались */
-    const fit = fantasy ? { ...viewer.fit, dist: viewer.fit.dist * 1.1 } : viewer.fit;
+    const fit = fantasy ? { ...viewer.fit, dist: viewer.fit.dist * (1.1 + .14 * Math.max(0, viewer.flare)) } : viewer.fit;
     /* поза по наброску фронтальная, поэтому модель по умолчанию стоит анфас */
     const turnBack = fantasy ? SKIN_VIEW_YAW - FANTASY_YAW : 0;
     const camRot = mat4Mul(mat4RotX(viewer.pitch), mat4RotY(viewer.yaw - turnBack));
@@ -1182,6 +1187,23 @@ function createSkinViewer(nick) {
 
       /* корпус прямой, локти согнуты чуть-чуть */
       bends = [0, 0, -.18 - .05 * b, -.18 - .05 * b, .6 + .09 * b, .08 + .03 * a];
+
+      /* от вращения руки и ноги разлетаются, а после остановки раскачиваются */
+      const f = Math.max(-.15, viewer.flare);
+      const w = viewer.trail;
+
+      rots[2][0] += .7 * w;
+      rots[2][2] -= 1.15 * f;
+      rots[3][0] -= .7 * w;
+      rots[3][2] += 1.15 * f;
+      rots[4][0] -= .45 * w;
+      rots[4][2] -= .3 * f;
+      rots[5][0] += .45 * w;
+      rots[5][2] += .3 * f;
+      bends[2] -= .5 * Math.abs(w);
+      bends[3] -= .5 * Math.abs(w);
+      bends[4] += .45 * Math.abs(w);
+      bends[5] += .45 * Math.abs(w);
 
       sway3 = mat4Mul(
         mat4Translate(0, 12, 0),
@@ -1323,7 +1345,21 @@ function createSkinViewer(nick) {
     /* плавное доведение поворота после перетаскивания */
     const turn = 1 - Math.exp(-10 * dt);
 
-    viewer.yaw += (viewer.targetYaw - viewer.yaw) * turn;
+    const yawStep = (viewer.targetYaw - viewer.yaw) * turn;
+
+    viewer.yaw += yawStep;
+
+    /* две пружины: чем быстрее крутят, тем сильнее разлёт; затухают сами */
+    if (!reduceMotion && dt > 0) {
+      const omega = yawStep / dt;
+      const flareGoal = Math.min(1, Math.abs(omega) / 14);
+      const trailGoal = Math.max(-1, Math.min(1, omega / 10));
+
+      viewer.flareVel += (55 * (flareGoal - viewer.flare) - 4.2 * viewer.flareVel) * dt;
+      viewer.flare += viewer.flareVel * dt;
+      viewer.trailVel += (48 * (trailGoal - viewer.trail) - 3.4 * viewer.trailVel) * dt;
+      viewer.trail += viewer.trailVel * dt;
+    }
     viewer.pitch += (viewer.targetPitch - viewer.pitch) * turn;
 
     if (!reduceMotion) viewer.progress += dt;
