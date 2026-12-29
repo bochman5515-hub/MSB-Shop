@@ -122,8 +122,9 @@ function normalizeLink(item,raw){
  else if(!/^https?:\/\//i.test(value))value="https://"+value;
  try{const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\./,"");if(!["http:","https:"].includes(u.protocol)||u.username||u.password||!item.hosts.some(h=>host===h||host.endsWith("."+h)))return "";u.protocol="https:";return u.href}catch{return ""}
 }
-function createLink(label,url,color){
- const a=document.createElement("a");a.className="idc-social";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.style.setProperty("--brand",color);
+function createLink(label,url,color,key="custom"){
+ const a=document.createElement("a");a.className="idc-social"+(key==="custom"?" custom-social":"");a.setAttribute("aria-label",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.style.setProperty("--brand",color);
+ if(window.MSBSkin?.socialIcon)a.appendChild(MSBSkin.socialIcon(key));
  const span=document.createElement("span");span.textContent=label;a.appendChild(span);return a;
 }
 const flatAvatarSrc=data.avatar_path?fileUrl(data.avatar_path):"";
@@ -186,7 +187,7 @@ idc.querySelector("#idcBarcode").innerHTML=window.MSBSkin?MSBSkin.barcode(codeKe
 const bar=idc.querySelector("#idcBar");bar.innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<Math.min(20,profileLevel)?"on":""}"></i>`).join("");bar.setAttribute("aria-valuenow",String(Math.min(100,profileLevel*5)));
 const socialHost=idc.querySelector("#idcSocials"),links=data.profile_links&&typeof data.profile_links==="object"?data.profile_links:{};
 let socialCount=0;
-for(const item of socialDefs){const url=normalizeLink(item,links[item.key]);if(url){socialHost.appendChild(createLink(item.label,url,item.color));socialCount++}}
+for(const item of socialDefs){const url=normalizeLink(item,links[item.key]);if(url){socialHost.appendChild(createLink(item.label,url,item.color,item.key));socialCount++}}
 (Array.isArray(links.custom)?links.custom:[]).slice(0,3).forEach(item=>{let url=safe(item?.url).trim();const label=safe(item?.label).trim().slice(0,24);if(!url||!label)return;if(!/^https?:\/\//i.test(url))url="https://"+url;try{const u=new URL(url);if(!["http:","https:"].includes(u.protocol)||u.username||u.password||!u.hostname.includes("."))return;u.protocol="https:";socialHost.appendChild(createLink(label,u.href,"#8f6a2e"));socialCount++}catch{}});
 if(!socialCount){const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Социальные сети не указаны";socialHost.appendChild(empty)}
 const skinFrame=idc.querySelector("#idcSkinFrame");

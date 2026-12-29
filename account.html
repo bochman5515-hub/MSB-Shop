@@ -292,21 +292,23 @@ function renderIdCardLinks(links) {
   const entries=[];
   for(const item of PROFILE_SOCIALS) {
     const href=normalizeProfileSocial(item,links?.[item.key]);
-    if(href) entries.push({label:item.label,url:href,color:item.color});
+    if(href) entries.push({key:item.key,label:item.label,url:href,color:item.color});
   }
   (Array.isArray(links?.custom)?links.custom:[]).slice(0,3).forEach(item=>{
     const href=normalizeCustomProfileUrl(item?.url);
     const label=String(item?.label||"").trim().slice(0,24);
-    if(href&&label) entries.push({label,url:href,color:"#8f6a2e"});
+    if(href&&label) entries.push({key:"custom",label,url:href,color:"#8f6a2e"});
   });
   if(!entries.length) {
     const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Социальные сети не указаны";host.appendChild(empty);return;
   }
   entries.forEach(item=>{
     const link=document.createElement("a");
-    link.className="idc-social";
+    link.className="idc-social"+(item.key==="custom"?" custom-social":"");
+    link.setAttribute("aria-label",item.label);
     link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
     link.style.setProperty("--brand",item.color);
+    if(window.MSBSkin?.socialIcon)link.appendChild(MSBSkin.socialIcon(item.key));
     const label=document.createElement("span");label.textContent=item.label;link.appendChild(label);
     host.appendChild(link);
   });

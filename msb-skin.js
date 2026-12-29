@@ -1387,7 +1387,38 @@ function mountSkinViewers(root = document) {
   });
 }
 
+/* Пиксельные значки соцсетей: общие для player.html и предпросмотра в кабинете. */
+const SOCIAL_GLYPHS = {
+  telegram:["..........#","........###","......#####","....#######","..#########","...###.####","....#..####",".......###."],
+  discord:[".##...##.","#########","##.###.##","##.###.##","#########",".##.#.##.","..#...#.."],
+  youtube:[".#####.","#######","##.####","##..###","##.####","#######",".#####."],
+  patreon:["#...####.","#..######","#.#######","#.#######","#.#######","#..######","#...####.","#........"],
+  boosty:["...####.","..####..",".####...","#######.","..####..","..###...",".###....",".##....."],
+  custom:[".........","##.....##","#.#####.#","#.#####.#",".#.....#.","##.....##","........."]
+};
+
+function socialIcon(key) {
+  const rows = SOCIAL_GLYPHS[key] || SOCIAL_GLYPHS.custom;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${rows[0].length} ${rows.length}`);
+  svg.setAttribute("shape-rendering", "crispEdges");
+  svg.setAttribute("fill", "currentColor");
+  svg.setAttribute("aria-hidden", "true");
+  rows.forEach((line, y) => [...line].forEach((cell, x) => {
+    if (cell !== "#") return;
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", x);
+    rect.setAttribute("y", y);
+    rect.setAttribute("width", "1");
+    rect.setAttribute("height", "1");
+    svg.appendChild(rect);
+  }));
+  return svg;
+}
+
   window.MSBSkin = {
+    socialIcon,
     setSource(nick, upload) {
       skinSources.set(String(nick), upload || "");
     },
