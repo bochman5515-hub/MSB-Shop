@@ -673,8 +673,8 @@ const PHOTO_TYPES=["image/png","image/jpeg","image/webp"];
 // need/value: прогресс до открытия; hint: что написано на замке.
 const CARD_STYLES=[
   {key:"archive",name:"Архив",sample:"STAFF",desc:"Белый бейдж с фиолетовым галфтоном, круглая печать и полоса-подпись внизу.",hint:"Наиграйте 1000 часов на сервере",need:1000,value:()=>Math.floor((Number(lastStats?.playtime_seconds)||0)/3600),unit:"ч"},
-  {key:"studio",name:"Студия",sample:"ARCADE",desc:"Тёплый бежевый пропуск: розовый шрифт с засечками, детальные пиксельные звёзды и узор из лент.",hint:"Получите ранг билдера",need:1,value:()=>isBuilder?1:0},
-  {key:"pink",name:"Розовый зин",sample:"Portfolio",desc:"Розовое удостоверение с пальмами, силуэтом города.",hint:"Выполните 500 достижений",need:500,value:()=>Number(lastStats?.advancements_completed)||0,unit:""},
+  {key:"studio",name:"Фэнтези",sample:"ARCADE",desc:"Тёплый бежевый пропуск: розовый шрифт с засечками, детальные пиксельные звёзды и узор из лент.",hint:"Получите ранг билдера",need:1,value:()=>isBuilder?1:0},
+  {key:"pink",name:"Вайс-Сити",sample:"Portfolio",desc:"Розовое удостоверение с пальмами, силуэтом города.",hint:"Выполните 500 достижений",need:500,value:()=>Number(lastStats?.advancements_completed)||0,unit:""},
   {key:"grunge",name:"Гранж",sample:"STICKER",desc:"Тёмный панк-стикер с красными мазками и рубленым заголовком.",hint:"Станьте спонсором проекта. Скоро",need:1,value:()=>0}
 ];
 const SVG_LOCK='<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2h6v1h1v4h2v8H2V7h2V3h1zm1 2v3h4V4zm1 6v3h2v-3z"/></svg>';
