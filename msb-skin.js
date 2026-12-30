@@ -169,6 +169,7 @@ const SKIN_FRAG = `
   precision highp float;
 
   uniform sampler2D uTex;
+  uniform float uWine; /* 1 — бардовый свет («Гранж»), 0 — обычный */
 
   varying vec2 vUV;
   varying vec3 vNrm;
@@ -299,7 +300,13 @@ const SKIN_FRAG = `
     vec3 Fenv = F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(1.0 - NdotV, 5.0);
     spec += envColor(R) * envInt * Fenv * 0.75;
 
-    vec3 color = neutralToneMap(diffuse + spec);
+    /* бардовый свет: цвета скина читаются, а белые и голубые отсветы уходят в вино */
+    float edge = pow(1.0 - NdotV, 2.0);
+    diffuse *= mix(vec3(1.0), vec3(0.96, 0.60, 0.66), uWine);
+    spec = mix(spec, dot(spec, vec3(0.3333)) * vec3(1.5, 0.08, 0.22), uWine);
+    vec3 wineRim = vec3(0.11, 0.002, 0.016) * (edge + rimN * 0.6) * uWine;
+
+    vec3 color = neutralToneMap(diffuse + spec + wineRim);
 
     gl_FragColor = vec4(linearToSrgb(color), 1.0);
   }
@@ -839,6 +846,7 @@ function createSkinViewer(nick) {
   const uPartRot = gl.getUniformLocation(program, "uPartRot");
   const uCamPos = gl.getUniformLocation(program, "uCamPos");
   const uTex = gl.getUniformLocation(program, "uTex");
+  const uWine = gl.getUniformLocation(program, "uWine");
 
   const shadowAPos = gl.getAttribLocation(shadowProgram, "aPos");
   const shadowAUV = gl.getAttribLocation(shadowProgram, "aUV");
@@ -1052,6 +1060,7 @@ function createSkinViewer(nick) {
     gl.bindTexture(gl.TEXTURE_2D, tex);
 
     gl.uniform1i(uTex, 0);
+    gl.uniform1f(uWine, canvas.closest('.idc[data-style="grunge"]') ? 1 : 0);
     gl.uniformMatrix4fv(uProjView, false, new Float32Array(projView));
 
     /* Камера в мировых координатах модели: цель + dist * направление взгляда.

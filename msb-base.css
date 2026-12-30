@@ -5371,8 +5371,8 @@ a.idc-social:hover { transform: translateY(-2px); }
 
 .style-mini-grunge .style-mini-avatar {
   height: 80%;
-  border: 3px solid #c9bec2;
-  background: linear-gradient(#16040a 0 60%, #7d0d20 60% 80%, #e0193a 80%);
+  border: 3px solid #7d0d20;
+  background: radial-gradient(ellipse at 50% 38%, #8a1028, #12030a);
 }
 
 .style-mini-grunge .style-mini-info {
@@ -5974,7 +5974,7 @@ a.idc-social:hover { transform: translateY(-2px); }
 /* жидкий хром в углу и пиксельная звезда за персонажем */
 .idc[data-style="grunge"]::before {
   background:
-    url("Assets/grunge/star.png") calc(var(--u) * 18.5) 0 / calc(var(--u) * 11) no-repeat,
+    url("Assets/grunge/star.png") calc(var(--u) * 17.5) calc(var(--u) * -1) / calc(var(--u) * 13) no-repeat,
     url("Assets/grunge/liquid.png") calc(100% + var(--u) * 5) calc(var(--u) * -9) / calc(var(--u) * 28) no-repeat;
   -webkit-mask-image: none;
   mask-image: none;
@@ -5995,15 +5995,15 @@ a.idc-social:hover { transform: translateY(-2px); }
   image-rendering: pixelated;
 }
 
+/* окно скина: ровная бардовая рамка и гладкий градиент, без пиксельных эффектов */
 .idc[data-style="grunge"] .idc-skin {
-  background: var(--chrome);
+  background: #7d0d20;
 }
 
 .idc[data-style="grunge"] .idc-skin-view {
-  background-color: #16040a;
-  background-image:
-    linear-gradient(transparent 0 68%, rgba(125, 13, 32, .55) 68% 78%, rgba(179, 18, 48, .7) 78% 89%, rgba(224, 25, 58, .8) 89%),
-    repeating-linear-gradient(90deg, transparent 0 14%, #2e0610 14% 20%);
+  image-rendering: auto;
+  background-color: #12030a;
+  background-image: radial-gradient(ellipse 110% 75% at 50% 38%, #8a1028 0%, #520a18 38%, #2a050f 68%, #12030a 100%);
 }
 
 .idc[data-style="grunge"] .idc-skin-hint {
@@ -6105,6 +6105,78 @@ a.idc-social:hover { transform: translateY(-2px); }
   .idc[data-style="grunge"]::after { bottom: auto; top: 22%; width: 60%; }
   .idc[data-style="grunge"] .idc-top { flex-wrap: wrap; }
   .idc[data-style="grunge"] .idc-nick { flex-basis: 100%; }
+}
+
+/* размер — как у карточки «Фэнтези» */
+@container (min-width: 761px) {
+  .idc[data-style="grunge"] { min-height: calc(var(--u) * 48.4); }
+}
+
+@container (max-width: 760px) {
+  .idc[data-style="grunge"] { padding-bottom: calc(var(--u) * 13.5 - 52px); }
+}
+
+/* Пиксельные анимации: пламя и искры, колышущаяся проволока, переливы хрома и блики.
+   При «уменьшении движения» остаются неподвижные картинки. */
+@media (prefers-reduced-motion: no-preference) {
+  .idc[data-style="grunge"] {
+    background-image:
+      linear-gradient(90deg, rgba(6, 2, 3, .1), rgba(6, 2, 3, .42) 40%, rgba(6, 2, 3, .15)),
+      url("Assets/grunge/bg-anim.webp");
+  }
+  .idc[data-style="grunge"]::before {
+    background-image: url("Assets/grunge/star-anim.webp"), url("Assets/grunge/liquid-anim.webp");
+  }
+  .idc[data-style="grunge"]::after { background-image: url("Assets/grunge/wire-diag-anim.webp"); }
+  .idc-wrap:has(> .idc[data-style="grunge"])::after { background-image: url("Assets/grunge/wire-anim.webp"); }
+
+  /* блик по нику и по пластине звания */
+  .idc[data-style="grunge"] .idc-nick {
+    background-image:
+      linear-gradient(105deg, transparent 0 40%, #fff 40% 52%, transparent 52% 58%, #fff 58% 62%, transparent 62%),
+      linear-gradient(#fff2f3 0 38%, #c9bec2 38% 49%, #2e0610 49% 57%, #e0193a 57% 68%, #ff5a6e 68% 75%, #fff2f3 75%);
+    background-size: 35% 100%, 100% 100%;
+    background-repeat: no-repeat;
+    animation: grunge-nick 4.8s steps(48) infinite;
+  }
+  .idc[data-style="grunge"] .idc-status {
+    background-image:
+      linear-gradient(105deg, transparent 0 40%, rgba(255, 90, 110, .75) 40% 55%, transparent 55% 60%, rgba(255, 90, 110, .5) 60% 66%, transparent 66%),
+      linear-gradient(#fff2f3 0 45%, #c9bec2 45% 70%, #8d7f85 70%);
+    background-size: 35% 100%, 100% 100%;
+    background-repeat: no-repeat;
+    animation: grunge-nick 4.8s steps(48) .5s infinite backwards;
+  }
+
+  /* свет пробегает по шкале опыта */
+  .idc[data-style="grunge"] .idc-bar { position: relative; }
+  .idc[data-style="grunge"] .idc-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 0 30%, rgba(255, 242, 243, .55) 30% 60%, transparent 60% 75%, rgba(255, 242, 243, .3) 75% 90%, transparent 90%) no-repeat;
+    background-size: 12% 100%;
+    animation: grunge-glint 3.6s steps(36) infinite;
+  }
+
+  /* медальон уровня мягко светится */
+  .idc[data-style="grunge"] .idc-badge { animation: grunge-pulse 2.4s steps(8) infinite alternate; }
+}
+
+@keyframes grunge-nick {
+  0% { background-position: -60% 0, 0 0; }
+  45%, 100% { background-position: 160% 0, 0 0; }
+}
+
+@keyframes grunge-glint {
+  0% { background-position: -20% 0; }
+  60%, 100% { background-position: 120% 0; }
+}
+
+@keyframes grunge-pulse {
+  from { filter: drop-shadow(0 0 0 rgba(224, 25, 58, 0)); }
+  to { filter: drop-shadow(0 0 9px #e0193a); }
 }
 
 /* MSB-Shop: аватар в кнопке аккаунта (шапка внутренних страниц) */
