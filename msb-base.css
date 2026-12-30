@@ -5385,11 +5385,8 @@ a.idc-social:hover { transform: translateY(-2px); }
   font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
-  color: transparent;
-  background: linear-gradient(#fff2f3 0 48%, #2e0610 48% 58%, #e0193a 58% 72%, #fff2f3 72%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  filter: drop-shadow(2px 2px 0 #7d0d20);
+  color: #fff2f3;
+  text-shadow: 2px 2px 0 #b31230, -1px -1px 0 #060203;
 }
 
 .style-mini-grunge .style-mini-line {
@@ -5981,17 +5978,17 @@ a.idc-social:hover { transform: translateY(-2px); }
   image-rendering: pixelated;
 }
 
-/* второй виток проволоки — внизу, за персонажем */
+/* второй кусок жидкого металла — внизу слева, за персонажем */
 .idc[data-style="grunge"]::after {
   content: "";
   position: absolute;
   z-index: 0;
-  left: 0;
-  bottom: 0;
-  width: calc(var(--u) * 31);
-  aspect-ratio: 130 / 69;
+  left: calc(var(--u) * -4);
+  bottom: calc(var(--u) * -6);
+  width: calc(var(--u) * 28);
+  aspect-ratio: 1;
   pointer-events: none;
-  background: url("Assets/grunge/wire-diag.png") 0 0 / 100% 100% no-repeat;
+  background: url("Assets/grunge/liquid2.png") 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
@@ -6011,17 +6008,13 @@ a.idc-social:hover { transform: translateY(-2px); }
   text-shadow: 1px 1px 0 #000;
 }
 
-/* ник — пиксельный хром с ровными полосами отражения */
+/* ник — светлый и сплошной, с тёмным контуром и красной пиксельной тенью */
 .idc[data-style="grunge"] .idc-nick {
-  font-size: clamp(22px, calc(var(--u) * 4.2), 58px);
-  font-weight: 700;
-  letter-spacing: -.02em;
-  line-height: 1.15;
-  color: transparent;
-  background: linear-gradient(#fff2f3 0 38%, #c9bec2 38% 49%, #2e0610 49% 57%, #e0193a 57% 68%, #ff5a6e 68% 75%, #fff2f3 75%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  filter: drop-shadow(3px 3px 0 #7d0d20) drop-shadow(2px 2px 0 #000);
+  padding: 0 6px 2px 2px;
+  color: #fff2f3;
+  text-shadow:
+    -2px 0 0 #060203, 2px 0 0 #060203, 0 -2px 0 #060203, 0 2px 0 #060203,
+    4px 4px 0 #b31230;
 }
 
 /* звание — хромовая пиксельная пластина */
@@ -6102,7 +6095,7 @@ a.idc-social:hover { transform: translateY(-2px); }
 
 @container (max-width: 760px) {
   .idc[data-style="grunge"]::before { background-position: 0 0, calc(100% + var(--u) * 6) calc(var(--u) * -8); }
-  .idc[data-style="grunge"]::after { bottom: auto; top: 22%; width: 60%; }
+  .idc[data-style="grunge"]::after { bottom: auto; top: 19%; left: calc(var(--u) * -9); width: calc(var(--u) * 34); }
   .idc[data-style="grunge"] .idc-top { flex-wrap: wrap; }
   .idc[data-style="grunge"] .idc-nick { flex-basis: 100%; }
 }
@@ -6116,67 +6109,33 @@ a.idc-social:hover { transform: translateY(-2px); }
   .idc[data-style="grunge"] { padding-bottom: calc(var(--u) * 13.5 - 52px); }
 }
 
-/* Пиксельные анимации: пламя и искры, колышущаяся проволока, переливы хрома и блики.
+/* Спокойные пиксельные анимации: пламя и искры, проволока, переливы металла и блик на звании.
    При «уменьшении движения» остаются неподвижные картинки. */
 @media (prefers-reduced-motion: no-preference) {
   .idc[data-style="grunge"] {
     background-image:
       linear-gradient(90deg, rgba(6, 2, 3, .1), rgba(6, 2, 3, .42) 40%, rgba(6, 2, 3, .15)),
-      url("Assets/grunge/bg-anim.webp");
+      url("Assets/grunge/bg-anim.webp?v=2");
   }
   .idc[data-style="grunge"]::before {
-    background-image: url("Assets/grunge/star-anim.webp"), url("Assets/grunge/liquid-anim.webp");
+    background-image: url("Assets/grunge/star-anim.webp?v=2"), url("Assets/grunge/liquid-anim.webp?v=2");
   }
-  .idc[data-style="grunge"]::after { background-image: url("Assets/grunge/wire-diag-anim.webp"); }
-  .idc-wrap:has(> .idc[data-style="grunge"])::after { background-image: url("Assets/grunge/wire-anim.webp"); }
+  .idc[data-style="grunge"]::after { background-image: url("Assets/grunge/liquid2-anim.webp"); }
+  .idc-wrap:has(> .idc[data-style="grunge"])::after { background-image: url("Assets/grunge/wire-anim.webp?v=2"); }
 
-  /* блик по нику и по пластине звания */
-  .idc[data-style="grunge"] .idc-nick {
-    background-image:
-      linear-gradient(105deg, transparent 0 40%, #fff 40% 52%, transparent 52% 58%, #fff 58% 62%, transparent 62%),
-      linear-gradient(#fff2f3 0 38%, #c9bec2 38% 49%, #2e0610 49% 57%, #e0193a 57% 68%, #ff5a6e 68% 75%, #fff2f3 75%);
-    background-size: 35% 100%, 100% 100%;
-    background-repeat: no-repeat;
-    animation: grunge-nick 4.8s steps(48) infinite;
-  }
   .idc[data-style="grunge"] .idc-status {
     background-image:
-      linear-gradient(105deg, transparent 0 40%, rgba(255, 90, 110, .75) 40% 55%, transparent 55% 60%, rgba(255, 90, 110, .5) 60% 66%, transparent 66%),
+      linear-gradient(105deg, transparent 0 40%, rgba(255, 90, 110, .35) 40% 60%, transparent 60%),
       linear-gradient(#fff2f3 0 45%, #c9bec2 45% 70%, #8d7f85 70%);
     background-size: 35% 100%, 100% 100%;
     background-repeat: no-repeat;
-    animation: grunge-nick 4.8s steps(48) .5s infinite backwards;
+    animation: grunge-shine 9s steps(72) infinite;
   }
-
-  /* свет пробегает по шкале опыта */
-  .idc[data-style="grunge"] .idc-bar { position: relative; }
-  .idc[data-style="grunge"] .idc-bar::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent 0 30%, rgba(255, 242, 243, .55) 30% 60%, transparent 60% 75%, rgba(255, 242, 243, .3) 75% 90%, transparent 90%) no-repeat;
-    background-size: 12% 100%;
-    animation: grunge-glint 3.6s steps(36) infinite;
-  }
-
-  /* медальон уровня мягко светится */
-  .idc[data-style="grunge"] .idc-badge { animation: grunge-pulse 2.4s steps(8) infinite alternate; }
 }
 
-@keyframes grunge-nick {
+@keyframes grunge-shine {
   0% { background-position: -60% 0, 0 0; }
-  45%, 100% { background-position: 160% 0, 0 0; }
-}
-
-@keyframes grunge-glint {
-  0% { background-position: -20% 0; }
-  60%, 100% { background-position: 120% 0; }
-}
-
-@keyframes grunge-pulse {
-  from { filter: drop-shadow(0 0 0 rgba(224, 25, 58, 0)); }
-  to { filter: drop-shadow(0 0 9px #e0193a); }
+  30%, 100% { background-position: 160% 0, 0 0; }
 }
 
 /* MSB-Shop: аватар в кнопке аккаунта (шапка внутренних страниц) */
