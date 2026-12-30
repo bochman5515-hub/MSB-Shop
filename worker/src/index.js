@@ -129,7 +129,7 @@ async function notifyEmail(env, to, subject, html) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env.RESEND_FROM || "MS Builders <notifications@mail.ms-builders.site>", to: [to], subject, html })
+    body: JSON.stringify({ from: env.RESEND_FROM || "MS Builders <notifications@ms-builders.site>", to: [to], subject, html })
   });
   return response.ok;
 }
@@ -240,7 +240,7 @@ export default {
       const user = await getUser(request, env);
       if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
       const r = await serviceRequest(env, `msb_notification_preferences?user_id=eq.${encodeURIComponent(user.id)}&select=email_enabled,email_orders,email_order_status,email_messages,telegram_enabled,telegram_orders,telegram_order_status,telegram_messages,telegram_chat_id`, { method: "GET" });
-      if (!r.ok) return json(request, { error: "Could not load preferences", detail: (await r.text()).slice(0, 800) }, 500);
+      if (!r.ok) return json(request, { error: "Could not load preferences", detail: await r.text() }, 500);
       const rows = await r.json();
       return json(request, rows?.[0] || { email_enabled: true, email_orders: true, email_order_status: true, email_messages: true, telegram_enabled: false, telegram_orders: true, telegram_order_status: true, telegram_messages: true, telegram_chat_id: null });
     }
@@ -256,18 +256,14 @@ export default {
         method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
         body: JSON.stringify({ user_id: user.id, ...update })
       });
-      if (!r.ok) return json(request, { error: "Could not save preferences", detail: (await r.text()).slice(0, 800) }, 500);
+      if (!r.ok) return json(request, { error: "Could not save preferences", detail: await r.text() }, 500);
       return json(request, { saved: true });
     }
     if (request.method === "POST" && url.pathname === "/notifications/telegram-code") {
       const user = await getUser(request, env);
       if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
-      if (!env.TELEGRAM_BOT_USERNAME || !env.TELEGRAM_BOT_TOKEN) {
-        return json(request, {
-          error: "Telegram bot is not configured in this Worker deployment",
-          missing: [!env.TELEGRAM_BOT_USERNAME ? "TELEGRAM_BOT_USERNAME" : null, !env.TELEGRAM_BOT_TOKEN ? "TELEGRAM_BOT_TOKEN" : null].filter(Boolean)
-        }, 503);
-      }
+      const telegramBotUsername = String(env.TELEGRAM_BOT_USERNAME || "msbuilders_bot").replace(/^@/, "").trim();
+      if (!telegramBotUsername) return json(request, { error: "Telegram bot username is not configured" }, 503);
       const raw = crypto.getRandomValues(new Uint8Array(6));
       const code = "MSBN-" + [...raw].map(x => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
       const codeHash = await sha256Hex(code);
@@ -277,7 +273,7 @@ export default {
         body: JSON.stringify({ user_id: user.id, code_hash: codeHash, expires_at: expiresAt })
       });
       if (!r.ok) return json(request, { error: "Could not create Telegram link code" }, 500);
-      return json(request, { code, expires_at: expiresAt, url: `https://t.me/${env.TELEGRAM_BOT_USERNAME}?start=${code}` });
+      return json(request, { code, expires_at: expiresAt, url: `https://t.me/${telegramBotUsername}?start=${code}` });
     }
 
 
