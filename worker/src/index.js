@@ -140,12 +140,19 @@ async function notifyEmail(env, to, subject, html) {
   return { ok: true, id: payload.id || null };
 }
 async function notifyTelegram(env, chatId, text) {
-  if (!env.TELEGRAM_BOT_TOKEN || !chatId) return false;
+  if (!env.TELEGRAM_BOT_TOKEN) return { ok: false, error: "TELEGRAM_BOT_TOKEN is not configured" };
+  if (!chatId) return { ok: false, error: "Telegram chat ID is missing" };
   const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true })
   });
-  return response.ok;
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || payload.ok === false) {
+    const description = String(payload.description || payload.error || "request failed").slice(0, 400);
+    console.error("Telegram API error", response.status, description);
+    return { ok: false, error: `Telegram HTTP ${response.status}: ${description}` };
+  }
+  return { ok: true, id: payload.result?.message_id || null };
 }
 async function getAuthEmail(env, userId) {
   if (!env.SUPABASE_SERVICE_ROLE_KEY) return null;
@@ -185,62 +192,100 @@ async function handleTelegramUpdate(request, env) {
   return json(request, { ok: true });
 }
 async function dispatchNotifications(env) {
-  const response = await serviceRequest(env, "msb_notification_outbox?status=eq.pending&select=*&order=created_at.asc&limit=30", { method: "GET" });
-  if (!response.ok) return;
+  // Limit each scheduled invocation to four jobs to stay below Cloudflare's subrequest ceiling.
+  const response = await serviceRequest(env, "msb_notification_outbox?status=eq.pending&select=*&order=created_at.asc&limit=4", { method: "GET" });
+  if (!response.ok) {
+    console.error("Notification queue read failed", response.status, (await response.text()).slice(0, 500));
+    return;
+  }
   const jobs = await response.json();
   for (const job of jobs || []) {
     const claimed = await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.pending`, {
-      method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "processing", attempts: Number(job.attempts || 0) + 1 })
+      method: "PATCH", headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ status: "processing", attempts: Number(job.attempts || 0) + 1 })
     });
     if (!claimed.ok) {
       console.error("Notification claim failed", job.id, claimed.status, (await claimed.text()).slice(0, 500));
       continue;
     }
-    // A conditional UPDATE returns an empty array when another worker already claimed the job.
-    // Never send unless this invocation actually acquired the row.
     const claimedRows = await claimed.json().catch(() => []);
     if (!Array.isArray(claimedRows) || claimedRows.length === 0) continue;
+
+    const errors = [];
+    let attempted = false;
     try {
       const prefsResponse = await serviceRequest(env, `msb_notification_preferences?user_id=eq.${encodeURIComponent(job.user_id)}&select=*`, { method: "GET" });
-      const prefs = prefsResponse.ok ? (await prefsResponse.json())[0] : null;
+      if (!prefsResponse.ok) throw new Error(`Preferences HTTP ${prefsResponse.status}: ${(await prefsResponse.text()).slice(0, 300)}`);
+      const prefs = (await prefsResponse.json())[0];
       if (!prefs) throw new Error("Notification preferences not found");
+
       const type = job.event_type;
       const emailType = type === "new_order" ? prefs.email_orders : type === "order_status" ? prefs.email_order_status : prefs.email_messages;
       const telegramType = type === "new_order" ? prefs.telegram_orders : type === "order_status" ? prefs.telegram_order_status : prefs.telegram_messages;
       const title = String(job.title || "Уведомление MS Builders").slice(0, 180);
       const body = String(job.body || "").slice(0, 1500);
       const url = "https://ms-builders.site/" + (job.deep_link || "account.html");
-      let attempted = false;
+
       const markChannelSent = async column => {
         const result = await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.processing`, {
           method: "PATCH", headers: { Prefer: "return=minimal" },
           body: JSON.stringify({ [column]: new Date().toISOString() })
         });
-        if (!result.ok) throw new Error(`Could not record ${column} for notification ${job.id}`);
+        if (!result.ok) throw new Error(`Could not record ${column}: HTTP ${result.status} ${(await result.text()).slice(0, 250)}`);
       };
+
+      // Channels are independent: a failure in one does not prevent attempting the other.
       if (prefs.email_enabled && emailType && !job.email_sent_at) {
-        const email = await getAuthEmail(env, job.user_id);
-        if (!email) throw new Error("Could not resolve recipient email from Supabase Auth");
         attempted = true;
-        const safe = value => value.replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
-        const emailResult = await notifyEmail(env, email, title, `<div style="font-family:Arial,sans-serif;max-width:600px"><h2>${safe(title)}</h2><p>${safe(body)}</p><p><a href="${url}">Открыть MS Builders</a></p></div>`);
-        if (!emailResult.ok) throw new Error(emailResult.error || "Email delivery failed");
-        await markChannelSent("email_sent_at");
+        try {
+          const email = await getAuthEmail(env, job.user_id);
+          if (!email) throw new Error("Could not resolve recipient email from Supabase Auth");
+          const safe = value => value.replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+          const emailResult = await notifyEmail(env, email, title, `<div style="font-family:Arial,sans-serif;max-width:600px"><h2>${safe(title)}</h2><p>${safe(body)}</p><p><a href="${url}">Открыть MS Builders</a></p></div>`);
+          if (!emailResult.ok) throw new Error(emailResult.error || "Email delivery failed");
+          await markChannelSent("email_sent_at");
+        } catch (error) {
+          const message = String(error?.message || error).slice(0, 500);
+          errors.push(`email: ${message}`);
+          console.error("Notification email channel failed", job.id, message);
+        }
       }
+
       if (prefs.telegram_enabled && prefs.telegram_chat_id && telegramType && !job.telegram_sent_at) {
         attempted = true;
-        if (!(await notifyTelegram(env, prefs.telegram_chat_id, `${title}\\n\\n${body}\\n\\n${url}`))) throw new Error("Telegram delivery failed");
-        await markChannelSent("telegram_sent_at");
+        try {
+          const telegramResult = await notifyTelegram(env, prefs.telegram_chat_id, `${title}\n\n${body}\n\n${url}`);
+          if (!telegramResult.ok) throw new Error(telegramResult.error || "Telegram delivery failed");
+          await markChannelSent("telegram_sent_at");
+        } catch (error) {
+          const message = String(error?.message || error).slice(0, 500);
+          errors.push(`telegram: ${message}`);
+          console.error("Notification Telegram channel failed", job.id, message);
+        }
       }
+
+      if (errors.length) {
+        const attempts = Number(job.attempts || 0) + 1;
+        const update = await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.processing`, {
+          method: "PATCH", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ status: attempts >= 5 ? "failed" : "pending", last_error: errors.join(" | ").slice(0, 1000) })
+        });
+        if (!update.ok) console.error("Could not update failed notification", job.id, update.status, (await update.text()).slice(0, 300));
+        continue;
+      }
+
       const completed = await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.processing`, {
-        method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "sent", sent_at: new Date().toISOString(), last_error: attempted ? null : "No channels enabled" })
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ status: "sent", sent_at: new Date().toISOString(), last_error: attempted ? null : "No channels enabled" })
       });
-      if (!completed.ok) throw new Error(`Could not mark notification ${job.id} as sent: ${(await completed.text()).slice(0, 300)}`);
+      if (!completed.ok) console.error("Could not mark notification as sent", job.id, completed.status, (await completed.text()).slice(0, 300));
     } catch (error) {
       const attempts = Number(job.attempts || 0) + 1;
-      await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}`, {
+      const message = String(error?.message || error).slice(0, 1000);
+      console.error("Notification job failed", job.id, message);
+      await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.processing`, {
         method: "PATCH", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ status: attempts >= 5 ? "failed" : "pending", last_error: String(error?.message || error).slice(0, 500) })
+        body: JSON.stringify({ status: attempts >= 5 ? "failed" : "pending", last_error: message })
       });
     }
   }
