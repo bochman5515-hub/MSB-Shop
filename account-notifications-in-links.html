@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050403">
+<title>Профиль — MS Builders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Pixelify+Sans:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Lilita+One&family=Oxanium:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="msb-base.css?v=id18">
+  <link rel="stylesheet" href="msb-account.css?v=align1">
+</head>
+<body><header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html#home"><span class="brand-symbol">M</span><span>Msbuilders</span></a>
+    <nav class="navigation" id="navigation" aria-label="Главная навигация">
+      <a href="index.html#home" class="nav-link" data-page="home">Главная</a>
+      <a href="index.html#builders" class="nav-link" data-page="builders">Строители</a>
+      <a href="index.html#shop" class="nav-link" data-page="shop">Магазин</a>
+      <a href="tops.html" class="nav-link" data-page="tops">Топы</a>
+      <a href="index.html#server" class="nav-link" data-page="server">Сервер</a>
+      <a href="chat.html" class="nav-link" data-page="chats">Чаты</a>
+      <a href="index.html#about" class="nav-link" data-page="about">О нас</a>
+    </nav>
+    <div class="header-actions"><a class="button yellow account-button" href="auth.html"><span class="header-avatar" id="headerAvatar" hidden>MS</span><span id="headerAccountName">Войти</span></a><button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Открыть меню"><span></span><span></span><span></span></button></div>
+  </div>
+</header>
+<main class="wrap">
+<section class="account-page">
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<div id="loading" class="sub">Загружаем профиль…</div>
+<div id="app" hidden>
+<div class="account-shell">
+  <aside class="account-sidebar">
+    <section class="sidebar-user-card" aria-label="Участник MS Builders">
+      <div class="sidebar-user"><div class="avatar" id="avatarPreview">MS</div><div class="sidebar-user-copy"><strong id="sidebarName">Игрок</strong><span id="sidebarRole">Участник MS Builders</span><small id="sidebarMinecraft">Minecraft не привязан</small></div></div>
+      <div id="roleBadges" class="role-badges" aria-label="Роли участника"><span class="role-chip">Участник</span></div>
+    </section>
+    <nav class="account-nav" aria-label="Разделы профиля">
+      <button type="button" class="account-nav-btn active" data-panel="settingsPanel">Профиль</button>
+      <button type="button" class="account-nav-btn" data-panel="ordersPanel" id="ordersNav">Мои заказы</button>
+      <button type="button" class="account-nav-btn" data-panel="playersPanel" id="playersNav">Поиск игроков</button>
+      <a class="account-nav-btn chat-nav-btn" href="chat.html">Чаты</a>
+    </nav>
+    <div class="sidebar-bottom"><div id="email" class="email"></div><div id="joined" class="joined"></div><button class="btn logout-btn" id="logout" type="button">Выйти из аккаунта</button></div>
+  </aside>
+  <div class="account-main">
+    <div id="profilePreview">
+    <h1 class="id-card-heading">ПРЕДПРОСМОТР ПРОФИЛЯ</h1>
+    <div class="idc-wrap" id="accountIdCard">
+      <article class="idc" aria-label="ID-карточка MS Builders">
+        <div class="idc-skin" id="idcSkinFrame"><div class="idc-skin-view" id="idcSkinView"><div class="idc-skin-flat" id="idcSkinFlat">MS</div><span class="idc-skin-hint" aria-hidden="true">Тяните или крутите колесо</span></div></div>
+        <div class="idc-body">
+          <div class="idc-top"><h2 class="idc-nick" id="idcNick">Игрок</h2><span class="idc-status" id="idcRank">УЧАСТНИК MSB</span></div>
+          <div class="idc-socials" id="idcSocials"></div>
+          <div class="idc-about-row"><p class="idc-about empty" id="idcAbout">Игрок пока ничего не рассказал о себе.</p><div class="idc-badge" title="Уровень профиля"><span>УР.</span><strong id="idcLevel">1</strong></div></div>
+          <div class="idc-xp"><div class="idc-xp-head"><span class="idc-label">УРОВЕНЬ ПРОФИЛЯ</span><span class="idc-xp-num" id="idcXpNum">LVL 1</span></div><div class="idc-bar" id="idcBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><p class="idc-xp-next" id="idcXpNext"></p></div>
+          <div class="idc-bottom"><div class="idc-code"><div id="idcBarcode" aria-hidden="true"></div><span class="idc-code-num" id="idcCodeNum">MSB · PLAYER CARD</span></div></div>
+        </div>
+      </article>
+    </div>
+    </div>
+    <section class="account-panel" id="ordersPanel">
+      <div class="panel-heading"><span>ORDERS / WORKFLOW</span><h2>Заказы и проекты</h2><p>Оформление заказов, согласование стоимости, этапы строительства и передача готовых файлов.</p></div>
+      <div class="order-toolbar"><button class="btn primary" id="showOrderForm" type="button">+ Новый заказ</button><button class="btn" id="refreshOrders" type="button">Обновить</button></div>
+      <form id="msbOrderForm" class="order-form" hidden>
+        <h3>Новый заказ</h3>
+        <div class="field"><label for="orderMode">Способ заказа</label><select id="orderMode" name="mode"><option value="direct">У конкретного билдера</option><option value="studio">В студию MS Builders</option></select></div>
+        <div class="field" id="orderBuilderField"><label for="orderBuilder">Билдер</label><select id="orderBuilder" name="builder_id" required><option value="">Загрузка списка…</option></select></div>
+        <div class="grid-2"><div class="field"><label for="orderTitle">Название проекта</label><input id="orderTitle" name="title" maxlength="100" placeholder="Например, лобби средневекового города" required></div><div class="field"><label for="orderType">Тип постройки</label><select id="orderType" name="build_type"><option>Лобби</option><option>Спавн</option><option>Данж</option><option>Терраформинг</option><option>Карта</option><option>Модели и декор</option><option>Другое</option></select></div></div>
+        <div class="grid-2"><div class="field"><label for="orderWidth">Ширина, блоков</label><input id="orderWidth" name="width" type="number" min="1" max="100000" placeholder="Необязательно"></div><div class="field"><label for="orderLength">Длина, блоков</label><input id="orderLength" name="length" type="number" min="1" max="100000" placeholder="Необязательно"></div></div>
+        <div class="grid-2"><div class="field"><label for="orderBudgetMin">Бюджет от, ₽</label><input id="orderBudgetMin" name="budget_min" type="number" min="500" step="1" value="5000" required></div><div class="field"><label for="orderBudgetMax">Бюджет до, ₽</label><input id="orderBudgetMax" name="budget_max" type="number" min="500" step="1" value="5000" required></div></div>
+        <div class="order-fee-preview" id="orderFeePreview">Расчёт вознаграждения билдера появится здесь.</div>
+        <div class="field"><label for="orderDuration">Желаемый срок выполнения</label><select id="orderDuration" name="duration"><option value="7">7 дней</option><option value="14" selected>14 дней</option><option value="21">21 день</option><option value="30">30 дней</option><option value="45">45 дней</option><option value="60">60 дней</option><option value="90">90 дней</option><option value="180">180 дней</option></select></div>
+        <div class="field"><label for="orderDescription">Техническое задание</label><textarea id="orderDescription" name="description" minlength="10" maxlength="5000" required placeholder="Опишите стиль, размеры, детали, требования к версии Minecraft и результату…"></textarea></div>
+        <div class="field"><label for="orderReferences">Референсы и ссылки</label><textarea id="orderReferences" name="references" maxlength="3000" placeholder="Ссылки на изображения, видео, примеры построек"></textarea></div>
+        <div class="row"><button class="btn primary" id="submitMsbOrder" type="submit">Создать заявку</button><button class="btn" id="cancelOrderForm" type="button">Отмена</button></div>
+        <p class="hint">Оплата пока не подключена. После согласования стоимости заказчик сможет оплатить заказ отдельно, а сотрудник подтвердит поступление оплаты в системе.</p>
+      </form>
+      <section class="order-board" id="studioOrderBoard" hidden><div class="order-board-heading"><div><h3>Заказы студии</h3><p class="hint">Заявки доступны билдерам с соответствующей ролью. Первый, кто возьмёт заказ, закрепит его за собой.</p></div><span class="order-board-count" id="studioOrderCount">0</span></div><div id="studioOrderList" class="order-list"></div></section>
+      <section class="order-list-section"><h3>Мои заказы</h3><div id="myOrderList" class="order-list"><div class="orders-empty"><strong>Загрузка заказов…</strong></div></div></section>
+    </section>
+    <section class="account-panel active" id="settingsPanel">
+      <div class="panel-heading"><span>ACCOUNT / SETTINGS</span><h2>Настройки профиля</h2><p>Изменение публичного имени, адреса страницы и описания.</p></div>
+      <div class="profile-identity"><div><div class="hint">Email виден только вам и не публикуется в профиле.</div></div></div>
+      <form id="profileForm"><div class="profile-settings">
+        <div class="settings-tabs" role="tablist" aria-label="Настройки профиля">
+          <button type="button" class="settings-tab active" role="tab" aria-selected="true" data-settings-tab="links">Ссылки</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="styles">Стили</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="portfolio">Портфолио</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="info">Информация</button>
+        </div>
+        <section class="settings-pane" data-pane="links" role="tabpanel">
+        <div class="field profile-links-field">
+          <label>Социальные сети</label>
+          <div class="hint">Укажите ссылки — они появятся кнопками на ID-карточке и публичной странице. Можно вставлять полный адрес или короткий ник.</div>
+          <div class="profile-link-grid">
+            <label class="field"><span>Telegram</span><input id="linkTelegram" maxlength="200" placeholder="@ник или t.me/ник"></label>
+            <label class="field"><span>Discord</span><input id="linkDiscord" maxlength="200" placeholder="discord.gg/приглашение"></label>
+            <label class="field"><span>YouTube</span><input id="linkYoutube" maxlength="200" placeholder="@канал или youtube.com/..."></label>
+            <label class="field"><span>Patreon</span><input id="linkPatreon" maxlength="200" placeholder="patreon.com/ник"></label>
+            <label class="field"><span>Boosty</span><input id="linkBoosty" maxlength="200" placeholder="boosty.to/ник"></label>
+          </div>
+        </div>
+        <div class="field profile-links-field">
+          <label>Свои ссылки</label>
+          <div class="hint">Можно добавить до 3 дополнительных ссылок на сайт, портфолио, магазин или другие ресурсы.</div>
+          <div class="profile-link-grid custom-profile-links">
+            <label class="field"><span>Название ссылки 1</span><input id="customLink1Label" maxlength="24" placeholder="Например, Мой сайт"></label>
+            <label class="field"><span>Адрес ссылки 1</span><input id="customLink1Url" maxlength="300" placeholder="https://example.com"></label>
+            <label class="field"><span>Название ссылки 2</span><input id="customLink2Label" maxlength="24" placeholder="Например, Портфолио"></label>
+            <label class="field"><span>Адрес ссылки 2</span><input id="customLink2Url" maxlength="300" placeholder="https://..."></label>
+            <label class="field"><span>Название ссылки 3</span><input id="customLink3Label" maxlength="24" placeholder="Например, Магазин"></label>
+            <label class="field"><span>Адрес ссылки 3</span><input id="customLink3Url" maxlength="300" placeholder="https://..."></label>
+          </div>
+        </div>
+        <div class="field"><label for="bio">О себе</label><textarea id="bio" maxlength="300" placeholder="Коротко расскажите о себе…"></textarea><div class="hint">До 300 символов.</div></div>
+        <div class="field"><label for="skinFile">Скин игрока</label>
+          <div class="skin-row"><label class="btn primary" for="skinFile">Загрузить скин (PNG)</label><input id="skinFile" type="file" accept="image/png" hidden><button class="btn" id="skinRemove" type="button" hidden>Убрать свой скин</button></div>
+          <div class="hint" id="skinHint"></div></div>
+      <section class="profile-share-box notification-settings" id="notificationSettings">
+        <div class="panel-heading"><span>NOTIFICATIONS</span><h2>Уведомления</h2><p>Получайте сообщения о заказах и новых сообщениях, даже когда сайт закрыт.</p></div>
+        <div class="notification-channel">
+          <div><h3>Email</h3><p class="hint">Отправка на адрес, указанный при регистрации: <strong id="notificationEmail">загрузка…</strong></p></div>
+          <label><input type="checkbox" id="notifyEmailEnabled" checked> Включить email</label>
+          <div class="notification-options">
+            <label><input type="checkbox" id="notifyEmailOrders" checked> Новые заказы</label>
+            <label><input type="checkbox" id="notifyEmailStatus" checked> Изменения статуса заказа</label>
+            <label><input type="checkbox" id="notifyEmailMessages" checked> Новые сообщения</label>
+          </div>
+        </div>
+        <div class="notification-channel">
+          <div><h3>Telegram</h3><p class="hint" id="telegramConnectionState">Telegram не привязан.</p></div>
+          <button class="btn primary" id="connectTelegram" type="button">Привязать Telegram</button>
+          <div class="notification-options">
+            <label><input type="checkbox" id="notifyTelegramEnabled"> Включить Telegram</label>
+            <label><input type="checkbox" id="notifyTelegramOrders" checked> Новые заказы</label>
+            <label><input type="checkbox" id="notifyTelegramStatus" checked> Изменения статуса заказа</label>
+            <label><input type="checkbox" id="notifyTelegramMessages" checked> Новые сообщения</label>
+          </div>
+          <p class="hint" id="telegramLinkHint">После нажатия откроется бот MS Builders Notifications. Нажмите Start, чтобы завершить привязку.</p>
+        </div>
+        <div class="actions"><button class="btn primary" id="saveNotificationSettings" type="button">Сохранить настройки уведомлений</button><span class="hint" id="notificationSaveState" role="status"></span></div>
+      </section>
+        </section>
+        <section class="settings-pane" data-pane="styles" role="tabpanel" hidden>
+          <div class="styles-head"><div><h3 class="section-title">Стиль ID-карточки</h3><p class="hint">Стили открываются за достижения на аккаунте. Выбранный стиль сохраняется сразу и виден на вашей публичной странице.</p></div><button type="button" class="btn styles-reset" id="styleReset">Базовый вид</button></div>
+          <p class="styles-off" id="stylesOff" hidden>Стили временно недоступны: администратору нужно выполнить profile-styles-skin-setup.sql в Supabase.</p>
+          <div class="styles-grid" id="stylesGrid" role="radiogroup" aria-label="Стиль карточки"></div>
+        </section>
+        <section class="settings-pane" data-pane="portfolio" role="tabpanel" hidden>
+          <div class="builder-status-card" id="builderStatusCard" hidden><div><b>Статус для заказчиков</b><p class="hint">Укажите, готовы ли вы сейчас принимать новые проекты.</p></div><select id="builderStatus"><option value="available">Свободен</option><option value="busy">Занят</option></select><button class="btn primary" id="saveBuilderStatus" type="button">Сохранить статус</button></div>
+          <div class="gallery-editor" id="worksEditor" hidden>
+          <h3 class="section-title">Мои работы</h3>
+          <p class="hint">До 6 отдельных работ билдера. Фото сохраняются сразу.</p>
+          <label class="portfolio-drop" id="worksDrop"><input type="file" id="worksFiles" accept="image/png,image/jpeg,image/webp" multiple hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><strong id="worksDropText">Перетащите фото сюда или нажмите, чтобы выбрать</strong><span class="hint">JPG, PNG или WebP · до 6 фото · сжимаются автоматически</span></label>
+          <div class="portfolio-edit-head"><span class="field-label">Мои работы: фотографии</span><span class="badge yellow portfolio-count" id="worksCount">0 / 6</span></div>
+          <div class="portfolio-edit-grid" id="worksEditGrid"></div>
+          <p class="styles-off" id="worksOff" hidden>Галерея работ недоступна: администратору нужно выполнить builder-work-gallery-setup.sql в Supabase.</p>
+          </div>
+          <div class="gallery-editor">
+          <h3 class="section-title">Постройки гордости</h3>
+          <p class="hint">Три постройки, которыми вы гордитесь. Фото сохраняются сразу и видны в каталоге строителей.</p>
+          <label class="portfolio-drop" id="portfolioDrop"><input type="file" id="portfolioFiles" accept="image/png,image/jpeg,image/webp" multiple hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><strong id="portfolioDropText">Перетащите фото сюда или нажмите, чтобы выбрать</strong><span class="hint">JPG, PNG или WebP · до 3 фото · сжимаются автоматически</span></label>
+          <div class="portfolio-edit-head"><span class="field-label">Постройки гордости: фотографии</span><span class="badge yellow portfolio-count" id="portfolioCount">0 / 3</span></div>
+          <div class="portfolio-edit-grid" id="portfolioEditGrid"></div>
+          </div>
+        </section>
+        <section class="settings-pane" data-pane="info" role="tabpanel" hidden>
+          <div class="minecraft-link"><label>Привязка Minecraft</label><div id="minecraftStatus" class="link-status">Проверяем привязку…</div><div class="hint">Для подтверждения получите одноразовый код и введите на сервере: <code>/link MSB-XXXXX</code>. Код действует 5 минут.</div><div id="minecraftCodeBox" class="code-box" hidden><div class="code-label">Ваш код привязки</div><div id="minecraftCode" class="link-code"></div><div id="minecraftCommand" class="hint"></div><div class="actions"><button class="btn" type="button" id="copyMinecraftCommand">Копировать команду</button></div><div id="minecraftCountdown" class="hint"></div></div><button class="btn primary" type="button" id="requestMinecraftCode">Получить код привязки</button></div>
+          <section class="minecraft-stats" id="minecraftStats" hidden><h2 class="section-title">Статистика Minecraft</h2><div class="stats-grid"><div class="stat-card"><span>PlayerPoints</span><strong id="statPoints">—</strong><small>Основная валюта сервера</small></div><div class="stat-card"><span>Баланс Vault</span><strong id="statVault">—</strong><small>Экономика сервера</small></div><div class="stat-card"><span>Время на сервере</span><strong id="statPlaytime">—</strong><small id="statPlaytimeNote">—</small></div><div class="stat-card"><span>Достижения</span><strong id="statAdvancements">—</strong><small id="statAdvancementsNote">—</small></div></div><div class="stats-progress"><div><span>Прогресс достижений</span><b id="statProgress">—</b></div><div class="stats-track"><i id="statProgressBar"></i></div></div><div class="hint" id="statsUpdated"></div></section>
+          <section class="xp-stats" id="builderXpSection" hidden><h2 class="section-title">Опыт сообщества</h2><div class="stats-grid"><div class="stat-card"><span>Уровень</span><strong id="builderXpLevel">—</strong><small id="builderXpRank">Ранг Discord</small></div><div class="stat-card"><span>Постоянный опыт</span><strong id="builderXpTotal">—</strong><small>XP</small></div><div class="stat-card"><span>До следующего уровня</span><strong id="builderXpRemaining">—</strong><small>Опыт до повышения</small></div><div class="stat-card"><span>Недельный опыт</span><strong id="builderXpWeekly">—</strong><small id="builderXpPlace">Место в рейтинге: —</small></div></div><div class="stats-progress"><div><span id="builderXpProgressLabel">Прогресс уровня</span><b id="builderXpProgressText">—</b></div><div class="stats-track"><i id="builderXpProgressBar"></i></div></div><div class="hint" id="builderXpStatus">Загрузка опыта…</div></section>
+          <section class="build-gallery" id="prideSection"><h2 class="section-title">Постройки гордости</h2><p class="hint">Три постройки, которыми вы гордитесь. Фотографии загружаются на вкладке «Портфолио».</p><div class="build-slots" id="prideShowcase"></div></section>
+          <div class="grid">
+          <div class="field"><label for="displayName">Отображаемое имя</label><input id="displayName" maxlength="40" required placeholder="Например, Builder"></div>
+          <div class="field"><label for="username">Адрес профиля</label><input id="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="например, builder_01"><div class="hint">3–20 символов: латинские буквы, цифры и _ . Должно быть уникальным.</div></div>
+          <div class="field"><label for="avatarFile">Аватар профиля</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG или WEBP. Изображение автоматически сжимается до 0,5 МБ.</div></div>
+          </div>
+        </section>
+      <div class="actions" id="settingsActions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
+
+      <section class="profile-share-box">
+        <div class="panel-heading"><span>PUBLIC PROFILE</span><h2>Публичная страница</h2><p>Поделитесь ссылкой, чтобы другие участники могли открыть ваш профиль.</p></div>
+        <div class="profile-share-row"><input id="profileShareUrl" type="text" readonly aria-label="Ссылка на публичный профиль"><button class="btn primary" id="copyProfileShare" type="button">Копировать ссылку</button><a class="btn" id="openProfileShare" href="player.html" target="_blank" rel="noopener">Открыть профиль</a></div>
+        <div class="hint" id="profileShareHint">Для постоянной ссылки задайте уникальный адрес профиля в настройках выше.</div>
+      </section>
+    </section>
+    <section class="account-panel" id="playersPanel">
+      <div class="panel-heading"><span>COMMUNITY / PLAYERS</span><h2>Поиск игроков</h2><p>Находите участников MS Builders, открывайте их профили и добавляйте интересных игроков в избранное.</p></div>
+      <div class="player-directory-search"><input id="playerSearchInput" type="search" maxlength="40" placeholder="Ник, имя или Minecraft-ник" autocomplete="off"><button class="btn primary" id="playerSearchButton" type="button">Найти</button></div>
+      <div class="player-directory-columns">
+        <section class="player-directory-section"><h3>Участники</h3><div class="player-directory-list" id="playerSearchResults"><p class="hint">Загрузка участников…</p></div></section>
+        <section class="player-directory-section"><h3>Избранное</h3><p class="hint">Добавленные участники появятся здесь. Звёздочка показывает количество подписчиков профиля.</p><div class="player-directory-list" id="playerFavoritesList"><p class="hint">Загрузка избранного…</p></div></section>
+      </div>
+    </section>
+  </div>
+</div>
+</div></section></section>
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html#home"><span class="brand-symbol">M</span>Msbuilders</a>
+        <p class="footer-description">Строим миры, в которые хочется возвращаться.</p>
+      </div>
+      <div>
+        <h3>Платформа</h3>
+        <a href="index.html#builders">Строители</a>
+        <a href="index.html#shop">Магазин</a>
+        <a href="tops.html">Топы</a>
+        <a href="index.html#about">О студии</a>
+      </div>
+      <div>
+        <h3>Игрокам</h3>
+        <a href="index.html#server">Сервер</a>
+        <a href="chat.html">Центр связи</a>
+        <a href="account.html">Личный кабинет</a>
+      </div>
+      <div>
+        <h3>IP сервера</h3>
+        <p class="mono">play.msbuilders.name</p>
+        <button class="button yellow small" type="button" data-copy-ip="play.msbuilders.name">Скопировать IP</button>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span class="footer-year"></span> Msbuilders</span>
+      <span>Не является официальным продуктом Mojang или Microsoft.</span>
+      <span class="mono">MSB / V.2.0</span>
+    </div>
+  </div>
+</footer>
+<script src="msb-header.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="msb-skin.js?v=wine2"></script><script src="supabase-config.js"></script><script src="msb-files.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id), notice=$("notice"), loading=$("loading"), app=$("app");
+let noticeTimer;function message(s,type="success"){notice.textContent=s;notice.className="notice show "+type;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice.className="notice"},type==="error"?10000:5000)}
+if(!window.MSB_SUPABASE?.url||!window.MSB_SUPABASE?.anonKey||!window.supabase?.createClient){loading.hidden=true;message("Не удалось подключить Supabase. Проверьте supabase-config.js и загрузку библиотеки.","error");return}
+const db=window.supabase.createClient(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);
+
+window.msbSupabase=db;
+let linkedMinecraftNick="";
+let orderRoleSet=new Set();
+
+const PROFILE_SOCIALS = [
+  {key:"telegram",label:"TELEGRAM",color:"#2aabee",hosts:["t.me","telegram.me"],base:"https://t.me/"},
+  {key:"discord",label:"DISCORD",color:"#5865f2",hosts:["discord.gg","discord.com","discordapp.com"],base:"https://discord.gg/"},
+  {key:"youtube",label:"YOUTUBE",color:"#e52d27",hosts:["youtube.com","youtu.be"],base:"https://www.youtube.com/@"},
+  {key:"patreon",label:"PATREON",color:"#ff424d",hosts:["patreon.com"],base:"https://www.patreon.com/"},
+  {key:"boosty",label:"BOOSTY",color:"#f15f2c",hosts:["boosty.to"],base:"https://boosty.to/"}
+];
+function normalizeProfileSocial(item, raw) {
+  let value=String(raw??"").trim();
+  if(!value) return "";
+  if(value.length>200) return null;
+  if(/^@?[A-Za-z0-9_-]{2,64}$/.test(value)) return item.base+value.replace(/^@/,"");
+  if(!/^https?:\/\//i.test(value)) value="https://"+value;
+  try {
+    const url=new URL(value), host=url.hostname.toLowerCase().replace(/^www\./,"");
+    if(!["http:","https:"].includes(url.protocol) || url.username || url.password) return null;
+    if(!item.hosts.some(allowed=>host===allowed||host.endsWith("."+allowed))) return null;
+    url.protocol="https:";
+    return url.href;
+  } catch { return null; }
+}
+function normalizeCustomProfileUrl(raw) {
+  let value=String(raw??"").trim();
+  if(!value) return "";
+  if(value.length>300) return null;
+  if(!/^https?:\/\//i.test(value)) value="https://"+value;
+  try {
+    const url=new URL(value);
+    if(!["http:","https:"].includes(url.protocol)||url.username||url.password||!url.hostname.includes(".")) return null;
+    url.protocol="https:";
+    return url.href;
+  } catch { return null; }
+}
+function readProfileLinksForm() {
+  const result={};
+  for(const item of PROFILE_SOCIALS) {
+    const value=normalizeProfileSocial(item,$("link"+item.key[0].toUpperCase()+item.key.slice(1)).value);
+    if(value===null) return {error:"Проверьте ссылку "+item.label+": адрес не распознан."};
+    result[item.key]=value;
+  }
+  const custom=[];
+  for(let i=1;i<=3;i++) {
+    const label=$("customLink"+i+"Label").value.trim();
+    const raw=$("customLink"+i+"Url").value.trim();
+    if(!label&&!raw) continue;
+    if(!label||!raw) return {error:"Для дополнительной ссылки "+i+" заполните и название, и адрес."};
+    const url=normalizeCustomProfileUrl(raw);
+    if(!url) return {error:"Проверьте адрес дополнительной ссылки "+i+". Нужен корректный URL."};
+    custom.push({label:label.slice(0,24),url});
+  }
+  result.custom=custom;
+  return {data:result};
+}
+function fillProfileLinksForm(links) {
+  const source=links&&typeof links==="object"?links:{};
+  for(const item of PROFILE_SOCIALS) {
+    const input=$("link"+item.key[0].toUpperCase()+item.key.slice(1));
+    if(input) input.value=String(source[item.key]||"");
+  }
+  const custom=Array.isArray(source.custom)?source.custom:[];
+  for(let i=1;i<=3;i++) {
+    const item=custom[i-1]||{};
+    $("customLink"+i+"Label").value=String(item.label||"");
+    $("customLink"+i+"Url").value=String(item.url||"");
+  }
+}
+function renderIdCardLinks(links) {
+  const host=$("idcSocials"); if(!host) return;
+  host.replaceChildren();
+  const entries=[];
+  for(const item of PROFILE_SOCIALS) {
+    const href=normalizeProfileSocial(item,links?.[item.key]);
+    if(href) entries.push({key:item.key,label:item.label,url:href,color:item.color});
+  }
+  (Array.isArray(links?.custom)?links.custom:[]).slice(0,3).forEach(item=>{
+    const href=normalizeCustomProfileUrl(item?.url);
+    const label=String(item?.label||"").trim().slice(0,24);
+    if(href&&label) entries.push({key:"custom",label,url:href,color:"#8f6a2e"});
+  });
+  if(!entries.length) {
+    const empty=document.createElement("span");empty.className="idc-nolinks";empty.textContent="Социальные сети не указаны";host.appendChild(empty);return;
+  }
+  entries.forEach(item=>{
+    const link=document.createElement("a");
+    link.className="idc-social"+(item.key==="custom"?" custom-social":"");
+    link.setAttribute("aria-label",item.label);
+    link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
+    link.style.setProperty("--brand",item.color);
+    if(window.MSBSkin?.socialIcon)link.appendChild(MSBSkin.socialIcon(item.key));
+    const label=document.createElement("span");label.textContent=item.label;link.appendChild(label);
+    host.appendChild(link);
+  });
+}
+function renderCardLevel(){
+  const level=Math.max(1,Number(profile?.profile_level)||1);
+  $("idcLevel").textContent=String(level);
+  $("idcXpNum").textContent="LVL "+level;
+  $("idcXpNext").textContent=profile?.created_at?"В MS Builders с "+new Date(profile.created_at).toLocaleDateString("ru-RU"):"";
+  $("idcBar").innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<Math.min(20,level)?"on":""}"></i>`).join("");
+  $("idcBar").setAttribute("aria-valuenow",String(Math.min(100,level*5)));
+}
+function updateIdCard(){
+  renderCardLevel();
+  const name=$("displayName").value.trim()||"Игрок";
+  const nick=$("username").value.trim();
+  const bio=$("bio").value.trim();
+  $("idcNick").textContent=linkedMinecraftNick||name;
+  if($("sidebarName")) $("sidebarName").textContent=linkedMinecraftNick||name;
+  $("idcAbout").textContent=bio||"Участник MS Builders. Информация о себе пока не добавлена.";
+  $("idcAbout").classList.toggle("empty",!bio);
+  const linkDraft=readProfileLinksForm();
+  renderIdCardLinks(linkDraft.data||profile?.profile_links||{});
+  const codeKey=nick||user.id.slice(0,8);
+  const issued=profile?.created_at?new Date(profile.created_at).toLocaleDateString("ru-RU"):"";
+  $("idcCodeNum").textContent=(window.MSBSkin?MSBSkin.cardNumber(codeKey):"MSB · "+codeKey.toUpperCase())+(issued?" · "+issued:"");
+  $("idcBarcode").innerHTML=window.MSBSkin?MSBSkin.barcode(codeKey):"";
+}
+
+const {data:sessionData,error:sessionError}=await db.auth.getSession();
+if(sessionError||!sessionData.session){location.replace("auth.html");return}
+const user=sessionData.session.user;
+
+let currentProfileUrl="";
+function buildPublicProfileUrl(data=profile){
+  const base=new URL("player.html",location.href);
+  if(data?.username) base.searchParams.set("username",data.username);
+  else base.searchParams.set("id",user.id);
+  return base.href;
+}
+function refreshProfileShare(data=profile){
+  if(!data)return;
+  currentProfileUrl=buildPublicProfileUrl(data);
+  const field=$("profileShareUrl"),open=$("openProfileShare"),hint=$("profileShareHint");
+  if(field)field.value=currentProfileUrl;
+  if(open)open.href=currentProfileUrl;
+  if(hint)hint.textContent=data.username
+    ?"Профиль доступен по постоянной ссылке. Вы можете отправить её другим участникам."
+    :"Задайте уникальный адрес профиля в настройках, чтобы ссылка была удобнее.";
+}
+$("copyProfileShare")?.addEventListener("click",async()=>{
+  if(!currentProfileUrl){message("Сначала загрузите профиль.","error");return}
+  try{await navigator.clipboard.writeText(currentProfileUrl);message("Ссылка на профиль скопирована.","success")}
+  catch{const field=$("profileShareUrl");field?.select();message("Выделите ссылку и скопируйте её вручную.","error")}
+});
+
+$("email").textContent=user.email||"Email не указан";
+let isBuilder=false;
+function openAccountPanel(target){
+  const button=[...document.querySelectorAll(".account-nav-btn")].find(item=>item.dataset.panel===target);
+  if(!button)return;
+  document.querySelectorAll(".account-nav-btn").forEach(item=>item.classList.toggle("active",item===button));
+  document.querySelectorAll(".account-panel").forEach(panel=>panel.classList.toggle("active",panel.id===target));
+  $("profilePreview").hidden=target!=="settingsPanel";
+}
+const ACCOUNT_PANEL_HASH={settings:"settingsPanel",orders:"ordersPanel",builder:"settingsPanel",players:"playersPanel",player:"settingsPanel"};
+// Старые ссылки #player и #builder ведут на соответствующие вкладки настроек.
+const ACCOUNT_TAB_HASH={player:"info",builder:"portfolio"};
+function applyAccountHash(){
+  const hash=location.hash.replace(/^#/,"");
+  if(ACCOUNT_PANEL_HASH[hash])openAccountPanel(ACCOUNT_PANEL_HASH[hash]);
+  if(ACCOUNT_TAB_HASH[hash])openSettingsTab(ACCOUNT_TAB_HASH[hash]);
+}
+document.querySelectorAll(".account-nav-btn").forEach(button=>{
+  button.addEventListener("click",()=>openAccountPanel(button.dataset.panel));
+});
+window.addEventListener("hashchange",applyAccountHash);
+
+const playerSearchResults=$("playerSearchResults"), playerFavoritesList=$("playerFavoritesList");
+let directoryFavorites=new Set(), directoryTimer=null, directoryBusy=false;
+function safeText(value){return String(value??"").trim()}
+function makeDirectoryItem(item,isFavorite){
+  const row=document.createElement("div");row.className="player-directory-item";
+  const avatarBox=document.createElement("div");avatarBox.className="player-directory-avatar";
+  if(item.avatar_path&&window.MSBFiles?.url){
+    const img=document.createElement("img");img.src=window.MSBFiles.url(item.avatar_path);img.alt="";avatarBox.appendChild(img);
+  }else avatarBox.textContent=(safeText(item.minecraft_username||item.display_name||item.username||"MS").slice(0,2)).toUpperCase();
+  const info=document.createElement("div");info.className="player-directory-info";
+  const link=document.createElement("a");
+  link.href=buildPublicProfileUrl({username:item.username,id:item.id});
+  link.textContent=item.minecraft_username||item.display_name||item.username||"Игрок";
+  const sub=document.createElement("small");
+  sub.textContent=`Уровень ${Number(item.profile_level)||1} · ${item.username?"@"+item.username:"Участник MS Builders"}`;
+  info.append(link,sub);
+  const followers=document.createElement("span");followers.className="player-directory-followers";
+  followers.textContent=`★ ${Number(item.follower_count)||0}`;
+  const star=document.createElement("button");star.type="button";star.className="player-directory-star"+(isFavorite?" active":"");
+  star.textContent=isFavorite?"★":"☆";star.title=isFavorite?"Убрать из избранного":"Добавить в избранное";
+  star.setAttribute("aria-label",star.title);
+  star.addEventListener("click",()=>togglePlayerFavorite(item.id));
+  row.append(avatarBox,info,followers,star);
+  return row;
+}
+function showDirectoryEmpty(host,text){
+  host.replaceChildren();const p=document.createElement("div");p.className="player-directory-empty";p.textContent=text;host.appendChild(p);
+}
+async function refreshDirectoryFavorites(){
+  const {data,error}=await db.from("profile_favorites").select("profile_id").eq("follower_id",user.id);
+  if(error)throw error;
+  directoryFavorites=new Set((data||[]).map(x=>x.profile_id));
+}
+async function loadPlayerDirectory(term=""){
+  if(directoryBusy)return;directoryBusy=true;
+  if(playerSearchResults)playerSearchResults.innerHTML='<p class="hint">Поиск участников…</p>';
+  try{
+    await refreshDirectoryFavorites();
+    let query=db.from("public_profile_directory").select("id,username,display_name,minecraft_username,avatar_path,profile_level,follower_count,created_at").order("created_at",{ascending:false}).limit(30);
+    const q=safeText(term).replace(/[(),%_*]/g," ").replace(/\s+/g," ").trim().slice(0,40);
+    if(q)query=query.or(`username.ilike.%${q}%,display_name.ilike.%${q}%,minecraft_username.ilike.%${q}%`);
+    const {data,error}=await query;if(error)throw error;
+    const items=(data||[]).filter(x=>x.id!==user.id);
+    if(!items.length)showDirectoryEmpty(playerSearchResults,q?"Ничего не найдено. Попробуйте другой запрос.":"Публичных профилей пока нет.");
+    else{playerSearchResults.replaceChildren();items.forEach(item=>playerSearchResults.appendChild(makeDirectoryItem(item,directoryFavorites.has(item.id))))}
+    await loadPlayerFavorites();
+  }catch(error){
+    showDirectoryEmpty(playerSearchResults,"Не удалось загрузить участников. Проверьте SQL-миграцию каталога профилей.");
+    console.error("Player directory:",error);
+  }finally{directoryBusy=false}
+}
+async function loadPlayerFavorites(){
+  try{
+    const ids=[...directoryFavorites];
+    if(!ids.length){showDirectoryEmpty(playerFavoritesList,"Вы ещё никого не добавили в избранное.");return}
+    const {data,error}=await db.from("public_profile_directory").select("id,username,display_name,minecraft_username,avatar_path,profile_level,follower_count,created_at").in("id",ids).order("follower_count",{ascending:false});
+    if(error)throw error;
+    if(!data?.length){showDirectoryEmpty(playerFavoritesList,"Избранное пока пусто.");return}
+    playerFavoritesList.replaceChildren();data.forEach(item=>playerFavoritesList.appendChild(makeDirectoryItem(item,true)));
+  }catch(error){showDirectoryEmpty(playerFavoritesList,"Не удалось загрузить избранное.");console.error(error)}
+}
+async function togglePlayerFavorite(profileId){
+  if(!profileId||profileId===user.id)return;
+  const isFavorite=directoryFavorites.has(profileId);
+  try{
+    if(isFavorite){
+      const {error}=await db.from("profile_favorites").delete().eq("follower_id",user.id).eq("profile_id",profileId);
+      if(error)throw error;
+    }else{
+      const {error}=await db.from("profile_favorites").insert({follower_id:user.id,profile_id:profileId});
+      if(error)throw error;
+    }
+    await loadPlayerDirectory($("playerSearchInput").value);
+    message(isFavorite?"Участник удалён из избранного.":"Участник добавлен в избранное.","success");
+  }catch(error){message("Не удалось изменить избранное: "+error.message,"error")}
+}
+$("playersNav")?.addEventListener("click",()=>loadPlayerDirectory($("playerSearchInput")?.value||""));
+$("playerSearchButton")?.addEventListener("click",()=>loadPlayerDirectory($("playerSearchInput").value));
+$("playerSearchInput")?.addEventListener("input",()=>{
+  clearTimeout(directoryTimer);
+  directoryTimer=setTimeout(()=>loadPlayerDirectory($("playerSearchInput").value),280);
+});
+
+async function loadBuilderRole(){
+  const {data:roles,error}=await db.from("msb_staff_roles").select("role").eq("user_id",user.id);
+  if(error) throw error;
+  const roleSet=new Set((roles||[]).map(item=>item.role));
+  const isAdmin=roleSet.has("admin");
+  const isSupport=roleSet.has("support")||isAdmin;
+  isBuilder=roleSet.has("builder")||roleSet.has("architect")||isAdmin;
+  $("builderStatusCard").hidden=!isBuilder;
+  $("worksEditor").hidden=!isBuilder;
+  const cardRoles={support:"Поддержка",manager:"Менеджер",architect:"Архитектор",builder:"Билдер"};
+  const cardRolesText=(roles||[]).map(r=>cardRoles[r.role]).filter(Boolean);
+  $("idcRank").textContent=cardRolesText.length?cardRolesText.join(" · "):"УЧАСТНИК MSB";
+  if(profile)renderStyles();
+  $("sidebarRole").textContent=isAdmin?"Администратор MS Builders":isSupport?"Поддержка MS Builders":isBuilder?"Билдер MS Builders":"Участник MS Builders";
+  const labels=["Участник"];
+  if(linkedMinecraftNick) labels.push("Игрок");
+  if(isBuilder) labels.push("Билдер");
+  if(isSupport) labels.push("Поддержка");
+  if(isAdmin) labels.push("Администратор");
+  $("roleBadges").innerHTML=labels.map((label,index)=>`<span class="role-chip role-chip-${index}">${label}</span>`).join("");
+}
+$("saveBuilderStatus").addEventListener("click",async()=>{
+  if(!isBuilder)return;
+  const button=$("saveBuilderStatus");button.disabled=true;
+  try{
+    const {error}=await db.from("profiles").update({builder_status:$("builderStatus").value,builder_available:$("builderStatus").value==="available"}).eq("id",user.id);
+    if(error)throw error;
+    if(profile)profile.builder_status=$("builderStatus").value;
+    message("Статус билдера сохранён.","success");
+  }catch(error){message("Не удалось сохранить статус: "+error.message,"error")}
+  finally{button.disabled=false}
+});
+
+const MSB_WORKER_BASE="https://msbuilders-files.bochman5515.workers.dev";
+let activeLinkCode=null, countdownTimer=null;
+async function bridgeRequest(path, options={}){
+  const {data:current,error}=await db.auth.getSession();
+  if(error||!current.session?.access_token) throw new Error("Сессия истекла. Войдите на сайт повторно.");
+  const response=await fetch(MSB_WORKER_BASE+path,{
+    method:options.method||"GET",
+    headers:{Authorization:"Bearer "+current.session.access_token,...(options.headers||{})},
+    body:options.body
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(result.error||("Ошибка API: "+response.status));
+  return result;
+}
+const notificationFields={
+  email_enabled:"notifyEmailEnabled",email_orders:"notifyEmailOrders",email_order_status:"notifyEmailStatus",email_messages:"notifyEmailMessages",
+  telegram_enabled:"notifyTelegramEnabled",telegram_orders:"notifyTelegramOrders",telegram_order_status:"notifyTelegramStatus",telegram_messages:"notifyTelegramMessages"
+};
+async function loadNotificationSettings(){
+  try{
+    const [prefs,session]=await Promise.all([bridgeRequest("/notifications/preferences"),db.auth.getSession()]);
+    const email=session.data?.session?.user?.email||"не указан";
+    $("notificationEmail").textContent=email;
+    for(const [key,id] of Object.entries(notificationFields)) $(id).checked=!!prefs[key];
+    const connected=!!prefs.telegram_chat_id;
+    $("telegramConnectionState").textContent=connected?"Telegram успешно привязан.":"Telegram не привязан.";
+    $("connectTelegram").textContent=connected?"Перепривязать Telegram":"Привязать Telegram";
+    $("notifyTelegramEnabled").disabled=!connected;
+    $("telegramLinkHint").textContent=connected?"Можно включить Telegram и выбрать типы уведомлений.":"После нажатия откроется бот. Нажмите Start, чтобы завершить привязку.";
+  }catch(error){$("notificationSaveState").textContent="Не удалось загрузить настройки: "+error.message;}
+}
+$("saveNotificationSettings").addEventListener("click",async()=>{
+  const button=$("saveNotificationSettings");button.disabled=true;
+  try{
+    const payload={};for(const [key,id] of Object.entries(notificationFields))payload[key]=$(id).checked;
+    await bridgeRequest("/notifications/preferences",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    $("notificationSaveState").textContent="Настройки сохранены.";
+  }catch(error){$("notificationSaveState").textContent="Ошибка: "+error.message;}
+  finally{button.disabled=false;}
+});
+$("connectTelegram").addEventListener("click",async()=>{
+  const button=$("connectTelegram");button.disabled=true;
+  const popup=window.open("about:blank","_blank");
+  try{
+    const result=await bridgeRequest("/notifications/telegram-code",{method:"POST"});
+    if(popup)popup.location.href=result.url;else $("telegramLinkHint").textContent="Откройте ссылку вручную: "+result.url;
+    $("telegramLinkHint").textContent="В боте нажмите Start. Код действует до 10 минут: "+result.code;
+  }catch(error){if(popup)popup.close();$("telegramLinkHint").textContent="Не удалось создать ссылку: "+error.message;}
+  finally{button.disabled=false;}
+});
+function renderMinecraftStatus(linked, stats){
+  const status=$("minecraftStatus"), button=$("requestMinecraftCode");
+  if(linked){
+    linkedMinecraftNick=String(stats?.minecraft_username||"").trim();
+    status.textContent="Привязан: "+(linkedMinecraftNick||"Minecraft аккаунт");
+    $("sidebarMinecraft").textContent=stats?.minecraft_username||"Minecraft привязан";
+    $("sidebarName").textContent=linkedMinecraftNick||$("displayName").value.trim()||"Игрок";
+    status.style.color="#9bd6a7";
+    button.hidden=true;
+    $("minecraftCodeBox").hidden=true;
+  }else{
+    linkedMinecraftNick="";
+    $("sidebarName").textContent=$("displayName").value.trim()||"Игрок";
+    status.textContent="Minecraft аккаунт не привязан";
+    $("sidebarMinecraft").textContent="Minecraft не привязан";
+    status.style.color="var(--muted)";
+    button.hidden=false;
+  }
+  renderMinecraftStats(linked ? stats : null);
+  updateIdCard();
+  loadBuilderRole().catch(error=>console.warn("Не удалось обновить роли после привязки:",error));
+  renderCardSkin();
+}
+function renderMinecraftStats(stats){
+  lastStats=stats||null;renderStyles();
+  const section=$("minecraftStats");
+  if(!stats){section.hidden=true;return}
+  section.hidden=false;
+  const fmt=n=>Number(n||0).toLocaleString("ru-RU");
+  $("statPoints").textContent=fmt(stats.player_points);
+  $("statVault").textContent=fmt(Number(stats.vault_balance||0));
+  const seconds=Math.max(0,Number(stats.playtime_seconds)||0);
+  const hours=Math.floor(seconds/3600), minutes=Math.floor((seconds%3600)/60);
+  $("statPlaytime").textContent=hours?`${fmt(hours)} ч ${minutes} мин`:`${fmt(minutes)} мин`;
+  $("statPlaytimeNote").textContent=fmt(seconds)+" секунд";
+  const completed=Math.max(0,Number(stats.advancements_completed)||0);
+  const total=Math.max(0,Number(stats.advancements_total)||0);
+  $("statAdvancements").textContent=fmt(completed)+" / "+fmt(total);
+  $("statAdvancementsNote").textContent="Выполнено достижений";
+  const percent=total?Math.min(100,completed/total*100):0;
+  $("statProgress").textContent=percent.toLocaleString("ru-RU",{maximumFractionDigits:1})+"%";
+  $("statProgressBar").style.width=percent+"%";
+  $("statsUpdated").textContent=stats.updated_at?"Обновлено: "+new Date(stats.updated_at).toLocaleString("ru-RU"):"";
+}
+function renderBuilderXp(xp, linked){
+  const section=$("builderXpSection");
+  section.hidden=!linked;
+  if(!linked)return;
+  if(!xp?.available){
+    $("builderXpLevel").textContent="—";
+    $("builderXpTotal").textContent="—";
+    $("builderXpRemaining").textContent="—";
+    $("builderXpWeekly").textContent="—";
+    $("builderXpRank").textContent="Ранг Discord";
+    $("builderXpPlace").textContent="Место в рейтинге: —";
+    $("builderXpProgressText").textContent="—";
+    $("builderXpProgressBar").style.width="0%";
+    const messages={
+      discord_not_synced_yet:"DiscordSRV ещё не передал привязку. Перезайдите на сервер Minecraft.",
+      xp_profile_not_found:"Профиль XP пока не создан. Напишите сообщение или зайдите в голосовой канал Discord.",
+      discord_not_linked:"Discord не привязан через DiscordSRV.",
+      xp_api_not_configured:"XP API ещё не настроен на серверной стороне.",
+      xp_api_unavailable:"XP Bot временно недоступен. Статистика обновится при следующей загрузке кабинета."
+    };
+    $("builderXpStatus").textContent=messages[xp?.reason]||"Не удалось получить статистику XP. Она будет повторно запрошена при следующей загрузке.";
+    return;
+  }
+  const fmt=n=>Number(n||0).toLocaleString("ru-RU");
+  const level=Number(xp.level)||0, percent=Math.max(0,Math.min(100,Number(xp.progress_percent)||0));
+  $("builderXpLevel").textContent=String(level);
+  $("builderXpRank").textContent=xp.rank_level!=null?"Ранг Discord · уровень "+xp.rank_level:"Ранг Discord ещё не получен";
+  $("builderXpTotal").textContent=fmt(xp.xp);
+  $("builderXpRemaining").textContent=fmt(xp.xp_to_next_level);
+  $("builderXpWeekly").textContent=fmt(xp.weekly_xp);
+  $("builderXpPlace").textContent="Место в рейтинге: "+(xp.permanent_rank??"—");
+  $("builderXpProgressText").textContent=percent.toLocaleString("ru-RU",{maximumFractionDigits:1})+"%";
+  $("builderXpProgressBar").style.width=percent+"%";
+  $("builderXpProgressLabel").textContent=fmt(xp.progress_xp)+" / "+fmt(Math.max(0,Number(xp.next_level_xp)-Number(xp.current_level_xp)))+" XP до уровня "+(level+1);
+  $("builderXpStatus").textContent="Данные XP Bot · обновлено при открытии личного кабинета.";
+}
+async function loadMinecraftLink(){
+  try{
+    const result=await bridgeRequest("/msb/player/me");
+    renderMinecraftStatus(!!result.linked,result.stats);
+    renderBuilderXp(result.xp,!!result.linked);
+    const syncedProfileLevel=Math.max(1,Number(result.xp?.level||0)+1);
+    if(result.xp?.available && profile && Number(profile.profile_level||1)!==syncedProfileLevel){
+      const {error:levelSyncError}=await db.from("profiles").update({profile_level:syncedProfileLevel}).eq("id",user.id);
+      if(!levelSyncError)profile.profile_level=syncedProfileLevel;
+      else console.warn("Не удалось обновить публичный уровень профиля:",levelSyncError);
+    }
+    renderCardLevel();
+  }catch(error){
+    $("minecraftStatus").textContent="Не удалось проверить привязку: "+error.message;
+    $("minecraftStatus").style.color="#ffb3a6";
+  }
+}
+function startCodeCountdown(expiresAt){
+  if(countdownTimer)clearInterval(countdownTimer);
+  const update=()=>{
+    const seconds=Math.max(0,Math.ceil((new Date(expiresAt).getTime()-Date.now())/1000));
+    $("minecraftCountdown").textContent=seconds>0
+      ? "Код действителен ещё "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")
+      : "Срок действия кода истёк. Получите новый.";
+    if(seconds<=0){clearInterval(countdownTimer);countdownTimer=null;activeLinkCode=null;}
+  };
+  update();countdownTimer=setInterval(update,1000);
+}
+$("requestMinecraftCode").addEventListener("click",async()=>{
+  const button=$("requestMinecraftCode");button.disabled=true;button.textContent="Создаём код…";
+  try{
+    const result=await bridgeRequest("/msb/link/request",{method:"POST"});
+    activeLinkCode=result.command;
+    $("minecraftCode").textContent=result.code;
+    $("minecraftCommand").textContent=result.command;
+    $("minecraftCodeBox").hidden=false;
+    startCodeCountdown(result.expires_at);
+    message("Код создан. Введите команду на сервере Minecraft.","success");
+  }catch(error){message("Не удалось создать код привязки: "+error.message,"error");}
+  finally{button.disabled=false;button.textContent="Получить код привязки";}
+});
+$("copyMinecraftCommand").addEventListener("click",async()=>{
+  if(!activeLinkCode){message("Код уже истёк. Получите новый.","error");return;}
+  try{await navigator.clipboard.writeText(activeLinkCode);message("Команда скопирована.","success");}
+  catch(error){message("Не удалось скопировать. Выделите команду вручную.","error");}
+});
+
+async function compressAvatar(file){
+  const bitmap=await createImageBitmap(file);
+  const maxSide=512, scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  for(let q=.86;q>=.42;q-=.08){
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",q));
+    if(blob && blob.size<=512*1024)return blob;
+  }
+  return await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.35));
+}
+function avatar(path){
+  const targets=[$("avatarPreview"),$("headerAvatar")];
+  if(!path){targets[0].textContent="MS";targets[1].textContent=String($("headerAccountName").textContent||"MS").slice(0,2).toUpperCase();return}
+  const publicUrl=window.MSBFiles.url(path);
+  targets.forEach((target,index)=>{target.innerHTML="";const img=document.createElement("img");img.src=publicUrl;img.alt="Аватар";img.style.cssText="width:100%;height:100%;object-fit:cover;display:block";target.appendChild(img);});
+}
+let profile;
+let lastStats=null;
+
+// ================= НАСТРОЙКИ: ВКЛАДКИ, СТИЛИ, ПОРТФОЛИО, СКИН =================
+const PORTFOLIO_MAX=3;
+const PHOTO_TYPES=["image/png","image/jpeg","image/webp"];
+// need/value: прогресс до открытия; hint: что написано на замке.
+const CARD_STYLES=[
+  {key:"archive",name:"Архив",sample:"STAFF",desc:"Белый бейдж с фиолетовым галфтоном, круглая печать и полоса-подпись внизу.",hint:"Наиграйте 1000 часов на сервере",need:1000,value:()=>Math.floor((Number(lastStats?.playtime_seconds)||0)/3600),unit:"ч"},
+  {key:"studio",name:"Фэнтези",sample:"ARCADE",desc:"Тёплый бежевый пропуск: розовый шрифт с засечками, детальные пиксельные звёзды и узор из лент.",hint:"Получите ранг билдера",need:1,value:()=>isBuilder?1:0},
+  {key:"pink",name:"Вайс-Сити",sample:"Portfolio",desc:"Розовое удостоверение с пальмами, силуэтом города.",hint:"Выполните 500 достижений",need:500,value:()=>Number(lastStats?.advancements_completed)||0,unit:""},
+  {key:"grunge",name:"Гранж",sample:"STICKER",desc:"Пиксельный хром, колючая проволока и красное пламя.",hint:"Станьте спонсором проекта. Скоро",need:1,value:()=>0}
+];
+const SVG_LOCK='<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2h6v1h1v4h2v8H2V7h2V3h1zm1 2v3h4V4zm1 6v3h2v-3z"/></svg>';
+const SVG_CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M4 12l6 6L20 6"/></svg>';
+const SVG_CLOSE='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+function dbErrorText(error){
+  return /card_style|skin_path/.test(error?.message||"")&&/column|schema/i.test(error.message)?"В базе ещё нет нужных колонок. Выполните profile-styles-skin-setup.sql в Supabase.":(error?.message||String(error));
+}
+function currentStyle(){return CARD_STYLES.some(x=>x.key===profile?.card_style)?profile.card_style:"base"}
+function styleUnlocked(style){return style.value()>=style.need||currentStyle()===style.key}
+function applyCardStyle(){
+  const card=document.querySelector("#accountIdCard .idc");if(!card)return;
+  const key=currentStyle();if(key==="base")card.removeAttribute("data-style");else card.dataset.style=key;
+}
+function renderStyles(){
+  applyCardStyle();
+  const current=currentStyle(),off=!!profile&&!("card_style" in profile);$("stylesOff").hidden=!off;$("styleReset").disabled=off||current==="base";
+  $("stylesGrid").innerHTML=CARD_STYLES.map(st=>{
+    const open=styleUnlocked(st),value=Math.min(st.value(),st.need);
+    const progress=st.need>1?`<span>${value.toLocaleString("ru-RU")} / ${st.need.toLocaleString("ru-RU")}${st.unit?" "+st.unit:""}</span><span class="style-unlock-bar"><i style="width:${Math.round(value/st.need*100)}%"></i></span>`:"";
+    return `<label class="style-option${open?"":" locked"}"><input class="style-radio" type="radio" name="cardStyle" value="${st.key}"${current===st.key?" checked":""}${open&&!off?"":" disabled"}>
+      <span class="style-mini style-mini-${st.key}" aria-hidden="true"><span class="style-mini-avatar"></span><span class="style-mini-info"><b class="style-mini-nick">${st.sample}</b><i class="style-mini-line"></i><i class="style-mini-line short"></i></span><span class="style-mini-chip"></span></span>
+      <span class="style-meta"><strong>${st.name}</strong><small>${st.desc}</small></span>
+      ${open?`<span class="style-check">${SVG_CHECK}</span>`:`<span class="style-lock">${SVG_LOCK}</span><span class="style-unlock"><span>${st.hint}</span>${progress}</span>`}</label>`;
+  }).join("");
+}
+async function saveCardStyle(key){
+  const before=profile.card_style;profile.card_style=key;applyCardStyle();
+  const {error}=await db.from("profiles").update({card_style:key}).eq("id",user.id);
+  if(error){profile.card_style=before;message("Не удалось сохранить стиль: "+dbErrorText(error),"error")}
+  else message(key==="base"?"Возвращён базовый вид карточки.":"Стиль карточки сохранён.","success");
+  renderStyles();
+}
+
+// Две галереи с одним и тем же меню загрузки: «Постройки гордости» и работы билдера.
+function createGallery({id,column,max,alt,onChange}){
+  let busy=false,drag=null;
+  const photos=()=>(Array.isArray(profile?.[column])?profile[column]:[]).filter(Boolean).slice(0,max);
+  // Колонки может не быть в базе, если не выполнен SQL.
+  const off=()=>!!profile&&!(column in profile);
+  function render(){
+    const list=photos(),grid=$(id+"EditGrid"),drop=$(id+"Drop");
+    $(id+"Count").textContent=list.length+" / "+max;
+    drop.classList.toggle("busy",busy||off());
+    $(id+"Files").disabled=busy||off();
+    $(id+"DropText").textContent=busy?"Загружаем фото…":list.length>=max?`Загружено ${max} из ${max}. Удалите фото, чтобы добавить другое`:"Перетащите фото сюда или нажмите, чтобы выбрать";
+    grid.innerHTML=list.length?"":'<p class="hint portfolio-empty">Фотографий пока нет. Добавьте первые работы.</p>';
+    list.forEach((key,i)=>{
+      const item=document.createElement("figure");item.className="portfolio-thumb";item.draggable=true;item.title="Перетащите, чтобы изменить порядок";
+      const img=document.createElement("img");img.src=window.MSBFiles.url(key);img.alt=alt+" "+(i+1);img.draggable=false;
+      const del=document.createElement("button");del.type="button";del.className="portfolio-remove";del.setAttribute("aria-label","Удалить фото "+(i+1));del.innerHTML=SVG_CLOSE;
+      del.addEventListener("click",()=>remove(key));
+      item.addEventListener("dragstart",e=>{drag=i;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(i));item.classList.add("dragging")});
+      item.addEventListener("dragend",()=>{drag=null;item.classList.remove("dragging")});
+      item.addEventListener("dragover",e=>{if(drag===null||drag===i)return;e.preventDefault();item.classList.add("over")});
+      item.addEventListener("dragleave",()=>item.classList.remove("over"));
+      item.addEventListener("drop",e=>{if(drag===null)return;e.preventDefault();e.stopPropagation();const from=drag;drag=null;move(from,i)});
+      item.append(img,del);grid.appendChild(item);
+    });
+  }
+  async function save(list){
+    const {error}=await db.from("profiles").update({[column]:list}).eq("id",user.id);
+    if(error)throw error;
+    profile[column]=list;
+  }
+  async function run(task){
+    if(busy||off())return;
+    busy=true;render();
+    try{await task()}catch(error){message("Фото не сохранены: "+dbErrorText(error),"error")}
+    finally{busy=false;render();onChange?.()}
+  }
+  function add(fileList){
+    const all=[...fileList];
+    return run(async()=>{
+      const images=all.filter(f=>PHOTO_TYPES.includes(f.type)),room=max-photos().length;
+      if(!all.length)return;
+      if(!images.length)return message("Поддерживаются только PNG, JPG и WebP.","error");
+      if(room<=0)return message(`Уже загружено ${max} фото. Удалите одно, чтобы добавить другое.`,"error");
+      const batch=images.slice(0,room),keys=[],failed=[];
+      for(const file of batch){
+        try{const blob=await compressBuildPhoto(file);keys.push((await window.MSBFiles.upload(new File([blob],"portfolio.webp",{type:"image/webp"}),"portfolio")).key)}
+        catch(error){failed.push(file.name+": "+(error.message||error))}
+      }
+      if(keys.length){
+        try{await save([...photos(),...keys])}
+        catch(error){for(const key of keys)window.MSBFiles.remove(key).catch(()=>{});throw error}
+      }
+      const skipped=all.length-batch.length;
+      if(failed.length)message("Не загружено: "+failed.join("; "),"error");
+      else message("Добавлено фото: "+keys.length+"."+(skipped?` Пропущено: ${skipped} (не больше ${max} фото, только PNG, JPG и WebP).`:""),"success");
+    });
+  }
+  function remove(key){
+    return run(async()=>{
+      await save(photos().filter(k=>k!==key));
+      window.MSBFiles.remove(key).catch(e=>console.warn("Файл убран из профиля, но R2 не подтвердил удаление:",e));
+      message("Фотография удалена.","success");
+    });
+  }
+  function move(from,to){
+    return run(async()=>{const list=photos();list.splice(to,0,list.splice(from,1)[0]);await save(list);message("Порядок фото сохранён.","success")});
+  }
+  function bind(){
+    $(id+"Files").addEventListener("change",e=>{const files=[...e.target.files];e.target.value="";add(files)});
+    const drop=$(id+"Drop");
+    drop.addEventListener("dragover",e=>{e.preventDefault();if(drag===null)drop.classList.add("over")});
+    drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+    drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");if(drag===null)add(e.dataTransfer.files)});
+  }
+  return {photos,render,bind,off};
+}
+const prideGallery=createGallery({id:"portfolio",column:"build_photos",max:PORTFOLIO_MAX,alt:"Постройка",onChange:()=>renderPrideShowcase()});
+const worksGallery=createGallery({id:"works",column:"builder_work_photos",max:6,alt:"Работа билдера"});
+
+function renderCardSkin(){
+  const own=!!profile?.skin_path,named=/^[A-Za-z0-9_]{3,16}$/.test(linkedMinecraftNick);
+  $("skinRemove").hidden=!own;
+  $("skinHint").textContent=own?"Сейчас на карточке ваш загруженный скин.":named?"Сейчас скин подтягивается по нику из Minecraft. Чтобы показать другой, загрузите PNG 64×64 или 64×32.":"Загрузите PNG 64×64 или 64×32 или привяжите Minecraft, и скин подтянется по нику.";
+  const frame=$("idcSkinFrame"),view=$("idcSkinView");
+  if(!frame||!view||!window.MSBSkin)return;
+  const siteNick=String(profile?.username||$("username").value||"").trim();
+  const skinNick=named?linkedMinecraftNick:(siteNick||"msb");
+  const flat=$("idcSkinFlat");
+  if(flat){
+    const flatName=linkedMinecraftNick||profile?.display_name||siteNick||"MS";
+    flat.textContent="";
+    const avatarUrl=profile?.avatar_path?window.MSBFiles.url(profile.avatar_path):"";
+    if(avatarUrl){
+      const img=document.createElement("img");img.className="avatar";img.src=avatarUrl;img.alt="";
+      img.addEventListener("error",()=>{if(window.MSBSkin)flat.innerHTML=MSBSkin.avatar(flatName,64)},{once:true});
+      flat.appendChild(img);
+    }else if(window.MSBSkin){
+      flat.innerHTML=MSBSkin.avatar(flatName,64);
+    }
+  }
+  if(frame.dataset.nick&&frame.dataset.nick!==skinNick)view.querySelectorAll("canvas.idc-skin-canvas").forEach(canvas=>canvas.remove());
+  frame.dataset.nick=skinNick;
+  MSBSkin.setSource(skinNick,own?window.MSBFiles.url(profile.skin_path):"");
+  MSBSkin.mount($("accountIdCard"));
+}
+async function saveSkin(path,done){
+  const old=profile.skin_path||"";
+  const {error}=await db.from("profiles").update({skin_path:path}).eq("id",user.id);
+  if(error)throw error;
+  profile.skin_path=path;renderCardSkin();message(done,"success");
+  if(old)window.MSBFiles.remove(old).catch(e=>console.warn("Старый скин не удалён:",e));
+}
+async function uploadSkin(file){
+  if(!file)return;
+  let key="";
+  try{
+    if(file.type!=="image/png")throw new Error("нужен файл PNG.");
+    if(file.size>512*1024)throw new Error("файл больше 0,5 МБ.");
+    const bitmap=await createImageBitmap(file),{width,height}=bitmap;bitmap.close?.();
+    if(width!==64||(height!==64&&height!==32))throw new Error(`размер ${width}×${height}, а нужен 64×64 или 64×32.`);
+    key=(await window.MSBFiles.upload(file,"avatar")).key;
+    await saveSkin(key,"Скин загружен.");
+  }catch(error){
+    if(key&&profile.skin_path!==key)window.MSBFiles.remove(key).catch(()=>{});
+    message("Скин не загружен: "+dbErrorText(error),"error");
+  }
+}
+
+function openSettingsTab(name){
+  document.querySelectorAll("#profileForm .settings-tab").forEach(b=>{const on=b.dataset.settingsTab===name;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on))});
+  document.querySelectorAll("#profileForm .settings-pane").forEach(p=>{p.hidden=p.dataset.pane!==name});
+  $("settingsActions").hidden=name==="styles"||name==="portfolio"; // там всё сохраняется сразу
+}
+function bindSettings(){
+  document.querySelectorAll("#profileForm .settings-tab").forEach(b=>b.addEventListener("click",()=>openSettingsTab(b.dataset.settingsTab)));
+  // Незаполненное поле может быть на закрытой вкладке: открываем её, иначе браузер молча не отправит форму.
+  $("profileForm").addEventListener("invalid",e=>{const pane=e.target.closest(".settings-pane");if(pane?.hidden)openSettingsTab(pane.dataset.pane)},true);
+  $("stylesGrid").addEventListener("change",e=>saveCardStyle(e.target.value));
+  $("styleReset").addEventListener("click",()=>saveCardStyle("base"));
+  $("skinFile").addEventListener("change",async e=>{const input=e.target,file=input.files[0];await uploadSkin(file);input.value=""});
+  $("skinRemove").addEventListener("click",()=>saveSkin(null,"Свой скин убран.").catch(error=>message("Не удалось убрать скин: "+dbErrorText(error),"error")));
+  prideGallery.bind();worksGallery.bind();
+  // Файл, брошенный мимо зоны загрузки, не должен открываться вместо кабинета.
+  ["dragover","drop"].forEach(type=>$("profileForm").addEventListener(type,e=>{if(e.dataTransfer?.types.includes("Files"))e.preventDefault()}));
+}
+bindSettings();
+
+async function loadProfile(){
+const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
+if(error)throw error;profile=data;
+$("displayName").value=data.display_name||"Игрок";$("username").value=data.username||"";
+$("bio").value=data.bio||"";
+fillProfileLinksForm(data.profile_links||{});
+$("builderStatus").value=data.builder_status==="busy"?"busy":"available";
+$("joined").textContent="Участник с "+new Date(data.created_at).toLocaleDateString("ru-RU");
+avatar(data.avatar_path);
+updateIdCard();
+refreshProfileShare(data);
+
+}
+function renderPrideShowcase(){
+  const host=$("prideShowcase"),photos=prideGallery.photos();
+  host.innerHTML="";
+  for(let i=0;i<PORTFOLIO_MAX;i++){
+    const slot=document.createElement("div");slot.className="build-slot";
+    if(photos[i]){const img=document.createElement("img");img.src=window.MSBFiles.url(photos[i]);img.alt="Постройка гордости "+(i+1);slot.appendChild(img)}
+    else{const empty=document.createElement("div");empty.className="build-slot-empty";empty.textContent="Свободно";slot.appendChild(empty)}
+    host.appendChild(slot);
+  }
+}
+function renderBuildSlots(){
+  prideGallery.render();worksGallery.render();renderPrideShowcase();renderStyles();
+  $("worksOff").hidden=!worksGallery.off();
+}
+async function compressBuildPhoto(file){
+  const bitmap=await createImageBitmap(file);const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  for(let q=.88;q>=.35;q-=.08){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",q));if(blob&&blob.size<=1024*1024)return blob;}
+  throw new Error("Не удалось сжать изображение до 1 МБ.");
+}
+try{await loadProfile();
+await loadNotificationSettings();await loadBuilderRole();loading.hidden=true;app.hidden=false;applyAccountHash();renderBuildSlots();renderCardSkin();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
+$("avatarFile").addEventListener("change",async()=>{
+const file=$("avatarFile").files[0];if(!file)return;
+if(file.size>10*1024*1024){message("Исходный файл больше 10 МБ. Выберите изображение поменьше.","error");$("avatarFile").value="";return}
+if(!["image/png","image/jpeg","image/webp"].includes(file.type)){message("Поддерживаются PNG, JPG и WEBP.","error");$("avatarFile").value="";return}
+const compressed = await compressAvatar(file);
+if(compressed.size > 512*1024){message("Не удалось сжать изображение до 0,5 МБ. Выберите другое фото.","error");return}
+const ext="webp";
+let uploaded;
+try { uploaded = await window.MSBFiles.upload(new File([compressed], "avatar.webp", {type:"image/webp"}), "avatar"); }
+catch(error){message("Не удалось загрузить аватар: "+error.message,"error");return}
+const path=uploaded.key;
+$("avatarFile").dataset.path=path;avatar(path);message("Аватар загружен. Нажмите «Сохранить профиль», чтобы применить его.","success");
+});
+$("displayName").addEventListener("input",updateIdCard);$("username").addEventListener("input",updateIdCard);$("bio").addEventListener("input",updateIdCard);["linkTelegram","linkDiscord","linkYoutube","linkPatreon","linkBoosty","customLink1Label","customLink1Url","customLink2Label","customLink2Url","customLink3Label","customLink3Url"].forEach(id=>$(id).addEventListener("input",updateIdCard));
+$("profileForm").addEventListener("submit",async e=>{
+e.preventDefault();const button=$("save");button.disabled=true;notice.className="notice";
+const username=$("username").value.trim()||null;
+const linksResult=readProfileLinksForm();
+if(linksResult.error){button.disabled=false;message(linksResult.error,"error");return}
+const payload={display_name:$("displayName").value.trim(),username,bio:$("bio").value.trim(),profile_links:linksResult.data};
+if($("avatarFile").dataset.path)payload.avatar_path=$("avatarFile").dataset.path;
+const {error}=await db.from("profiles").update(payload).eq("id",user.id);
+button.disabled=false;
+if(error){message(error.code==="23505"?"Этот адрес профиля уже занят. Выберите другой.":error.message,"error");return}
+if(payload.avatar_path && profile.avatar_path && profile.avatar_path!==payload.avatar_path){
+  try { await window.MSBFiles.remove(profile.avatar_path); } catch(error) { console.warn("Старый аватар не удалён:", error); }
+}
+message("Профиль сохранён.","success");await loadProfile();
+});
+
+
+// ================= ORDER WORKFLOW =================
+const orderStages=["Блок-аут и планировка","Основная постройка","Детализация и оформление","Финальная сборка и передача"];
+const orderStatusLabels={pending_builder:"Ожидает ответа билдера",studio_open:"Открыт для студии",awaiting_payment:"Ожидает оплаты",payment_reported:"Оплата заявлена · проверка",in_progress:"В работе",stage_review:"Проверка этапа заказчиком",revision:"Ожидает доработки",completed:"Завершён",rejected:"Отклонён",cancelled:"Отменён"};
+const moneyOrder=n=>Number(n||0).toLocaleString("ru-RU",{maximumFractionDigits:2})+" ₽";
+const escOrder=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let orderCache=[], orderStagesCache={}, orderReviewInvites={}, builderHasActiveOrder=false;
+const orderForm=$("msbOrderForm"), orderMode=$("orderMode"), orderBuilder=$("orderBuilder");
+function orderPreview(){
+ const min=Number($("orderBudgetMin").value||0),max=Number($("orderBudgetMax").value||0),host=$("orderFeePreview");
+ if(!host)return;
+ if(min<500||max<min){host.textContent="Укажите корректный бюджет: минимум 500 ₽, верхняя граница не меньше нижней.";return}
+ host.textContent="Укажите диапазон бюджета. Билдер выберет итоговую стоимость в его пределах.";
+}
+function updateOrderMode(){
+ const direct=orderMode.value==="direct";
+ $("orderBuilderField").hidden=!direct;
+ orderBuilder.required=direct;
+ $("orderBudgetMin").readOnly=false;
+ $("orderBudgetMax").readOnly=false;
+ const minLabel=document.querySelector('label[for="orderBudgetMin"]');
+ const maxLabel=document.querySelector('label[for="orderBudgetMax"]');
+ if(minLabel)minLabel.textContent="Бюджет от, ₽";
+ if(maxLabel){
+   maxLabel.textContent="Бюджет до, ₽";
+   maxLabel.closest(".field").hidden=false;
+ }
+ $("orderBudgetMax").min=$("orderBudgetMin").value||"500";
+ orderPreview();
+}
+async function loadOrderBuilders(){
+ const select=orderBuilder;select.innerHTML='<option value="">Выберите билдера</option>';
+ const {data,error}=await db.from("msb_public_builders").select("id,username,display_name,builder_status").order("display_name");
+ if(error){select.innerHTML='<option value="">Не удалось загрузить список</option>';console.warn("MSB builders list:",error);return}
+ (data||[]).forEach(b=>{const option=document.createElement("option");option.value=b.id;option.textContent=(b.display_name||b.username||"Билдер")+(b.builder_status==="busy"?" · занят":"");option.disabled=b.builder_status==="busy";select.appendChild(option)});
+}
+function stageMarkup(order){const stages=orderStagesCache[order.id]||[];return `<div class="msb-stage-list">${orderStages.map((name,i)=>{const st=stages.find(x=>x.stage_no===i+1),status=st?.status||"locked",label=status==="approved"?"Принят":status==="submitted"?"На проверке":status==="revision"?"Правки":status==="in_progress"?"В работе":"Ожидает";return `<div class="msb-stage ${status}"><small>ЭТАП ${i+1} · ${label}</small>${name}</div>`}).join("")}</div>`}
+function timerMarkup(order){if(!order.deadline_at)return '<span class="msb-order-timer">Таймер запустится после подтверждения оплаты</span>';const left=new Date(order.deadline_at).getTime()-Date.now();if(left<=0)return '<span class="msb-order-timer">Срок вышел · '+new Date(order.deadline_at).toLocaleDateString("ru-RU")+'</span>';const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000);return `<span class="msb-order-timer" data-deadline="${escOrder(order.deadline_at)}">Осталось: ${days} дн. ${hours} ч. ${mins} мин.</span>`}
+function orderActions(order){const builder=order.builder_id===user.id,customer=order.customer_id===user.id,admin=orderRoleSet.has("admin")||orderRoleSet.has("manager"),chat=`<a class="btn" href="chat.html?order=${encodeURIComponent(order.id)}">Открыть чат заказа</a>`;let buttons="";
+ if(order.status==="pending_builder"&&builder){if(!builderHasActiveOrder)buttons='<button class="btn primary" data-order-action="accept" data-order="'+order.id+'">Принять</button>';else buttons+='<span class="msb-order-note">У вас уже есть активный заказ. Принять новый пока нельзя.</span>';buttons+='<button class="btn danger" data-order-action="decline" data-order="'+order.id+'">Отказаться</button>';}
+ if(order.status==="awaiting_payment"&&customer&&order.customer_price_confirmed)buttons+='<button class="btn primary" data-order-action="report-payment" data-order="'+order.id+'">Я оплатил · отправить на проверку</button>';
+ if(order.status==="payment_reported"&&admin&&order.customer_price_confirmed)buttons+='<button class="btn primary" data-order-action="confirm-payment" data-order="'+order.id+'">Подтвердить поступление оплаты</button>';
+ if((order.status==="in_progress"||order.status==="revision")&&builder)buttons+='<button class="btn primary" data-order-action="submit-stage" data-order="'+order.id+'">Отправить этап на проверку</button>';
+ if(order.status==="stage_review"&&customer)buttons+='<button class="btn primary" data-order-action="approve-stage" data-order="'+order.id+'">Принять этап</button><button class="btn" data-order-action="request-revision" data-order="'+order.id+'">Запросить правки</button>';
+ if(["rejected","cancelled"].includes(order.status)&&!order.accepted_at)buttons+='<button class="btn danger" data-order-action="delete-closed" data-order="'+order.id+'">Удалить закрытую заявку</button>';
+ return `<div class="msb-order-actions">${buttons}${chat}</div>`}
+function orderReviewMarkup(order){
+ if(order.status!=="completed"||order.customer_id!==user.id||!order.builder_id)return "";
+ const invite=orderReviewInvites[order.id];
+ if(!invite)return '<p class="msb-order-note">Отзыв по этому заказу уже оставлен либо приглашение недоступно.</p>';
+ if(invite.used_at)return '<p class="msb-order-note">Отзыв по этому заказу уже отправлен. Повторная оценка невозможна.</p>';
+ return `<form class="order-review-form" data-order-review="${order.id}" style="display:grid;gap:9px;margin-top:14px;padding:14px;border:1px solid #d6b15e66;background:#d6b15e08"><b style="color:var(--m-gold)">Оценить работу билдера</b><label>Оценка</label><select name="score" required>${Array.from({length:11},(_,i)=>10-i).map(n=>`<option value="${n}">${n} / 10</option>`).join("")}</select><textarea name="comment" maxlength="1000" rows="3" placeholder="Комментарий (необязательно)"></textarea><button class="btn primary" type="submit">Отправить отзыв</button></form>`;
+}
+function orderCard(order){const isBuilder=order.builder_id===user.id;const directQuote=order.mode==="direct"&&order.status==="pending_builder"&&isBuilder?(()=>{const initial=Number(order.budget_min_gross);return `<div class="field direct-order-quote"><label for="direct-gross-${order.id}">Выберите цену, за которую готовы выполнить заказ</label><input type="range" min="${order.budget_min_gross}" max="${order.budget_max_gross}" step="100" value="${initial}" id="direct-gross-${order.id}" data-direct-gross="${order.id}"><div class="msb-quote-line"><span>Выбранная стоимость: <b id="direct-gross-value-${order.id}">${moneyOrder(initial)}</b></span></div></div>`})():"";const invoice=order.status==="awaiting_payment"&&order.agreed_gross!=null?`<div class="msb-invoice"><b>СЧЁТ К ОПЛАТЕ · ${escOrder(order.code)}</b><span>К оплате: <strong>${moneyOrder(order.agreed_gross)}</strong></span><small>После оплаты отметьте её в заказе. Работа начнётся после ручного подтверждения поступления средств.</small></div>`:"";return `<article class="msb-order-card"><div class="msb-order-top"><div><div class="msb-order-code">${escOrder(order.code)} · ${order.mode==="direct"?"ПРЯМОЙ ЗАКАЗ":"ЗАКАЗ СТУДИИ"}</div><h4 class="msb-order-title">${escOrder(order.title)}</h4></div><span class="msb-order-status ${["completed","in_progress"].includes(order.status)?"good":["rejected","cancelled"].includes(order.status)?"bad":"warn"}">${escOrder(orderStatusLabels[order.status]||order.status)}</span></div><div class="msb-order-meta"><span>${escOrder(order.build_type)}</span><span>${order.width_blocks||"—"} × ${order.length_blocks||"—"} блоков</span><span>Создан: ${new Date(order.created_at).toLocaleDateString("ru-RU")}</span><span>${isBuilder?"Вы исполнитель":order.builder_id?"Исполнитель назначен":"Исполнитель не назначен"}</span></div><p class="msb-order-description">${escOrder(order.description)}</p>${directQuote}<div class="msb-order-money"><span>${order.agreed_gross!=null?"Согласованная стоимость: "+moneyOrder(order.agreed_gross):"Бюджет: "+moneyOrder(order.budget_min_gross)+" – "+moneyOrder(order.budget_max_gross)}</span></div>${invoice}${order.status==="in_progress"||order.status==="stage_review"||order.status==="revision"||order.status==="completed"?stageMarkup(order):""}<div>${timerMarkup(order)}</div>${order.status==="awaiting_payment"?'<p class="msb-order-note">Ожидается оплата. Таймер и этапы начнут работу после подтверждения поступления средств.</p>':order.status==="payment_reported"?'<p class="msb-order-note">Заказчик сообщил об оплате. Ожидается проверка поступления средств сотрудником.</p>':""}${order.status==="stage_review"?'<p class="msb-order-note">Этап ожидает проверки заказчиком. Подробности и файлы доступны в чате заказа.</p>':""}${order.status==="revision"?'<p class="msb-order-note">Заказчик запросил доработки. Посмотрите комментарий в чате и отправьте этот этап повторно.</p>':""}${isBuilder&&(order.status==="in_progress"||order.status==="revision")&&order.current_stage===3?'<p class="msb-order-note">Для финальной сдачи сначала прикрепите в чат ZIP/RAR/7Z и файл схемы .schem или .litematic.</p>':""}${orderReviewMarkup(order)}${orderActions(order)}</article>`}
+async function loadOrdersSystem(){
+ const host=$("myOrderList"),board=$("studioOrderBoard");if(!host)return;
+ await db.rpc("msb_cleanup_expired_rejected_orders");
+ host.innerHTML='<div class="order-empty">Загрузка заказов…</div>';
+ const {data,error}=await db.from("msb_orders").select("*").order("created_at",{ascending:false});
+ if(error){host.innerHTML='<div class="order-empty">Не удалось загрузить заказы. Выполните orders-system-setup.sql. '+escOrder(error.message)+'</div>';return}
+ orderCache=data||[];
+ builderHasActiveOrder=orderCache.some(o=>o.builder_id===user.id&&["awaiting_payment","payment_reported","in_progress","stage_review","revision"].includes(o.status));
+ const ids=orderCache.map(x=>x.id);
+ orderReviewInvites={};
+ if(ids.length){const {data:invites}=await db.from("builder_review_invites").select("id,order_id,used_at,order_reference").in("order_id",ids).eq("reviewer_id",user.id);(invites||[]).forEach(inv=>orderReviewInvites[inv.order_id]=inv)}
+ orderStagesCache={};
+ if(ids.length){const {data:stages,error:stageError}=await db.from("msb_order_stages").select("*").in("order_id",ids).order("stage_no");if(!stageError)(stages||[]).forEach(st=>(orderStagesCache[st.order_id]??=[]).push(st))}
+ const own=orderCache.filter(o=>o.customer_id===user.id||o.builder_id===user.id||orderRoleSet.has("admin")||orderRoleSet.has("manager"));
+ host.innerHTML=own.length?own.map(orderCard).join(""):'<div class="order-empty">У вас пока нет заказов. Создайте первый заказ или возьмите заявку студии.</div>';
+ const open=orderCache.filter(o=>o.mode==="studio"&&o.status==="studio_open");
+ if(isBuilder){board.hidden=false;$("studioOrderCount").textContent=String(open.length);$("studioOrderList").innerHTML=open.length?open.map(o=>{const initial=Number(o.budget_min_gross);return `<article class="msb-order-card"><div class="msb-order-top"><div><div class="msb-order-code">${escOrder(o.code)} · ОТКРЫТЫЙ ЗАКАЗ</div><h4 class="msb-order-title">${escOrder(o.title)}</h4></div><span class="msb-order-status">Свободен</span></div><p class="msb-order-description">${escOrder(o.description)}</p><div class="msb-order-money"><span>Бюджет заказчика: ${moneyOrder(o.budget_min_gross)} – ${moneyOrder(o.budget_max_gross)}</span><span>Срок: ${o.duration_days} дн.</span></div><div class="field"><label for="gross-${o.id}">Выберите стоимость выполнения</label><input type="range" min="${o.budget_min_gross}" max="${o.budget_max_gross}" step="100" value="${initial}" id="gross-${o.id}" data-gross-slider="${o.id}"><div class="msb-quote-line"><span>Выбранная стоимость: <b id="gross-value-${o.id}">${moneyOrder(initial)}</b></span></div></div><div class="msb-order-actions"><button class="btn primary" data-order-action="claim" data-order="${o.id}" ${builderHasActiveOrder?"disabled":""}>${builderHasActiveOrder?"Сначала завершите текущий заказ":"Принять заказ"}</button><a class="btn" href="chat.html?order=${encodeURIComponent(o.id)}">Открыть чат заявки</a></div></article>`}).join(""):'<div class="order-empty">Сейчас нет свободных заявок студии.</div>'}else board.hidden=true;
+}
+async function runOrderAction(name,id,button){
+ const order=orderCache.find(o=>o.id===id);if(!order)return;
+ button.disabled=true;
+ try{
+  let result,error;
+  if(name==="accept"||name==="decline"){const note=name==="decline"?(prompt("Причина отказа (необязательно):")||""):"";const gross=name==="accept"?Number($("direct-gross-"+id)?.value):null;if(name==="accept"&&!gross)throw new Error("Выберите стоимость выполнения заказа.");({error}=await db.rpc("msb_direct_order_reply",{p_order:id,p_accept:name==="accept",p_gross:gross,p_note:note}));}
+  if(name==="delete-closed"){if(!confirm("Удалить закрытую заявку? Она исчезнет из профилей заказчика и билдера."))return;({error}=await db.rpc("msb_delete_closed_order",{p_order:id}));}
+  if(name==="claim"){const gross=Number($("gross-"+id)?.value);({error}=await db.rpc("msb_claim_studio_order",{p_order:id,p_gross:gross}));}
+  if(name==="report-payment"){if(!confirm("Подтвердить, что вы отправили оплату по согласованным реквизитам? Заказ перейдёт на проверку сотруднику."))return;({error}=await db.rpc("msb_customer_report_order_payment",{p_order:id}));}
+  if(name==="confirm-payment"){if(!confirm(`Подтвердить, что оплата заказа ${order.code} действительно поступила?`))return;({error}=await db.rpc("msb_admin_confirm_order_payment",{p_order:id}));}
+  if(name==="submit-stage"){const stage=order.current_stage+(order.status==="revision"?0:1);const note=prompt("Комментарий к этапу (необязательно):")||"";({error}=await db.rpc("msb_builder_submit_stage",{p_order:id,p_stage:stage,p_note:note}));}
+  if(name==="approve-stage"){const note=prompt("Комментарий заказчику (необязательно):")||"";({error}=await db.rpc("msb_customer_review_stage",{p_order:id,p_approve:true,p_note:note}));}
+  if(name==="request-revision"){const note=prompt("Опишите, какие правки необходимо внести:")||"";if(note.trim().length<5){message("Укажите правки подробнее.","error");return}({error}=await db.rpc("msb_customer_review_stage",{p_order:id,p_approve:false,p_note:note}));}
+  if(error)throw error;
+  message("Статус заказа обновлён.","success");await loadOrdersSystem();
+ }catch(error){message("Не удалось выполнить действие: "+(error.message||String(error)),"error")}
+ finally{button.disabled=false}
+}
+$("showOrderForm")?.addEventListener("click",async()=>{orderForm.hidden=!orderForm.hidden;if(!orderForm.hidden)await loadOrderBuilders()});
+$("cancelOrderForm")?.addEventListener("click",()=>orderForm.hidden=true);
+orderMode?.addEventListener("change",updateOrderMode);
+$("orderBudgetMin")?.addEventListener("input",()=>{
+ $("orderBudgetMax").min=$("orderBudgetMin").value||"500";
+ if(Number($("orderBudgetMax").value)<Number($("orderBudgetMin").value)){
+   $("orderBudgetMax").value=$("orderBudgetMin").value;
+ }
+ orderPreview();
+});
+$("orderBudgetMax")?.addEventListener("input",orderPreview);
+$("orderBudgetMin")?.addEventListener("change",()=>{$("orderBudgetMax").min=$("orderBudgetMin").value; if(Number($("orderBudgetMax").value)<Number($("orderBudgetMin").value))$("orderBudgetMax").value=$("orderBudgetMin").value;orderPreview()});
+$("refreshOrders")?.addEventListener("click",loadOrdersSystem);
+orderForm?.addEventListener("submit",async e=>{e.preventDefault();const button=$("submitMsbOrder");button.disabled=true;try{const mode=orderMode.value,min=Number($("orderBudgetMin").value),max=Number($("orderBudgetMax").value);if(max<min||min<500)throw new Error("Проверьте диапазон бюджета.");const {data,error}=await db.rpc("msb_create_order",{p_mode:mode,p_builder_id:mode==="direct"?orderBuilder.value:null,p_title:$("orderTitle").value.trim(),p_build_type:$("orderType").value,p_width:Number($("orderWidth").value)||null,p_length:Number($("orderLength").value)||null,p_budget_min:min,p_budget_max:max,p_description:$("orderDescription").value.trim(),p_references:$("orderReferences").value.trim(),p_duration_days:Number($("orderDuration").value)});if(error)throw error;orderForm.reset();orderForm.hidden=true;orderMode.value="direct";updateOrderMode();message("Заявка создана. Перейдите в чат заказа для обсуждения деталей.","success");await loadOrdersSystem();}catch(error){message("Не удалось создать заказ: "+(error.message||String(error)),"error")}finally{button.disabled=false}});
+$("ordersPanel")?.addEventListener("click",e=>{const b=e.target.closest("[data-order-action]");if(!b)return;runOrderAction(b.dataset.orderAction,b.dataset.order,b)});
+$("ordersPanel")?.addEventListener("submit",async e=>{const form=e.target.closest("[data-order-review]");if(!form)return;e.preventDefault();const orderId=form.dataset.orderReview,invite=orderReviewInvites[orderId];if(!invite||invite.used_at)return;const submit=form.querySelector('button[type="submit"]');submit.disabled=true;const {error}=await db.rpc("submit_builder_review",{p_invite_id:invite.id,p_score:Number(form.elements.score.value),p_comment:form.elements.comment.value.trim()});if(error){message("Не удалось отправить отзыв: "+error.message,"error");submit.disabled=false;return}message("Отзыв отправлен. Спасибо за оценку.","success");await loadOrdersSystem()});
+function updateOrderQuote(slider,prefix){const id=slider.dataset[prefix==="direct"?"directGross":"grossSlider"],gross=Number(slider.value);$(prefix+"-gross-value-"+id).textContent=moneyOrder(gross);}
+$("studioOrderList")?.addEventListener("input",e=>{const slider=e.target.closest("[data-gross-slider]");if(slider)updateOrderQuote(slider,"");});
+$("ordersPanel")?.addEventListener("input",e=>{const slider=e.target.closest("[data-direct-gross]");if(slider)updateOrderQuote(slider,"direct");});
+function refreshOrderTimers(){document.querySelectorAll("[data-deadline]").forEach(el=>{const left=new Date(el.dataset.deadline).getTime()-Date.now();if(left<=0){el.textContent="Срок вышел";return}const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000);el.textContent=`Осталось: ${d} дн. ${h} ч. ${m} мин.`})}
+setInterval(refreshOrderTimers,60000);
+setInterval(()=>{if(!document.hidden)loadOrdersSystem()},30000);
+const {data:orderRoles}=await db.from("msb_staff_roles").select("role").eq("user_id",user.id);orderRoleSet=new Set((orderRoles||[]).map(x=>x.role));
+await loadOrdersSystem();updateOrderMode();
+const orderParams=new URLSearchParams(location.search);
+if(orderParams.get("newOrder")==="1"){orderForm.hidden=false;orderMode.value=orderParams.get("mode")==="studio"?"studio":"direct";await loadOrderBuilders();if(orderParams.get("builder"))orderBuilder.value=orderParams.get("builder");updateOrderMode();openAccountPanel("ordersPanel");setTimeout(()=>orderForm.scrollIntoView({behavior:"smooth",block:"start"}),100);}
+
+$("logout").addEventListener("click",async()=>{const b=$("logout");b.disabled=true;const {error}=await db.auth.signOut();if(error){b.disabled=false;message(error.message,"error");return}location.replace("auth.html")});
+})();
+</script><script src="msb-account.js"></script></body></html>
