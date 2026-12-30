@@ -156,6 +156,30 @@
           </div>
         </section>
       <div class="actions" id="settingsActions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
+      <section class="profile-share-box notification-settings" id="notificationSettings">
+        <div class="panel-heading"><span>NOTIFICATIONS</span><h2>Уведомления</h2><p>Получайте сообщения о заказах и новых сообщениях, даже когда сайт закрыт.</p></div>
+        <div class="notification-channel">
+          <div><h3>Email</h3><p class="hint">Отправка на адрес, указанный при регистрации: <strong id="notificationEmail">загрузка…</strong></p></div>
+          <label><input type="checkbox" id="notifyEmailEnabled" checked> Включить email</label>
+          <div class="notification-options">
+            <label><input type="checkbox" id="notifyEmailOrders" checked> Новые заказы</label>
+            <label><input type="checkbox" id="notifyEmailStatus" checked> Изменения статуса заказа</label>
+            <label><input type="checkbox" id="notifyEmailMessages" checked> Новые сообщения</label>
+          </div>
+        </div>
+        <div class="notification-channel">
+          <div><h3>Telegram</h3><p class="hint" id="telegramConnectionState">Telegram не привязан.</p></div>
+          <button class="btn primary" id="connectTelegram" type="button">Привязать Telegram</button>
+          <div class="notification-options">
+            <label><input type="checkbox" id="notifyTelegramEnabled"> Включить Telegram</label>
+            <label><input type="checkbox" id="notifyTelegramOrders" checked> Новые заказы</label>
+            <label><input type="checkbox" id="notifyTelegramStatus" checked> Изменения статуса заказа</label>
+            <label><input type="checkbox" id="notifyTelegramMessages" checked> Новые сообщения</label>
+          </div>
+          <p class="hint" id="telegramLinkHint">После нажатия откроется бот MS Builders Notifications. Нажмите Start, чтобы завершить привязку.</p>
+        </div>
+        <div class="actions"><button class="btn primary" id="saveNotificationSettings" type="button">Сохранить настройки уведомлений</button><span class="hint" id="notificationSaveState" role="status"></span></div>
+      </section>
       <section class="profile-share-box">
         <div class="panel-heading"><span>PUBLIC PROFILE</span><h2>Публичная страница</h2><p>Поделитесь ссылкой, чтобы другие участники могли открыть ваш профиль.</p></div>
         <div class="profile-share-row"><input id="profileShareUrl" type="text" readonly aria-label="Ссылка на публичный профиль"><button class="btn primary" id="copyProfileShare" type="button">Копировать ссылку</button><a class="btn" id="openProfileShare" href="player.html" target="_blank" rel="noopener">Открыть профиль</a></div>
@@ -517,6 +541,42 @@ async function bridgeRequest(path, options={}){
   if(!response.ok) throw new Error(result.error||("Ошибка API: "+response.status));
   return result;
 }
+const notificationFields={
+  email_enabled:"notifyEmailEnabled",email_orders:"notifyEmailOrders",email_order_status:"notifyEmailStatus",email_messages:"notifyEmailMessages",
+  telegram_enabled:"notifyTelegramEnabled",telegram_orders:"notifyTelegramOrders",telegram_order_status:"notifyTelegramStatus",telegram_messages:"notifyTelegramMessages"
+};
+async function loadNotificationSettings(){
+  try{
+    const [prefs,session]=await Promise.all([bridgeRequest("/notifications/preferences"),db.auth.getSession()]);
+    const email=session.data?.session?.user?.email||"не указан";
+    $("notificationEmail").textContent=email;
+    for(const [key,id] of Object.entries(notificationFields)) $(id).checked=!!prefs[key];
+    const connected=!!prefs.telegram_chat_id;
+    $("telegramConnectionState").textContent=connected?"Telegram успешно привязан.":"Telegram не привязан.";
+    $("connectTelegram").textContent=connected?"Перепривязать Telegram":"Привязать Telegram";
+    $("notifyTelegramEnabled").disabled=!connected;
+    $("telegramLinkHint").textContent=connected?"Можно включить Telegram и выбрать типы уведомлений.":"После нажатия откроется бот. Нажмите Start, чтобы завершить привязку.";
+  }catch(error){$("notificationSaveState").textContent="Не удалось загрузить настройки: "+error.message;}
+}
+$("saveNotificationSettings").addEventListener("click",async()=>{
+  const button=$("saveNotificationSettings");button.disabled=true;
+  try{
+    const payload={};for(const [key,id] of Object.entries(notificationFields))payload[key]=$(id).checked;
+    await bridgeRequest("/notifications/preferences",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    $("notificationSaveState").textContent="Настройки сохранены.";
+  }catch(error){$("notificationSaveState").textContent="Ошибка: "+error.message;}
+  finally{button.disabled=false;}
+});
+$("connectTelegram").addEventListener("click",async()=>{
+  const button=$("connectTelegram");button.disabled=true;
+  const popup=window.open("about:blank","_blank");
+  try{
+    const result=await bridgeRequest("/notifications/telegram-code",{method:"POST"});
+    if(popup)popup.location.href=result.url;else $("telegramLinkHint").textContent="Откройте ссылку вручную: "+result.url;
+    $("telegramLinkHint").textContent="В боте нажмите Start. Код действует до 10 минут: "+result.code;
+  }catch(error){if(popup)popup.close();$("telegramLinkHint").textContent="Не удалось создать ссылку: "+error.message;}
+  finally{button.disabled=false;}
+});
 function renderMinecraftStatus(linked, stats){
   const status=$("minecraftStatus"), button=$("requestMinecraftCode");
   if(linked){
@@ -891,7 +951,8 @@ async function compressBuildPhoto(file){
   for(let q=.88;q>=.35;q-=.08){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",q));if(blob&&blob.size<=1024*1024)return blob;}
   throw new Error("Не удалось сжать изображение до 1 МБ.");
 }
-try{await loadProfile();await loadBuilderRole();loading.hidden=true;app.hidden=false;applyAccountHash();renderBuildSlots();renderCardSkin();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
+try{await loadProfile();
+await loadNotificationSettings();await loadBuilderRole();loading.hidden=true;app.hidden=false;applyAccountHash();renderBuildSlots();renderCardSkin();await loadMinecraftLink();await loadBuilderRole()}catch(e){loading.hidden=true;message("Не удалось загрузить профиль. Детали: "+e.message,"error");return}
 $("avatarFile").addEventListener("change",async()=>{
 const file=$("avatarFile").files[0];if(!file)return;
 if(file.size>10*1024*1024){message("Исходный файл больше 10 МБ. Выберите изображение поменьше.","error");$("avatarFile").value="";return}

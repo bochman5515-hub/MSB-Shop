@@ -123,13 +123,157 @@ async function loadXpStats(env, discordId) {
     return { available: false, reason: "xp_api_unavailable" };
   }
 }
+
+async function notifyEmail(env, to, subject, html) {
+  if (!env.RESEND_API_KEY || !to) return false;
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env.RESEND_FROM || "MS Builders <notifications@ms-builders.site>", to: [to], subject, html })
+  });
+  return response.ok;
+}
+async function notifyTelegram(env, chatId, text) {
+  if (!env.TELEGRAM_BOT_TOKEN || !chatId) return false;
+  const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true })
+  });
+  return response.ok;
+}
+async function getAuthEmail(env, userId) {
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  const response = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` }
+  });
+  if (!response.ok) return null;
+  const data = await response.json();
+  return data.email || null;
+}
+async function handleTelegramUpdate(request, env) {
+  const secret = env.TELEGRAM_WEBHOOK_SECRET || "";
+  if (!secret || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret)
+    return json(request, { error: "Unauthorized Telegram webhook" }, 401);
+  const update = await request.json().catch(() => null);
+  const message = update?.message;
+  const chatId = message?.chat?.id;
+  const text = String(message?.text || "").trim();
+  const match = text.match(/^\/start(?:@\w+)?\s+(MSBN-[A-Z2-9]{6})$/i);
+  if (!chatId || !match) return json(request, { ok: true });
+  const codeHash = await sha256Hex(match[1].toUpperCase());
+  const found = await serviceRequest(env, `msb_telegram_link_codes?code_hash=eq.${codeHash}&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=user_id`, { method: "GET" });
+  if (!found.ok) return json(request, { error: "Could not validate link code" }, 500);
+  const rows = await found.json();
+  if (!rows?.length) {
+    await notifyTelegram(env, chatId, "Код привязки недействителен или истёк. Создайте новый код в личном кабинете MS Builders.");
+    return json(request, { ok: true });
+  }
+  const userId = rows[0].user_id;
+  const saved = await serviceRequest(env, `msb_notification_preferences?user_id=eq.${encodeURIComponent(userId)}`, {
+    method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ user_id: userId, telegram_chat_id: String(chatId), telegram_enabled: true })
+  });
+  if (!saved.ok) return json(request, { error: "Could not save Telegram link" }, 500);
+  await serviceRequest(env, `msb_telegram_link_codes?code_hash=eq.${codeHash}`, { method: "DELETE" });
+  await notifyTelegram(env, chatId, "Telegram успешно привязан к MS Builders. Теперь вы будете получать выбранные уведомления.");
+  return json(request, { ok: true });
+}
+async function dispatchNotifications(env) {
+  const response = await serviceRequest(env, "msb_notification_outbox?status=eq.pending&select=*&order=created_at.asc&limit=30", { method: "GET" });
+  if (!response.ok) return;
+  const jobs = await response.json();
+  for (const job of jobs || []) {
+    const claimed = await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.pending`, {
+      method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "processing", attempts: Number(job.attempts || 0) + 1 })
+    });
+    if (!claimed.ok) continue;
+    try {
+      const prefsResponse = await serviceRequest(env, `msb_notification_preferences?user_id=eq.${encodeURIComponent(job.user_id)}&select=*`, { method: "GET" });
+      const prefs = prefsResponse.ok ? (await prefsResponse.json())[0] : null;
+      if (!prefs) throw new Error("Notification preferences not found");
+      const type = job.event_type;
+      const emailType = type === "new_order" ? prefs.email_orders : type === "order_status" ? prefs.email_order_status : prefs.email_messages;
+      const telegramType = type === "new_order" ? prefs.telegram_orders : type === "order_status" ? prefs.telegram_order_status : prefs.telegram_messages;
+      const title = String(job.title || "Уведомление MS Builders").slice(0, 180);
+      const body = String(job.body || "").slice(0, 1500);
+      const url = "https://ms-builders.site/" + (job.deep_link || "account.html");
+      let attempted = false, failed = false;
+      if (prefs.email_enabled && emailType) {
+        const email = await getAuthEmail(env, job.user_id);
+        if (email) {
+          attempted = true;
+          const safe = value => value.replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+          if (!(await notifyEmail(env, email, title, `<div style="font-family:Arial,sans-serif;max-width:600px"><h2>${safe(title)}</h2><p>${safe(body)}</p><p><a href="${url}">Открыть MS Builders</a></p></div>`))) failed = true;
+        }
+      }
+      if (prefs.telegram_enabled && prefs.telegram_chat_id && telegramType) {
+        attempted = true;
+        if (!(await notifyTelegram(env, prefs.telegram_chat_id, `${title}\n\n${body}\n\n${url}`))) failed = true;
+      }
+      if (failed) throw new Error("One or more notification channels failed");
+      await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}`, {
+        method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "sent", sent_at: new Date().toISOString(), last_error: attempted ? null : "No channels enabled" })
+      });
+    } catch (error) {
+      const attempts = Number(job.attempts || 0) + 1;
+      await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}`, {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ status: attempts >= 5 ? "failed" : "pending", last_error: String(error?.message || error).slice(0, 500) })
+      });
+    }
+  }
+}
+
 export default {
+  async scheduled(controller, env, ctx) { await dispatchNotifications(env); },
   async fetch(request, env) {
     if (!corsAllowed(request)) return json(request, { error: "Origin not allowed" }, 403);
     const headers = corsHeaders(request);
     if (request.method === "OPTIONS") return new Response(null, { headers });
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
+
+    if (request.method === "POST" && url.pathname === "/telegram/webhook")
+      return await handleTelegramUpdate(request, env);
+
+    if (url.pathname === "/notifications/preferences" && request.method === "GET") {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const r = await serviceRequest(env, `msb_notification_preferences?user_id=eq.${encodeURIComponent(user.id)}&select=email_enabled,email_orders,email_order_status,email_messages,telegram_enabled,telegram_orders,telegram_order_status,telegram_messages,telegram_chat_id`, { method: "GET" });
+      if (!r.ok) return json(request, { error: "Could not load preferences" }, 500);
+      const rows = await r.json();
+      return json(request, rows?.[0] || { email_enabled: true, email_orders: true, email_order_status: true, email_messages: true, telegram_enabled: false, telegram_orders: true, telegram_order_status: true, telegram_messages: true, telegram_chat_id: null });
+    }
+    if (url.pathname === "/notifications/preferences" && request.method === "PATCH") {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      const body = await request.json().catch(() => null);
+      const keys = ["email_enabled","email_orders","email_order_status","email_messages","telegram_enabled","telegram_orders","telegram_order_status","telegram_messages"];
+      const update = {};
+      for (const key of keys) if (typeof body?.[key] === "boolean") update[key] = body[key];
+      if (!Object.keys(update).length) return json(request, { error: "No valid preferences" }, 400);
+      const r = await serviceRequest(env, "msb_notification_preferences", {
+        method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify({ user_id: user.id, ...update })
+      });
+      if (!r.ok) return json(request, { error: "Could not save preferences", detail: await r.text() }, 500);
+      return json(request, { saved: true });
+    }
+    if (request.method === "POST" && url.pathname === "/notifications/telegram-code") {
+      const user = await getUser(request, env);
+      if (!user?.id) return json(request, { error: "Unauthorized" }, 401);
+      if (!env.TELEGRAM_BOT_USERNAME) return json(request, { error: "Telegram bot is not configured" }, 503);
+      const raw = crypto.getRandomValues(new Uint8Array(6));
+      const code = "MSBN-" + [...raw].map(x => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
+      const codeHash = await sha256Hex(code);
+      const expiresAt = new Date(Date.now()+10*60*1000).toISOString();
+      const r = await serviceRequest(env, "msb_telegram_link_codes", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ user_id: user.id, code_hash: codeHash, expires_at: expiresAt })
+      });
+      if (!r.ok) return json(request, { error: "Could not create Telegram link code" }, 500);
+      return json(request, { code, expires_at: expiresAt, url: `https://t.me/${env.TELEGRAM_BOT_USERNAME}?start=${code}` });
+    }
 
 
     // Request a one-time Minecraft link code (authenticated website user).
