@@ -124,44 +124,40 @@ async function loadXpStats(env, discordId) {
   }
 }
 
-async function notifyEmail(env, to, subject, html) {
-  if (!env.RESEND_API_KEY) return { ok: false, error: "RESEND_API_KEY is not configured" };
-  if (!to) return { ok: false, error: "Recipient email is missing" };
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env.RESEND_FROM || "MS Builders <notifications@mail.ms-builders.site>", to: [to], subject, html })
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    console.error("Resend API error", response.status, JSON.stringify(payload).slice(0, 1000));
-    return { ok: false, error: `Resend HTTP ${response.status}: ${payload.message || payload.name || "request failed"}` };
+// Результат канала: "sent" — доставлено, "retry" — можно повторить, "failed" — повторять нельзя.
+async function notifyEmail(env, to, subject, html, key) {
+  if (!env.RESEND_API_KEY) return { state: "failed", error: "RESEND_API_KEY is not configured" };
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      // По этому ключу Resend узнаёт повтор и не шлёт второе такое же письмо.
+      headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify({ from: env.RESEND_FROM || "MS Builders <notifications@mail.ms-builders.site>", to: [to], subject, html }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (response.ok) return { state: "sent" };
+    const payload = await response.json().catch(() => ({}));
+    const repeat = response.status === 429 || response.status >= 500 || payload.name === "concurrent_idempotent_requests";
+    return { state: repeat ? "retry" : "failed", error: `Resend HTTP ${response.status}: ${payload.message || payload.name || "request failed"}` };
+  } catch (error) {
+    return { state: "retry", error: `Resend: ${error?.message || error}` };
   }
-  return { ok: true, id: payload.id || null };
 }
 async function notifyTelegram(env, chatId, text) {
-  if (!env.TELEGRAM_BOT_TOKEN) return { ok: false, error: "TELEGRAM_BOT_TOKEN is not configured" };
-  if (!chatId) return { ok: false, error: "Telegram chat ID is missing" };
-  const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true })
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok || payload.ok === false) {
-    const description = String(payload.description || payload.error || "request failed").slice(0, 400);
-    console.error("Telegram API error", response.status, description);
-    return { ok: false, error: `Telegram HTTP ${response.status}: ${description}` };
+  if (!env.TELEGRAM_BOT_TOKEN) return { state: "failed", error: "TELEGRAM_BOT_TOKEN is not configured" };
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (response.ok) return { state: "sent" };
+    const payload = await response.json().catch(() => ({}));
+    return { state: response.status === 429 ? "retry" : "failed", error: `Telegram HTTP ${response.status}: ${String(payload.description || "request failed").slice(0, 300)}` };
+  } catch (error) {
+    // Ответа нет, но сообщение могло уйти. Повтор дал бы дубль. Текст ошибки не пишем: в адресе есть токен.
+    return { state: "failed", error: `Telegram: no response (${error?.name || "error"})` };
   }
-  return { ok: true, id: payload.result?.message_id || null };
-}
-async function getAuthEmail(env, userId) {
-  if (!env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const response = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
-    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` }
-  });
-  if (!response.ok) return null;
-  const data = await response.json();
-  return data.email || null;
 }
 async function handleTelegramUpdate(request, env) {
   const secret = env.TELEGRAM_WEBHOOK_SECRET || "";
@@ -187,107 +183,49 @@ async function handleTelegramUpdate(request, env) {
     body: JSON.stringify({ user_id: userId, telegram_chat_id: String(chatId), telegram_enabled: true })
   });
   if (!saved.ok) return json(request, { error: "Could not save Telegram link" }, 500);
+  // Один Telegram — один аккаунт. Иначе в него приходят уведомления чужих аккаунтов.
+  const released = await serviceRequest(env, `msb_notification_preferences?telegram_chat_id=eq.${encodeURIComponent(String(chatId))}&user_id=neq.${encodeURIComponent(userId)}`, {
+    method: "PATCH", headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ telegram_chat_id: null, telegram_enabled: false })
+  });
+  if (!released.ok) return json(request, { error: "Could not release the previous Telegram link" }, 500);
+  const moved = ((await released.json().catch(() => [])) || []).length > 0;
   await serviceRequest(env, `msb_telegram_link_codes?code_hash=eq.${codeHash}`, { method: "DELETE" });
-  await notifyTelegram(env, chatId, "Telegram успешно привязан к MS Builders. Теперь вы будете получать выбранные уведомления.");
+  await notifyTelegram(env, chatId, "Telegram успешно привязан к MS Builders. Теперь вы будете получать выбранные уведомления."
+    + (moved ? " От прежнего аккаунта этот Telegram отвязан." : ""));
   return json(request, { ok: true });
 }
+// Кому и что отправлять, решает база (notifications-routing.sql). Воркер только доставляет.
 async function dispatchNotifications(env) {
-  // Limit each scheduled invocation to four jobs to stay below Cloudflare's subrequest ceiling.
-  const response = await serviceRequest(env, "msb_notification_outbox?status=eq.pending&select=*&order=created_at.asc&limit=4", { method: "GET" });
+  // До 15 событий за запуск: это не больше 46 запросов при лимите Cloudflare в 50.
+  const response = await serviceRequest(env, "rpc/msb_notify_claim", { method: "POST", body: JSON.stringify({ p_limit: 15 }) });
   if (!response.ok) {
     console.error("Notification queue read failed", response.status, (await response.text()).slice(0, 500));
     return;
   }
-  const jobs = await response.json();
-  for (const job of jobs || []) {
-    const claimed = await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.pending`, {
-      method: "PATCH", headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ status: "processing", attempts: Number(job.attempts || 0) + 1 })
-    });
-    if (!claimed.ok) {
-      console.error("Notification claim failed", job.id, claimed.status, (await claimed.text()).slice(0, 500));
-      continue;
-    }
-    const claimedRows = await claimed.json().catch(() => []);
-    if (!Array.isArray(claimedRows) || claimedRows.length === 0) continue;
-
-    const errors = [];
-    let attempted = false;
+  const safe = value => value.replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+  for (const job of (await response.json()) || []) {
+    const title = String(job.title || "Уведомление MS Builders");
+    const body = String(job.body || "");
+    const url = "https://ms-builders.site/" + (job.deep_link || "account.html");
+    const none = { state: null, error: null };
+    const [email, telegram] = await Promise.all([
+      job.email ? notifyEmail(env, job.email, title, `<div style="font-family:Arial,sans-serif;max-width:600px"><h2>${safe(title)}</h2><p style="white-space:pre-line">${safe(body)}</p><p><a href="${safe(url)}">Открыть MS Builders</a></p></div>`, `msb-${job.id}`) : none,
+      job.telegram_chat_id ? notifyTelegram(env, job.telegram_chat_id, `${title}\n\n${body}\n\n${url}`) : none
+    ]);
+    const errors = [email.error, telegram.error].filter(Boolean).join(" | ");
+    if (errors) console.error("Notification delivery problem", job.id, errors);
     try {
-      const prefsResponse = await serviceRequest(env, `msb_notification_preferences?user_id=eq.${encodeURIComponent(job.user_id)}&select=*`, { method: "GET" });
-      if (!prefsResponse.ok) throw new Error(`Preferences HTTP ${prefsResponse.status}: ${(await prefsResponse.text()).slice(0, 300)}`);
-      const prefs = (await prefsResponse.json())[0];
-      if (!prefs) throw new Error("Notification preferences not found");
-
-      const type = job.event_type;
-      const emailType = type === "new_order" ? prefs.email_orders : type === "order_status" ? prefs.email_order_status : prefs.email_messages;
-      const telegramType = type === "new_order" ? prefs.telegram_orders : type === "order_status" ? prefs.telegram_order_status : prefs.telegram_messages;
-      const title = String(job.title || "Уведомление MS Builders").slice(0, 180);
-      const body = String(job.body || "").slice(0, 1500);
-      const url = "https://ms-builders.site/" + (job.deep_link || "account.html");
-
-      const markChannelSent = async column => {
-        const result = await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.processing`, {
-          method: "PATCH", headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ [column]: new Date().toISOString() })
-        });
-        if (!result.ok) throw new Error(`Could not record ${column}: HTTP ${result.status} ${(await result.text()).slice(0, 250)}`);
-      };
-
-      // Channels are independent: a failure in one does not prevent attempting the other.
-      if (prefs.email_enabled && emailType && !job.email_sent_at) {
-        attempted = true;
-        try {
-          const email = await getAuthEmail(env, job.user_id);
-          if (!email) throw new Error("Could not resolve recipient email from Supabase Auth");
-          const safe = value => value.replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
-          const emailResult = await notifyEmail(env, email, title, `<div style="font-family:Arial,sans-serif;max-width:600px"><h2>${safe(title)}</h2><p>${safe(body)}</p><p><a href="${url}">Открыть MS Builders</a></p></div>`);
-          if (!emailResult.ok) throw new Error(emailResult.error || "Email delivery failed");
-          await markChannelSent("email_sent_at");
-        } catch (error) {
-          const message = String(error?.message || error).slice(0, 500);
-          errors.push(`email: ${message}`);
-          console.error("Notification email channel failed", job.id, message);
-        }
-      }
-
-      if (prefs.telegram_enabled && prefs.telegram_chat_id && telegramType && !job.telegram_sent_at) {
-        attempted = true;
-        try {
-          const telegramResult = await notifyTelegram(env, prefs.telegram_chat_id, `${title}\n\n${body}\n\n${url}`);
-          if (!telegramResult.ok) throw new Error(telegramResult.error || "Telegram delivery failed");
-          await markChannelSent("telegram_sent_at");
-        } catch (error) {
-          const message = String(error?.message || error).slice(0, 500);
-          errors.push(`telegram: ${message}`);
-          console.error("Notification Telegram channel failed", job.id, message);
-        }
-      }
-
-      if (errors.length) {
-        const attempts = Number(job.attempts || 0) + 1;
-        const update = await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.processing`, {
-          method: "PATCH", headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ status: attempts >= 5 ? "failed" : "pending", last_error: errors.join(" | ").slice(0, 1000) })
-        });
-        if (!update.ok) console.error("Could not update failed notification", job.id, update.status, (await update.text()).slice(0, 300));
-        continue;
-      }
-
-      const completed = await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.processing`, {
-        method: "PATCH", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ status: "sent", sent_at: new Date().toISOString(), last_error: attempted ? null : "No channels enabled" })
+      const saved = await serviceRequest(env, "rpc/msb_notify_finish", {
+        method: "POST", body: JSON.stringify({ p_id: job.id, p_email: email.state, p_telegram: telegram.state, p_error: errors || null })
       });
-      if (!completed.ok) console.error("Could not mark notification as sent", job.id, completed.status, (await completed.text()).slice(0, 300));
+      // Не записали итог: через 10 минут база вернёт задачу, но Telegram повторять не станет.
+      if (!saved.ok) console.error("Could not record notification result", job.id, saved.status, (await saved.text()).slice(0, 300));
     } catch (error) {
-      const attempts = Number(job.attempts || 0) + 1;
-      const message = String(error?.message || error).slice(0, 1000);
-      console.error("Notification job failed", job.id, message);
-      await serviceRequest(env, `msb_notification_outbox?id=eq.${encodeURIComponent(job.id)}&status=eq.processing`, {
-        method: "PATCH", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ status: attempts >= 5 ? "failed" : "pending", last_error: message })
-      });
+      console.error("Could not record notification result", job.id, String(error?.message || error));
     }
+    // Resend принимает не больше двух писем в секунду.
+    if (job.email) await new Promise(resolve => setTimeout(resolve, 600));
   }
 }
 
