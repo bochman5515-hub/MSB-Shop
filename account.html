@@ -120,6 +120,30 @@
         <div class="field"><label for="skinFile">Скин игрока</label>
           <div class="skin-row"><label class="btn primary" for="skinFile">Загрузить скин (PNG)</label><input id="skinFile" type="file" accept="image/png" hidden><button class="btn" id="skinRemove" type="button" hidden>Убрать свой скин</button></div>
           <div class="hint" id="skinHint"></div></div>
+      <section class="profile-share-box notification-settings" id="notificationSettings">
+        <div class="panel-heading"><span>NOTIFICATIONS</span><h2>Уведомления</h2><p>Получайте сообщения о заказах и новых сообщениях, даже когда сайт закрыт.</p></div>
+        <div class="notification-channel">
+          <div><h3>Email</h3><p class="hint">Отправка на адрес, указанный при регистрации: <strong id="notificationEmail">загрузка…</strong></p></div>
+          <label><input type="checkbox" id="notifyEmailEnabled" checked> Включить email</label>
+          <div class="notification-options">
+            <label><input type="checkbox" id="notifyEmailOrders" checked> Новые заказы</label>
+            <label><input type="checkbox" id="notifyEmailStatus" checked> Изменения статуса заказа</label>
+            <label><input type="checkbox" id="notifyEmailMessages" checked> Новые сообщения</label>
+          </div>
+        </div>
+        <div class="notification-channel">
+          <div><h3>Telegram</h3><p class="hint" id="telegramConnectionState">Telegram не привязан.</p></div>
+          <button class="btn primary" id="connectTelegram" type="button">Привязать Telegram</button>
+          <div class="notification-options">
+            <label><input type="checkbox" id="notifyTelegramEnabled"> Включить Telegram</label>
+            <label><input type="checkbox" id="notifyTelegramOrders" checked> Новые заказы</label>
+            <label><input type="checkbox" id="notifyTelegramStatus" checked> Изменения статуса заказа</label>
+            <label><input type="checkbox" id="notifyTelegramMessages" checked> Новые сообщения</label>
+          </div>
+          <p class="hint" id="telegramLinkHint">После нажатия откроется бот MS Builders Notifications. Нажмите Start, чтобы завершить привязку.</p>
+        </div>
+        <div class="actions"><button class="btn primary" id="saveNotificationSettings" type="button">Сохранить настройки уведомлений</button><span class="hint" id="notificationSaveState" role="status"></span></div>
+      </section>
         </section>
         <section class="settings-pane" data-pane="styles" role="tabpanel" hidden>
           <div class="styles-head"><div><h3 class="section-title">Стиль ID-карточки</h3><p class="hint">Стили открываются за достижения на аккаунте. Выбранный стиль сохраняется сразу и виден на вашей публичной странице.</p></div><button type="button" class="btn styles-reset" id="styleReset">Базовый вид</button></div>
@@ -156,30 +180,7 @@
           </div>
         </section>
       <div class="actions" id="settingsActions"><button class="btn primary" id="save" type="submit">Сохранить профиль</button></div></div></form>
-      <section class="profile-share-box notification-settings" id="notificationSettings">
-        <div class="panel-heading"><span>NOTIFICATIONS</span><h2>Уведомления</h2><p>Получайте сообщения о заказах и новых сообщениях, даже когда сайт закрыт.</p></div>
-        <div class="notification-channel">
-          <div><h3>Email</h3><p class="hint">Отправка на адрес, указанный при регистрации: <strong id="notificationEmail">загрузка…</strong></p></div>
-          <label><input type="checkbox" id="notifyEmailEnabled" checked> Включить email</label>
-          <div class="notification-options">
-            <label><input type="checkbox" id="notifyEmailOrders" checked> Новые заказы</label>
-            <label><input type="checkbox" id="notifyEmailStatus" checked> Изменения статуса заказа</label>
-            <label><input type="checkbox" id="notifyEmailMessages" checked> Новые сообщения</label>
-          </div>
-        </div>
-        <div class="notification-channel">
-          <div><h3>Telegram</h3><p class="hint" id="telegramConnectionState">Telegram не привязан.</p></div>
-          <button class="btn primary" id="connectTelegram" type="button">Привязать Telegram</button>
-          <div class="notification-options">
-            <label><input type="checkbox" id="notifyTelegramEnabled"> Включить Telegram</label>
-            <label><input type="checkbox" id="notifyTelegramOrders" checked> Новые заказы</label>
-            <label><input type="checkbox" id="notifyTelegramStatus" checked> Изменения статуса заказа</label>
-            <label><input type="checkbox" id="notifyTelegramMessages" checked> Новые сообщения</label>
-          </div>
-          <p class="hint" id="telegramLinkHint">После нажатия откроется бот MS Builders Notifications. Нажмите Start, чтобы завершить привязку.</p>
-        </div>
-        <div class="actions"><button class="btn primary" id="saveNotificationSettings" type="button">Сохранить настройки уведомлений</button><span class="hint" id="notificationSaveState" role="status"></span></div>
-      </section>
+
       <section class="profile-share-box">
         <div class="panel-heading"><span>PUBLIC PROFILE</span><h2>Публичная страница</h2><p>Поделитесь ссылкой, чтобы другие участники могли открыть ваш профиль.</p></div>
         <div class="profile-share-row"><input id="profileShareUrl" type="text" readonly aria-label="Ссылка на публичный профиль"><button class="btn primary" id="copyProfileShare" type="button">Копировать ссылку</button><a class="btn" id="openProfileShare" href="player.html" target="_blank" rel="noopener">Открыть профиль</a></div>
