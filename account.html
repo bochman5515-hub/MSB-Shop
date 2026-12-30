@@ -5,11 +5,11 @@
 <title>Профиль — MS Builders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link
-    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Pixelify+Sans:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600&family=Lilita+One&family=Oxanium:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Pixelify+Sans:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Lilita+One&family=Oxanium:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   >
 
-  <link rel="stylesheet" href="msb-base.css?v=id15">
+  <link rel="stylesheet" href="msb-base.css?v=id16">
   <link rel="stylesheet" href="msb-account.css?v=align1">
 </head>
 <body><header class="site-header">
@@ -675,7 +675,7 @@ const CARD_STYLES=[
   {key:"archive",name:"Архив",sample:"STAFF",desc:"Белый бейдж с фиолетовым галфтоном, круглая печать и полоса-подпись внизу.",hint:"Наиграйте 1000 часов на сервере",need:1000,value:()=>Math.floor((Number(lastStats?.playtime_seconds)||0)/3600),unit:"ч"},
   {key:"studio",name:"Фэнтези",sample:"ARCADE",desc:"Тёплый бежевый пропуск: розовый шрифт с засечками, детальные пиксельные звёзды и узор из лент.",hint:"Получите ранг билдера",need:1,value:()=>isBuilder?1:0},
   {key:"pink",name:"Вайс-Сити",sample:"Portfolio",desc:"Розовое удостоверение с пальмами, силуэтом города.",hint:"Выполните 500 достижений",need:500,value:()=>Number(lastStats?.advancements_completed)||0,unit:""},
-  {key:"grunge",name:"Гранж",sample:"STICKER",desc:"Хром, колючая проволока и красное жидкое пламя.",hint:"Станьте спонсором проекта. Скоро",need:1,value:()=>0}
+  {key:"grunge",name:"Гранж",sample:"STICKER",desc:"Пиксельный хром, колючая проволока и красное пламя.",hint:"Станьте спонсором проекта. Скоро",need:1,value:()=>0}
 ];
 const SVG_LOCK='<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2h6v1h1v4h2v8H2V7h2V3h1zm1 2v3h4V4zm1 6v3h2v-3z"/></svg>';
 const SVG_CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M4 12l6 6L20 6"/></svg>';
