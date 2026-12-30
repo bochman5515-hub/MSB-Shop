@@ -303,8 +303,8 @@ const SKIN_FRAG = `
     /* бардовый свет: цвета скина читаются, а белые и голубые отсветы уходят в вино */
     float edge = pow(1.0 - NdotV, 2.0);
     diffuse *= mix(vec3(1.0), vec3(0.96, 0.60, 0.66), uWine);
-    spec = mix(spec, dot(spec, vec3(0.3333)) * vec3(1.5, 0.08, 0.22), uWine);
-    vec3 wineRim = vec3(0.11, 0.002, 0.016) * (edge + rimN * 0.6) * uWine;
+    spec = mix(spec, dot(spec, vec3(0.3333)) * vec3(0.75, 0.03, 0.11), uWine);
+    vec3 wineRim = vec3(0.05, 0.001, 0.008) * (edge + rimN * 0.6) * uWine;
 
     vec3 color = neutralToneMap(diffuse + spec + wineRim);
 
