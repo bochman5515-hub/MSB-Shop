@@ -44,7 +44,7 @@
   >
 
   <link rel="stylesheet" href="msb-base.css?v=id18">
-  <link rel="stylesheet" href="msb-index.css">
+  <link rel="stylesheet" href="msb-index.css?v=9">
 </head>
 
 <body>
@@ -1930,6 +1930,7 @@ function builderResults() {
   if (builderSort === "price-asc") result.sort((a,b)=>a.price-b.price);
   else if (builderSort === "price-desc") result.sort((a,b)=>b.price-a.price);
   else result.sort((a,b)=>(b.rating||0)-(a.rating||0) || (b.reviewCount||0)-(a.reviewCount||0));
+  result.sort((a,b)=>b.sponsor-a.sponsor); // спонсоры всегда выше, внутри групп порядок сохраняется
   requestAnimationFrame(() => {
     const counter=$("#resultCount");
     if(counter)counter.textContent=`${result.length} из ${builders.length}`;
@@ -1943,14 +1944,14 @@ function builderResults() {
     const profileUrl=builder.username?`player.html?username=${encodeURIComponent(builder.username)}`:`player.html?id=${encodeURIComponent(builder.id)}`;
     const priceLabel=builder.price>0?`от ${money(builder.price)}`:"Бюджет уточняется";
     return `
-      <article class="card card-pad builder-card builder-card-live tilt">
+      <article class="card card-pad builder-card builder-card-live tilt${builder.sponsor?" sponsor":""}">
         ${photo}
         <div class="builder-head">
           <div class="builder-person">
             ${builder.avatar?`<img class="avatar" src="${esc(builder.avatar)}" alt="">`:avatar(builder.name,58)}
             <div class="builder-person-copy"><strong>${esc(builder.name)}</strong><small>${esc(builder.role)}</small></div>
           </div>
-          <span class="badge ${builder.free?"green":"orange"}">${builder.free?"Свободен":"Занят"}</span>
+          <div class="builder-badges">${builder.sponsor?`<span class="badge purple">Спонсор</span>`:""}<span class="badge ${builder.free?"green":"orange"}">${builder.free?"Свободен":"Занят"}</span></div>
         </div>
         <p class="card-copy">${esc(builder.about||"Участник команды MS Builders. Информация о себе пока не добавлена.")}</p>
         <div class="builder-price-row">
@@ -1993,6 +1994,9 @@ async function loadBuilderDirectory() {
       .select("id,username,display_name,minecraft_username,bio,avatar_path,build_photos,builder_available,builder_budget,avg_rating,review_count")
       .order("avg_rating",{ascending:false,nullsFirst:false}).order("review_count",{ascending:false});
     if(error)throw error;
+    // Каталог откроется, даже если список спонсоров недоступен.
+    const {data:sponsorRows}=await window.msbSupabase.from("public_sponsors").select("user_id");
+    const sponsors=new Set((sponsorRows||[]).map(r=>r.user_id));
     builders=(data||[]).map(p=>{
       const photos=Array.isArray(p.build_photos)?p.build_photos:[];
       const photoKey=photos.find(Boolean)||"";
@@ -2001,9 +2005,9 @@ async function loadBuilderDirectory() {
         role:"Билдер MS Builders",price:Number(p.builder_budget)||0,free:p.builder_available!==false,
         about:p.bio||"",avatar:p.avatar_path?(window.MSBFiles?.url?.(p.avatar_path)||p.avatar_path):"",
         photo:photoKey?(window.MSBFiles?.url?.(photoKey)||photoKey):"",
-        rating:Number(p.avg_rating)||0,reviewCount:Number(p.review_count)||0
+        rating:Number(p.avg_rating)||0,reviewCount:Number(p.review_count)||0,sponsor:sponsors.has(p.id)
       };
-    });
+    }).sort((a,b)=>b.sponsor-a.sponsor);
     buildersLoadError="";
   }catch(error){console.error("MSB builder directory:",error);buildersLoadError=error.message||String(error)}
   finally{buildersLoaded=true;if(route==="builders")refreshCatalog()}

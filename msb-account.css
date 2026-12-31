@@ -742,3 +742,6 @@ section.account-page .account-nav, section.account-page .account-nav-btn, sectio
 .gallery-editor[hidden] { display:none }
 #builderStatusCard[hidden] { display:none }
 #settingsPanel .portfolio-count { color:var(--black)!important;background:var(--yellow)!important }
+
+/* Фото сверх лимита после окончания спонсорства */
+.portfolio-thumb.over-limit img{opacity:.35}

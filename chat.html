@@ -12,7 +12,7 @@
   >
 
   <link rel="stylesheet" href="msb-base.css?v=id8">
-  <link rel="stylesheet" href="msb-chat.css">
+  <link rel="stylesheet" href="msb-chat.css?v=9">
 </head>
 <body>
 <header class="site-header">
@@ -32,18 +32,15 @@
 </header>
 
 <main class="wrap cx-wrap">
-  <div class="cx-intro">
-    <span class="badge orange">MSB / MESSENGER</span>
-    <h1 class="page-title">Центр связи</h1>
-    <p class="page-intro">Обсуждение заказов, поддержка сервера и общий чат.</p>
-  </div>
+  <h1 class="cx-page-title">Центр связи</h1>
   <div class="cx" id="cx" data-view="list">
     <aside class="cx-side" aria-label="Список чатов">
       <div class="cx-side-top">
         <div class="cx-title-row"><h2 class="cx-title">Чаты</h2><button class="cx-btn primary" id="newChat" type="button">+ Новый чат</button></div>
         <div class="cx-seg" id="boxes" role="group" aria-label="Чьи чаты показывать" hidden></div>
         <div class="cx-chips" id="topics" role="group" aria-label="Тема"></div>
-        <div class="cx-find"><input class="cx-search" id="search" type="search" placeholder="Ник, заказ или текст" aria-label="Поиск по чатам"><button class="cx-chip" id="showClosed" type="button" aria-pressed="false">Закрытые</button></div>
+        <input class="cx-search" id="search" type="search" placeholder="Ник, заказ или текст" aria-label="Поиск по чатам">
+        <div class="cx-states" id="states" role="group" aria-label="Открытые или архив"></div>
       </div>
       <div class="cx-list" id="list"><p class="cx-empty">Загружаем чаты…</p></div>
       <div class="cx-side-foot" id="staffLink" hidden><a class="cx-btn" href="staff.html">Роли и заказы</a></div>
@@ -218,6 +215,8 @@ function chatPerson(c){ // чей аватар показать
   if(c.order)return people.get(c.order.customer_id===uid?c.order.builder_id:c.order.customer_id);
   return c.mine?null:people.get(c.user_id);
 }
+// Архив: закрытые чаты и чаты завершённых, отклонённых и отменённых заказов.
+const archived=c=>c.status==="closed"||["completed","rejected","cancelled"].includes(c.order?.status);
 const inBox=c=>!staff||(box==="mine"?c.mine:!c.mine);
 function chip(host,cls,label,on,count,pick,color){
   const b=el("button",cls);b.type="button";b.setAttribute("aria-pressed",String(on));
@@ -236,17 +235,18 @@ function drawSide(){
     chip($("topics"),"cx-chip","Все",topic==="all",0,()=>{topic="all";drawSide()});
     shown.forEach(t=>chip($("topics"),"cx-chip",TOPICS[t].name,topic===t,unread(boxed.filter(c=>c.topic===t)),()=>{topic=t;drawSide()},TOPICS[t].color));
   }else topic="all";
-  $("showClosed").setAttribute("aria-pressed",String(status==="closed"));
+  const listed=boxed.filter(c=>topic==="all"||c.topic===topic);
+  $("states").replaceChildren(...[["open","Открытые"],["closed","Архив"]].map(([k,l])=>{const part=listed.filter(c=>archived(c)===(k==="closed")),b=el("button","",l+" · "+part.length),n=unread(part);b.type="button";b.setAttribute("aria-pressed",String(status===k));if(n){const x=el("span","cx-count",n);x.title="Непрочитанные";b.append(x)}b.onclick=()=>{status=k;drawSide()};return b}));
   drawList();
 }
 function drawList(){
   const q=$("search").value.trim().toLowerCase(),host=$("list"),top=host.scrollTop;
-  const list=chats.filter(c=>inBox(c)&&(topic==="all"||c.topic===topic)&&(c.status==="closed")===(status==="closed")&&(!q||[chatTitle(c),c.order?.title,people.get(c.user_id)?.username,personName(chatPerson(c)),c.last?.body].join(" ").toLowerCase().includes(q)));
+  const list=chats.filter(c=>inBox(c)&&(topic==="all"||c.topic===topic)&&archived(c)===(status==="closed")&&(!q||[chatTitle(c),c.order?.title,people.get(c.user_id)?.username,personName(chatPerson(c)),c.last?.body].join(" ").toLowerCase().includes(q)));
   host.replaceChildren();
   if(!list.length){
     const e=el("div","cx-empty");
     if(q)e.append(el("b","","Ничего не найдено"),el("span","","Попробуйте другой ник или номер заказа."));
-    else if(status==="closed")e.append(el("b","","Закрытых чатов нет"));
+    else if(status==="closed")e.append(el("b","","В архиве пусто"));
     else if(staff&&box==="inbox")e.append(el("b","","Всё разобрано"),el("span","",topic==="all"?"Новые сообщения игроков появятся здесь.":TOPICS[topic].none));
     else e.append(el("b","","Чатов пока нет"),el("span","","Нажмите «Новый чат», чтобы написать команде."));
     host.append(e);return;
@@ -264,7 +264,6 @@ function drawList(){
   host.scrollTop=top;
 }
 $("search").addEventListener("input",drawList);
-$("showClosed").onclick=()=>{status=status==="closed"?"open":"closed";drawSide()};
 
 // ---------- новый чат ----------
 function showStart(){
@@ -471,7 +470,7 @@ $("composer").addEventListener("submit",async e=>{
 try{await loadChats()}catch(e){$("list").replaceChildren(el("p","cx-empty","Не удалось загрузить чаты: "+e.message));return}
 const params=new URLSearchParams(location.search),orderId=params.get("order"),wanted=chats.find(c=>orderId?c.order?.id===orderId:c.id===params.get("chat"));
 showStart();$("cx").dataset.view="list";
-if(wanted){if(staff)box=wanted.mine?"mine":"inbox";status=wanted.status==="closed"?"closed":"open";await openChat(wanted)}
+if(wanted){if(staff)box=wanted.mine?"mine":"inbox";status=archived(wanted)?"closed":"open";await openChat(wanted)}
 else if(orderId)toast("Чат этого заказа вам пока недоступен.","error");
 let polling=false;
 async function poll(){if(polling||document.hidden)return;polling=true;try{await loadChats();await loadMessages()}catch(e){console.warn(e)}finally{polling=false}}

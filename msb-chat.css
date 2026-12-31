@@ -158,17 +158,17 @@ body:has(.cx){overflow-x:hidden}
 }
 @media(max-width:480px){.cx-send-label{display:none}}
 
-/* Раскладка страницы чатов под общий дизайн: шапка фиксированная (83px), отступы считаем от неё */
-.cx-wrap{width:min(calc(100% - 48px),1500px);margin:0 auto!important;padding:calc(var(--cx-top,84px) + 22px) 0 36px}
-.cx-intro{margin-bottom:22px}
-.cx-intro .page-title{margin:18px 0 12px;animation:none}
-.cx-intro .page-intro{margin-bottom:0}
-.cx{height:calc(100dvh - var(--cx-top,84px) - 330px);min-height:520px;max-height:900px}
-@media(max-width:1100px){
-  .cx{height:calc(100dvh - var(--cx-top,84px) - 290px)}
-}
+/* Окно чата занимает весь экран под шапкой (её высоту --cx-top задаёт скрипт) */
+.cx-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cx-wrap{width:min(calc(100% - 32px),1840px);margin:0 auto!important;padding:calc(var(--cx-top,84px) + 14px) 0 40px}
+.cx{height:calc(100dvh - var(--cx-top,84px) - 34px);min-height:420px}
+.cx-list{overscroll-behavior:contain}
+.cx-files img{max-width:min(460px,100%);max-height:420px}
+.cx-states{display:flex;gap:4px;margin-bottom:-18px}
+.cx-states button{display:flex;align-items:center;gap:7px;min-height:40px;padding:6px 4px;margin-right:14px;color:var(--muted);font:700 13px var(--body);border-bottom:3px solid transparent}
+.cx-states button:hover{color:var(--white)}
+.cx-states button[aria-pressed=true]{color:var(--white);border-bottom-color:var(--yellow)}
 @media(max-width:850px){
-  .cx-wrap{width:100%;margin:0!important;padding:var(--cx-top,84px) 0 0}
-  .cx-intro{display:none}
-  .cx{height:calc(100dvh - var(--cx-top,84px));min-height:420px;max-height:none}
+  .cx-wrap{width:100%;padding:var(--cx-top,84px) 0 0}
+  .cx{height:calc(100dvh - var(--cx-top,84px))}
 }

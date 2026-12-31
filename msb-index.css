@@ -451,3 +451,10 @@
 @media (min-width: 901px) {
   .container.page-wide { width: calc(100% - 260px); max-width: none; }
 }
+
+/* Спонсоры в каталоге билдеров */
+.builder-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.builder-card-live .badge.purple{background:var(--purple)!important;color:#101012}
+.builder-card-live.sponsor{border-color:var(--purple);box-shadow:6px 6px 0 #6f56b8}
+.builder-card-live.sponsor:hover{border-color:var(--purple);box-shadow:0 16px 38px rgba(0,0,0,.48),0 0 24px rgba(199,179,255,.4)}
+.builder-card-live.sponsor .builder-person-copy strong{color:var(--purple)}

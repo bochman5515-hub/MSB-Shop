@@ -75,3 +75,16 @@
 .profile-shell > .player-actions {
   margin-top: -4px;
 }
+
+/* Работы билдера */
+.works-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.works-grid button{padding:0;border:2px solid var(--black);background:var(--bg);cursor:zoom-in;transition:transform .12s}
+.works-grid button:hover{transform:translate(-2px,-2px)}
+.works-grid button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.works-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.works-view{max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;padding:56px 72px 24px;border:0;background:rgba(0,0,0,.94)}
+.works-view[open]{display:grid;place-items:center}
+.works-view img{max-width:100%;max-height:calc(100dvh - 80px);object-fit:contain}
+.works-view button{position:absolute;width:46px;height:46px;background:var(--panel-light);color:var(--white);border:2px solid var(--black);font:800 18px var(--body);cursor:pointer}
+.works-close{top:14px;right:14px}.works-prev{left:14px;top:50%}.works-next{right:14px;top:50%}
+@media(max-width:620px){.works-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.works-view{padding:66px 8px 66px}.works-prev,.works-next{top:auto;bottom:10px}}

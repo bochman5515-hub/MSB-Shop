@@ -12,8 +12,8 @@
   >
 
   <link rel="stylesheet" href="msb-base.css?v=id8">
-  <link rel="stylesheet" href="msb-chat.css">
-  <link rel="stylesheet" href="msb-staff.css">
+  <link rel="stylesheet" href="msb-chat.css?v=9">
+  <link rel="stylesheet" href="msb-staff.css?v=9">
 </head>
 <body>
 <header class="site-header">
@@ -33,10 +33,10 @@
 </header>
 
 <main class="wrap">
-<div class="ad" id="panel" hidden>
-  <div class="ad-top"><h1>Управление</h1><a class="cx-btn primary" href="chat.html">Открыть чаты</a></div>
-  <div class="ad-tabs" id="tabs" role="tablist" aria-label="Разделы управления"></div>
-  <div id="view"><p class="ad-note">Загружаем…</p></div>
+<div class="mp" id="panel" hidden>
+  <div class="mp-top"><h1>Управление</h1><a class="cx-btn primary" href="chat.html">Открыть чаты</a></div>
+  <div class="mp-tabs" id="tabs" role="tablist" aria-label="Разделы управления"></div>
+  <div id="view"><p class="mp-note">Загружаем…</p></div>
 </div>
 <div class="foot"><a href="index.html">← MS Builders — главная</a></div>
 </main>
@@ -81,12 +81,12 @@
 const $=id=>document.getElementById(id),WORKER="https://msbuilders-files.bochman5515.workers.dev";
 let toastTimer;
 function toast(text,type=""){const t=$("toast");t.textContent=text;t.className="cx-toast "+type;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},type==="error"?9000:5000)}
-const errText=e=>e?.code==="PGRST202"||/could not find the function/i.test(e?.message||"")?"Сначала выполните staff-tools-setup.sql в Supabase.":e?.message||String(e);
+const errText=e=>e?.code==="PGRST202"||/could not find the function/i.test(e?.message||"")?"Сначала выполните sponsors-chats-setup.sql в Supabase.":e?.message||String(e);
 const fail=e=>toast(errText(e),"error");
 function el(tag,cls,...kids){const n=document.createElement(tag);if(cls)n.className=cls;n.append(...kids.filter(k=>k!==null&&k!==undefined&&k!==false));return n}
 function btn(label,cls,run){const b=el("button","cx-btn "+(cls||""),label);b.type="button";b.onclick=async()=>{b.disabled=true;try{await run(b)}catch(e){fail(e)}finally{b.disabled=false}};return b}
-const kv=(a,b,cls)=>el("div","ad-kv",el("span","",a),el("span",cls||"",b));
-const note=t=>el("p","ad-note",t);
+const kv=(a,b,cls)=>el("div","mp-kv",el("span","",a),el("span",cls||"",b));
+const note=t=>el("p","mp-note",t);
 const db=window.supabase?.createClient?.(MSB_SUPABASE.url,MSB_SUPABASE.anonKey);window.msbSupabase=db;
 if(!db){toast("Не удалось подключиться. Обновите страницу.","error");return}
 const {data:{session}}=await db.auth.getSession();if(!session){location.replace("auth.html");return}
@@ -115,36 +115,77 @@ const unzoom=()=>{$("msbLightbox").classList.remove("open");$("msbLightboxImage"
 $("msbLightboxClose").onclick=unzoom;$("msbLightbox").onclick=e=>{if(e.target.id==="msbLightbox")unzoom()};document.addEventListener("keydown",e=>{if(e.key==="Escape")unzoom()});
 
 // ---------- вкладки ----------
-const TABS=admin?[["overview","Обзор",drawOverview],["orders","Заказы",drawOrders],["members","Участники",drawMembers],["log","Журнал",drawLog]]:[["members","Игроки",drawMembers]];
+const TABS=admin?[["overview","Обзор",drawOverview],["chats","Чаты",drawChats],["orders","Заказы",drawOrders],["members","Участники",drawMembers],["log","Журнал",drawLog]]:[["members","Игроки",drawMembers]];
 let shown=0;
 async function route(){
   const [key,arg]=location.hash.slice(1).split("/"),tab=TABS.find(t=>t[0]===key)||TABS[0],my=++shown;
   $("tabs").hidden=TABS.length<2;
   $("tabs").replaceChildren(...TABS.map(t=>{const b=el("button","",t[1]);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(t===tab));b.onclick=()=>{location.hash=t[0]};return b}));
-  const host=el("div","ad",note("Загружаем…"));$("view").replaceChildren(host);
-  try{await tab[2](host,arg,()=>my===shown)}catch(e){if(my===shown)host.replaceChildren(el("div","ad-panel",note(errText(e))))}
+  const host=el("div","mp",note("Загружаем…"));$("view").replaceChildren(host);
+  try{await tab[2](host,arg,()=>my===shown)}catch(e){if(my===shown)host.replaceChildren(el("div","mp-panel",note(errText(e))))}
 }
 addEventListener("hashchange",route);
 
 // ---------- обзор ----------
 async function probe(run){const t=performance.now();try{await run();return Math.round(performance.now()-t)}catch{return null}}
 async function drawOverview(host){
-  const [o,dbMs,fileMs]=await Promise.all([rpc("msb_admin_overview"),
+  const [o,talks,fresh,dbMs,fileMs]=await Promise.all([rpc("msb_admin_overview"),rpc("msb_staff_chats",{}),rpc("msb_staff_members",{p_filter:"new"}),
     probe(async()=>{const {error}=await db.from("profiles").select("id").limit(1);if(error)throw error}),
     probe(()=>fetch(WORKER+"/public/avatars/ping"))]); // 404 здесь тоже ответ: важно, что сервис отвечает
-  const stat=(v,l,c)=>el("div","ad-stat "+(c||""),el("b","",v),el("span","",l));
+  const stat=(v,l,c)=>el("div","mp-stat "+(c||""),el("b","",v),el("span","",l));
   const waiting=Object.values(o.waiting||{}).reduce((a,b)=>a+b,0);
-  const state=ms=>ms===null?["Не отвечает","ad-bad"]:["Работает, "+ms+" мс","ad-ok"];
+  const state=ms=>ms===null?["Не отвечает","mp-bad"]:["Работает, "+ms+" мс","mp-ok"];
   const tables=o.tables||[],open=tables.filter(t=>!t.rls);
-  const rows=el("tbody");tables.forEach(t=>{const n=el("td","n",num(t.rows)),s=el("td","n",bytes(t.bytes));rows.append(el("tr","",el("td","",t.name),n,s,el("td",t.rls?"":"ad-bad",t.rls?"Включена":"Выключена")))});
+  const rows=el("tbody");tables.forEach(t=>{const n=el("td","n",num(t.rows)),s=el("td","n",bytes(t.bytes));rows.append(el("tr","",el("td","",t.name),n,s,el("td",t.rls?"":"mp-bad",t.rls?"Включена":"Выключена")))});
+  const more=(label,run)=>{const b=btn(label,"",run);b.style.minHeight="38px";return b};
+  const newcomers=fresh.rows.slice(0,6).map(m=>{const b=el("button","cx-row",avatar(m.display_name,m.avatar_path),el("span","cx-row-main",el("span","cx-line",el("span","cx-name",m.display_name),el("span","cx-time",ago(m.created_at))),el("span","cx-prev",m.roles.map(r=>ROLE[r]||r).join(", ")||(m.minecraft_username?"Minecraft: "+m.minecraft_username:"Minecraft не привязан"))));b.type="button";b.onclick=()=>{location.hash="members/"+m.id};return b});
   host.replaceChildren(
-    el("div","ad-stats",stat(num(o.members),"участников, новых за неделю: "+num(o.new_week)),stat(num(o.active_day),"заходили за сутки"),stat(num(o.active_week),"заходили за неделю"),stat(num(o.linked),"привязали Minecraft"),stat(num(o.messages_day),"сообщений за сутки"),stat(num(waiting),"чатов ждут ответа",waiting?"hot":"")),
-    el("div","ad-two",
-      el("div","ad",
-        el("section","ad-panel",el("h2","","Состояние сервисов"),el("div","ad-lines",kv("База данных",...state(dbMs)),kv("Файлы и вложения",...state(fileMs)),kv("Данные с сервера Minecraft",o.stats_synced_at?"последние "+ago(o.stats_synced_at):"ещё не приходили"),kv("Размер базы",bytes(o.db_bytes)),kv("Подключения",num(o.connections)+" из "+num(o.max_connections)),kv("Версия PostgreSQL",o.pg_version))),
-        el("section","ad-panel",el("h2","","Кто ждёт ответа"),el("div","ad-lines",...Object.keys(TOPIC).map(k=>kv(TOPIC[k],num(o.waiting?.[k])))))),
-      el("section","ad-panel",el("h2","","Таблицы базы"),open.length?note("Защита строк выключена: "+open.map(t=>t.name).join(", ")+". Проверьте, не доступны ли эти данные всем."):null,
-        el("div","ad-scroll",el("table","",el("thead","",el("tr","",el("th","","Таблица"),el("th","n","Записей"),el("th","n","Размер"),el("th","","Защита строк"))),rows)))));
+    el("div","mp-stats",stat(num(o.members),"участников, новых за неделю: "+num(o.new_week)),stat(num(o.active_day),"заходили за сутки"),stat(num(o.active_week),"заходили за неделю"),stat(num(o.linked),"привязали Minecraft"),stat(num(o.messages_day),"сообщений за сутки"),stat(num(waiting),"чатов ждут ответа",waiting?"hot":"")),
+    el("div","mp-two even",
+      el("section","mp-panel",el("div","mp-bar",el("h2","","Последние чаты"),more("Все чаты",()=>{location.hash="chats"})),talks.rows.length?el("div","mp-chats",...talks.rows.slice(0,5).map(c=>chatRow(c))):note("Открытых чатов нет.")),
+      el("section","mp-panel",el("div","mp-bar",el("h2","","Новые участники"),more("Все новые",()=>{mFilter="new";location.hash="members"})),newcomers.length?el("div","mp-people plain",...newcomers):note("За 30 дней никто не зарегистрировался."))),
+    el("div","mp-two",
+      el("div","mp",
+        el("section","mp-panel",el("h2","","Состояние сервисов"),el("div","mp-lines",kv("База данных",...state(dbMs)),kv("Файлы и вложения",...state(fileMs)),kv("Данные с сервера Minecraft",o.stats_synced_at?"последние "+ago(o.stats_synced_at):"ещё не приходили"),kv("Размер базы",bytes(o.db_bytes)),kv("Подключения",num(o.connections)+" из "+num(o.max_connections)),kv("Версия PostgreSQL",o.pg_version))),
+        el("section","mp-panel",el("h2","","Кто ждёт ответа"),el("div","mp-lines",...Object.keys(TOPIC).map(k=>kv(TOPIC[k],num(o.waiting?.[k])))))),
+      el("section","mp-panel",el("h2","","Таблицы базы"),open.length?note("Защита строк выключена: "+open.map(t=>t.name).join(", ")+". Проверьте, не доступны ли эти данные всем."):null,
+        el("div","mp-scroll",el("table","",el("thead","",el("tr","",el("th","","Таблица"),el("th","n","Записей"),el("th","n","Размер"),el("th","","Защита строк"))),rows)))));
+}
+
+// ---------- чаты ----------
+const COLOR={support:"var(--blue)",builder:"var(--purple)",order:"var(--orange)"};
+let cState="open",cTopic="all",cFilter="all",cSearch="";
+// Одна строка: кто с кем говорит, о чём, последнее сообщение и действия.
+function chatRow(c,reload){
+  const person=(id,name,role)=>{const b=el("button","",name||"Игрок");b.type="button";b.title="Открыть карточку";b.onclick=()=>{location.hash="members/"+id};return el("span","",b,el("small",""," "+role))};
+  const team=c.team.length?c.team.join(", "):"";
+  const who=el("div","mp-who",person(c.owner_id,c.owner,c.order_id?"заказчик":"игрок"),el("i","","↔"),c.order_id?(c.builder_id?person(c.builder_id,c.builder,"билдер"):el("span","","билдер не выбран")):el("span","",team||"команда ещё не отвечала",team?el("small",""," команда"):null));
+  const dot=el("span","cx-dot");dot.style.setProperty("--c",COLOR[c.topic]);
+  const meta=el("div","cx-meta",dot,el("span","",c.order_id?"Заказ "+c.code+" · "+(STATUS[c.order_status]||c.order_status):TOPIC[c.topic]),el("span","",num(c.messages)+" сообщ."),c.order_id&&team?el("span","","отвечала команда: "+team):null,c.status==="closed"?el("span","","закрыт"):null,c.waiting?el("span","cx-wait","ждёт ответа"):null);
+  const open=el("a","cx-btn"+(c.waiting?" primary":""),c.waiting?"Ответить":"Открыть чат");open.href="chat.html?chat="+c.id;
+  const flip=reload?btn(c.status==="open"?"Закрыть":"Открыть снова","",async()=>{if(!confirm(c.status==="open"?"Закрыть чат? Участники больше не смогут в него писать.":"Открыть чат снова?"))return;await rpc("msb_set_chat_status",{p_conversation:c.id,p_status:c.status==="open"?"closed":"open"});toast(c.status==="open"?"Чат закрыт и перенесён в архив.":"Чат снова открыт.");await reload()}):null;
+  return el("article","mp-chat"+(c.waiting?" wait":""),avatar(c.owner,c.avatar),el("div","mp-chat-main",who,el("p","",c.body?(c.sender?c.sender+": ":"")+c.body:"Сообщений пока нет"),meta),el("time","",ago(c.at||c.created_at)),el("div","mp-chat-acts",open,flip));
+}
+async function drawChats(host,arg,alive){
+  if(arg==="waiting"){cState="open";cTopic="all";cFilter="waiting"}
+  const states=el("div","cx-seg"),chips=el("div","cx-chips"),list=el("div","mp-chats"),search=el("input"),foot=el("div","mp-row");let asked=0,timer;
+  search.type="search";search.placeholder="Ник, номер заказа или текст";search.setAttribute("aria-label","Поиск по чатам");search.value=cSearch;
+  const chip=(label,on,run,color)=>{const d=color?el("span","cx-dot"):null;const b=el("button","cx-chip",d,label);if(color)b.style.setProperty("--c",color);b.type="button";b.setAttribute("aria-pressed",String(on));b.onclick=()=>{run();load()};return b};
+  async function load(offset=0){
+    const my=++asked;let d;
+    try{d=await rpc("msb_staff_chats",{p_search:cSearch,p_state:cState,p_topic:cTopic,p_filter:cFilter,p_offset:offset})}catch(e){if(my===asked)list.replaceChildren(note(errText(e)));return}
+    if(my!==asked||!alive())return;
+    states.replaceChildren(...[["open","Открытые",d.open],["archive","Архив",d.archive]].map(([k,l,n])=>{const b=el("button","",l,el("span","cx-count",num(n)));b.type="button";b.setAttribute("aria-pressed",String(cState===k));b.onclick=()=>{cState=k;if(k==="archive"&&cFilter==="waiting")cFilter="all";load()};return b}));
+    chips.replaceChildren(chip("Все темы",cTopic==="all",()=>{cTopic="all"}),...Object.keys(TOPIC).map(k=>chip(TOPIC[k],cTopic===k,()=>{cTopic=k},COLOR[k])),el("span","mp-gap"),
+      ...(cState==="open"?[chip("Ждут ответа: "+num(d.waiting),cFilter==="waiting",()=>{cFilter=cFilter==="waiting"?"all":"waiting"})]:[]),chip("Начаты за неделю",cFilter==="new",()=>{cFilter=cFilter==="new"?"all":"new"}));
+    if(!offset)list.replaceChildren();
+    list.append(...d.rows.map(c=>chatRow(c,()=>load())));
+    if(!d.total)list.append(note(cSearch||cTopic!=="all"||cFilter!=="all"?"Ничего не найдено.":cState==="open"?"Открытых чатов нет.":"В архиве пока пусто."));
+    const n=offset+d.rows.length;foot.replaceChildren(...(n<d.total?[btn("Показать ещё "+num(Math.min(30,d.total-n)),"",()=>load(n))]:[]));
+  }
+  search.oninput=()=>{cSearch=search.value.trim();clearTimeout(timer);timer=setTimeout(()=>load(),280)};
+  host.replaceChildren(el("section","mp-panel",el("div","mp-bar",states,search,btn("Обновить","",()=>load())),chips,list,foot));
+  await load();
 }
 
 // ---------- заказы ----------
@@ -162,13 +203,13 @@ async function drawOrders(host,arg,alive){
   const who=id=>names.get(id)||"—",reload=()=>drawOrders(host,arg,alive);
   const active=orders.filter(o=>["awaiting_payment","payment_reported",...WORK].includes(o.status)),done=orders.filter(o=>o.status==="completed"),late=orders.filter(isLate),pay=orders.filter(o=>o.status==="payment_reported");
   const sum=l=>l.reduce((a,o)=>a+Number(o.agreed_gross||0),0);
-  const stat=(v,l,c)=>el("div","ad-stat "+(c||""),el("b","",v),el("span","",l));
-  const tree=el("ul","ad-tree"),search=el("input");search.type="search";search.placeholder="Номер, название или ник";search.setAttribute("aria-label","Поиск по заказам");
+  const stat=(v,l,c)=>el("div","mp-stat "+(c||""),el("b","",v),el("span","",l));
+  const tree=el("ul","mp-tree"),search=el("input");search.type="search";search.placeholder="Номер, название или ник";search.setAttribute("aria-label","Поиск по заказам");
   const modes=el("div","cx-seg"),lateBtn=el("button","cx-chip","Просрочены");lateBtn.type="button";
   const drawModes=()=>{modes.replaceChildren(...[["status","По этапам"],["builder","По билдерам"],["customer","По заказчикам"]].map(([k,l])=>{const b=el("button","",l);b.type="button";b.style.padding="6px 14px";b.setAttribute("aria-pressed",String(orderMode===k));b.onclick=()=>{orderMode=k;drawTree()};return b}));lateBtn.setAttribute("aria-pressed",String(onlyLate))};
   lateBtn.onclick=()=>{onlyLate=!onlyLate;drawTree()};search.oninput=()=>drawTree();
   function branch(key,label,sub,items,node,force){
-    const open=force||openNodes.has(key),li=el("li"),b=el("button","ad-node",label,el("span","cx-count",num(items.length)),sub?el("span","sum",sub):null);b.type="button";b.setAttribute("aria-expanded",String(open));
+    const open=force||openNodes.has(key),li=el("li"),b=el("button","mp-node",label,el("span","cx-count",num(items.length)),sub?el("span","sum",sub):null);b.type="button";b.setAttribute("aria-expanded",String(open));
     const ul=el("ul");ul.hidden=!open;let filled=false;const fill=()=>{if(!filled){filled=true;ul.append(...items.map(node))}};if(open)fill();
     b.onclick=()=>{const on=ul.hidden;fill();ul.hidden=!on;b.setAttribute("aria-expanded",String(on));on?openNodes.add(key):openNodes.delete(key)};li.append(b,ul);return li;
   }
@@ -183,23 +224,23 @@ async function drawOrders(host,arg,alive){
     tree.replaceChildren(...(nodes.length?nodes:[el("li","",note(q||onlyLate?"Ничего не найдено.":"Заказов пока нет."))]));
   }
   function orderNode(o){
-    const li=el("li","ad-order"),badge=el("span","ad-badge",STATUS[o.status]||o.status);badge.style.setProperty("--c",(STAGES.find(s=>s[1].includes(o.status))||[])[2]||"var(--muted)");
-    const when=isLate(o)?el("small","ad-late","Просрочен: срок был "+day(o.deadline_at)):el("small","",WORK.includes(o.status)&&o.deadline_at?"Срок до "+day(o.deadline_at):"Создан "+day(o.created_at));
-    const b=el("button","ad-node",el("span","",el("b","",o.code+" · "+o.title),when),el("span","",who(o.customer_id),el("small","",o.builder_id?"билдер "+who(o.builder_id):"билдер не назначен")),el("span","ad-money",price(o)),badge);b.type="button";b.setAttribute("aria-expanded","false");
-    let box=null;b.onclick=async()=>{if(box){const on=box.hidden;box.hidden=!on;b.setAttribute("aria-expanded",String(on));return}b.setAttribute("aria-expanded","true");box=el("div","ad-detail",note("Загружаем…"));li.append(box);try{await orderDetail(o,box)}catch(e){box.replaceChildren(note(errText(e)))}};
+    const li=el("li","mp-order"),badge=el("span","mp-badge",STATUS[o.status]||o.status);badge.style.setProperty("--c",(STAGES.find(s=>s[1].includes(o.status))||[])[2]||"var(--muted)");
+    const when=isLate(o)?el("small","mp-late","Просрочен: срок был "+day(o.deadline_at)):el("small","",WORK.includes(o.status)&&o.deadline_at?"Срок до "+day(o.deadline_at):"Создан "+day(o.created_at));
+    const b=el("button","mp-node",el("span","",el("b","",o.code+" · "+o.title),when),el("span","",who(o.customer_id),el("small","",o.builder_id?"билдер "+who(o.builder_id):"билдер не назначен")),el("span","mp-money",price(o)),badge);b.type="button";b.setAttribute("aria-expanded","false");
+    let box=null;b.onclick=async()=>{if(box){const on=box.hidden;box.hidden=!on;b.setAttribute("aria-expanded",String(on));return}b.setAttribute("aria-expanded","true");box=el("div","mp-detail",note("Загружаем…"));li.append(box);try{await orderDetail(o,box)}catch(e){box.replaceChildren(note(errText(e)))}};
     li.append(b);return li;
   }
   async function orderDetail(o,box){
     const [{data:stages},{data:msgs,count}]=await Promise.all([db.from("msb_order_stages").select("*").eq("order_id",o.id).order("stage_no"),o.conversation_id?db.from("chat_messages").select("sender_id,body,created_at",{count:"exact"}).eq("conversation_id",o.conversation_id).order("created_at",{ascending:false}).limit(3):{data:[],count:0}]);
     const extra=await namesFor((msgs||[]).map(m=>m.sender_id));
-    const info=el("section","",el("h3","","Заказ"),kv("Тип",o.mode==="direct"?"Прямой":"Для студии"),kv("Стоимость",price(o)),o.builder_payout?kv("Билдеру",money(o.builder_payout)):null,o.platform_fee?kv("Комиссия",money(o.platform_fee)):null,kv("Создан",day(o.created_at)),o.paid_at?kv("Оплачен",day(o.paid_at)):null,o.deadline_at?kv("Срок",day(o.deadline_at),isLate(o)?"ad-late":""):null,o.completed_at?kv("Завершён",day(o.completed_at)):null);
+    const info=el("section","",el("h3","","Заказ"),kv("Тип",o.mode==="direct"?"Прямой":"Для студии"),kv("Стоимость",price(o)),o.builder_payout?kv("Билдеру",money(o.builder_payout)):null,o.platform_fee?kv("Комиссия",money(o.platform_fee)):null,kv("Создан",day(o.created_at)),o.paid_at?kv("Оплачен",day(o.paid_at)):null,o.deadline_at?kv("Срок",day(o.deadline_at),isLate(o)?"mp-late":""):null,o.completed_at?kv("Завершён",day(o.completed_at)):null);
     const steps=el("section","",el("h3","","Этапы"));
-    (stages||[]).forEach(s=>{const c=s.approved_at?"done":s.submitted_at?"wait":"";const t=s.approved_at?"принят "+day(s.approved_at):s.submitted_at?"сдан "+day(s.submitted_at)+", ждёт решения":"ещё не сдан";steps.append(el("div","ad-stage "+c,el("i"),el("span","",s.title),el("small","",t+(s.customer_note?" · Заказчик: "+s.customer_note:""))))});
+    (stages||[]).forEach(s=>{const c=s.approved_at?"done":s.submitted_at?"wait":"";const t=s.approved_at?"принят "+day(s.approved_at):s.submitted_at?"сдан "+day(s.submitted_at)+", ждёт решения":"ещё не сдан";steps.append(el("div","mp-stage "+c,el("i"),el("span","",s.title),el("small","",t+(s.customer_note?" · Заказчик: "+s.customer_note:""))))});
     if(!stages?.length)steps.append(note("Этапы появятся после начала работы."));
     const chat=el("section","",el("h3","","Переписка"+(count?", сообщений: "+num(count):"")));
-    [...(msgs||[])].reverse().forEach(m=>chat.append(el("p","ad-msg",el("b","",(extra.get(m.sender_id)||"Участник")+": "),m.body.slice(0,160)+(m.body.length>160?"…":""))));
+    [...(msgs||[])].reverse().forEach(m=>chat.append(el("p","mp-msg",el("b","",(extra.get(m.sender_id)||"Участник")+": "),m.body.slice(0,160)+(m.body.length>160?"…":""))));
     if(!msgs?.length)chat.append(note(o.conversation_id?"Сообщений пока нет.":"Чат удалён или ещё не создан."));
-    const acts=el("div","ad-actions");
+    const acts=el("div","mp-actions");
     if(o.conversation_id){const a=el("a","cx-btn primary","Открыть чат");a.href="chat.html?order="+encodeURIComponent(o.id);acts.append(a)}
     if(o.status==="payment_reported")acts.append(btn("Подтвердить оплату","",async()=>{if(!confirm("Оплата заказа "+o.code+" действительно поступила?"))return;await rpc("msb_admin_confirm_order_payment",{p_order:o.id});toast("Оплата подтверждена.");await reload()}));
     if(o.conversation_id)acts.append(btn("Удалить переписку","danger",async()=>{if(!confirm("Удалить переписку заказа "+o.code+" и все файлы? Сам заказ останется."))return;await worker("DELETE","/order-chat/"+encodeURIComponent(o.id));toast("Переписка удалена.");await reload()}));
@@ -207,20 +248,21 @@ async function drawOrders(host,arg,alive){
     box.replaceChildren(info,steps,chat,acts);
   }
   function looseNode(c){
-    const li=el("li","ad-order"),a=el("a","cx-btn","Открыть чат");a.href="chat.html?chat="+c.id;
-    li.append(el("div","ad-row",el("span","",el("b","",who(c.user_id)),el("small","",(c.status==="open"?"Открыт":"Закрыт")+", последнее действие "+ago(c.updated_at))),a,btn("Удалить чат","danger",async()=>{if(!confirm("Удалить чат с игроком "+who(c.user_id)+" и все файлы? Вернуть их будет нельзя."))return;await worker("DELETE","/admin/conversation/"+encodeURIComponent(c.id));toast("Чат удалён.");await reload()})));
+    const li=el("li","mp-order"),a=el("a","cx-btn","Открыть чат");a.href="chat.html?chat="+c.id;
+    li.append(el("div","mp-row",el("span","",el("b","",who(c.user_id)),el("small","",(c.status==="open"?"Открыт":"Закрыт")+", последнее действие "+ago(c.updated_at))),a,btn("Удалить чат","danger",async()=>{if(!confirm("Удалить чат с игроком "+who(c.user_id)+" и все файлы? Вернуть их будет нельзя."))return;await worker("DELETE","/admin/conversation/"+encodeURIComponent(c.id));toast("Чат удалён.");await reload()})));
     li.firstChild.style.padding="12px 8px";li.firstChild.firstChild.style.flex="1 1 200px";return li;
   }
-  host.replaceChildren(el("div","ad-stats",stat(num(active.length),"активных заказов на "+money(sum(active))),stat(num(pay.length),"оплат ждут проверки",pay.length?"hot":""),stat(num(late.length),"просрочено",late.length?"bad":""),stat(num(done.length),"завершено на "+money(sum(done))),stat(orders.length?Math.round(done.length/orders.length*100)+"%":"—","заказов доведено до конца")),
-    el("section","ad-panel",el("div","ad-bar",search,modes,lateBtn,btn("Обновить","",reload)),tree));
+  host.replaceChildren(el("div","mp-stats",stat(num(active.length),"активных заказов на "+money(sum(active))),stat(num(pay.length),"оплат ждут проверки",pay.length?"hot":""),stat(num(late.length),"просрочено",late.length?"bad":""),stat(num(done.length),"завершено на "+money(sum(done))),stat(orders.length?Math.round(done.length/orders.length*100)+"%":"—","заказов доведено до конца")),
+    el("section","mp-panel",el("div","mp-bar",search,modes,lateBtn,btn("Обновить","",reload)),tree));
   drawTree();
 }
 
 // ---------- участники ----------
-const FILTERS=admin?[["all","Все"],["day","Сегодня"],["week","За неделю"],["team","Команда"],["builders","Билдеры"],["nomc","Без Minecraft"]]:[["all","Все"],["day","Сегодня"],["week","За неделю"]];
+const FILTERS=admin?[["all","Все"],["new","Новые"],["day","Заходили сегодня"],["week","За неделю"],["team","Команда"],["builders","Билдеры"],["sponsors","Спонсоры"],["nomc","Без Minecraft"]]:[["all","Все"],["new","Новые"],["day","Заходили сегодня"],["week","За неделю"]];
+const isNew=m=>Date.now()-new Date(m.created_at)<7*86400000;
 let mFilter="all",mSearch="";
 async function drawMembers(host,arg,alive){
-  const list=el("div","ad-people"),card=el("section","ad-panel"),chips=el("div","cx-chips"),total=el("p","ad-note"),search=el("input");
+  const list=el("div","mp-people"),card=el("section","mp-panel"),chips=el("div","cx-chips"),total=el("p","mp-note"),search=el("input");
   search.type="search";search.placeholder="Ник, имя или Minecraft";search.setAttribute("aria-label","Поиск участников");search.value=mSearch;
   let current=arg||"",asked=0,timer;
   const drawChips=()=>chips.replaceChildren(...FILTERS.map(([k,l])=>{const b=el("button","cx-chip",l);b.type="button";b.setAttribute("aria-pressed",String(mFilter===k));b.onclick=()=>{mFilter=k;drawChips();load()};return b}));
@@ -229,7 +271,7 @@ async function drawMembers(host,arg,alive){
     if(!d||my!==asked)return;
     if(!offset)list.replaceChildren();else list.lastChild.remove();
     total.textContent="Найдено: "+num(d.total);
-    d.rows.forEach(m=>{const b=el("button","cx-row",avatar(m.display_name,m.avatar_path),el("span","cx-row-main",el("span","cx-line",el("span","cx-name",m.display_name),el("span","cx-time",ago(m.last_active))),el("span","cx-prev",[m.username&&"@"+m.username,m.minecraft_username&&"Minecraft: "+m.minecraft_username].filter(Boolean).join(" · ")||"Minecraft не привязан"),m.roles.length?el("span","cx-meta",m.roles.map(r=>ROLE[r]||r).join(", ")):null));b.type="button";b.dataset.id=m.id;b.setAttribute("aria-current",String(m.id===current));b.onclick=()=>show(m.id);list.append(b)});
+    d.rows.forEach(m=>{const b=el("button","cx-row",avatar(m.display_name,m.avatar_path),el("span","cx-row-main",el("span","cx-line",el("span","cx-name",m.display_name),el("span","cx-time",mFilter==="new"?"рег. "+ago(m.created_at):ago(m.last_active))),el("span","cx-prev",[m.username&&"@"+m.username,m.minecraft_username&&"Minecraft: "+m.minecraft_username].filter(Boolean).join(" · ")||"Minecraft не привязан"),m.roles.length||m.sponsor_until||isNew(m)?el("span","cx-meta",isNew(m)?el("span","cx-wait","новый"):null,m.sponsor_until?el("span","mp-sponsor","спонсор до "+day(m.sponsor_until)):null,m.roles.map(r=>ROLE[r]||r).join(", ")):null));b.type="button";b.dataset.id=m.id;b.setAttribute("aria-current",String(m.id===current));b.onclick=()=>show(m.id);list.append(b)});
     if(!d.total)list.append(el("div","cx-empty","Никого не нашли."));
     const n=offset+d.rows.length;if(n<d.total){const w=el("div","cx-side-foot",btn("Показать ещё","",()=>load(n)));list.append(w)}
   }
@@ -242,31 +284,43 @@ async function drawMembers(host,arg,alive){
   function drawCard(m){
     const pub=el("a","cx-btn","Публичная страница");pub.href="player.html?id="+encodeURIComponent(m.id);pub.target="_blank";pub.rel="noopener";
     const locked=!admin&&m.roles.includes("admin"),self=m.id===uid;
-    const head=el("div","ad-card-head",avatar(m.display_name,m.avatar_path),el("div","",el("h2","",m.display_name),note([m.username&&"@"+m.username,m.roles.map(r=>ROLE[r]||r).join(", ")||"Игрок"].filter(Boolean).join(" · "))),pub,self?null:btn("Написать","primary",async()=>{const c=await rpc("msb_open_support_chat",{p_user:m.id});location.href="chat.html?chat="+c}));
-    const facts=el("div","ad-lines",kv("Был на сайте или сервере",ago(m.last_active)),kv("Зарегистрирован",day(m.created_at)),kv("Minecraft",m.minecraft_username||"не привязан"),kv("Время на сервере",m.playtime_seconds?num(Math.floor(m.playtime_seconds/3600))+" ч":"—"),kv("Заказов",num(m.orders_count)),kv("Профиль",m.is_public?"виден всем":"скрыт"),m.warnings?kv("Удалений модерацией",num(m.warnings),"ad-late"):null);
+    const head=el("div","mp-card-head",avatar(m.display_name,m.avatar_path),el("div","",el("h2","",m.display_name),note([m.username&&"@"+m.username,m.roles.map(r=>ROLE[r]||r).join(", ")||"Игрок"].filter(Boolean).join(" · "))),pub,self?null:btn("Написать","primary",async()=>{const c=await rpc("msb_open_support_chat",{p_user:m.id});location.href="chat.html?chat="+c}));
+    const facts=el("div","mp-lines",kv("Был на сайте или сервере",ago(m.last_active)),kv("Зарегистрирован",day(m.created_at)),kv("Minecraft",m.minecraft_username||"не привязан"),kv("Время на сервере",m.playtime_seconds?num(Math.floor(m.playtime_seconds/3600))+" ч":"—"),kv("Заказов",num(m.orders_count)),m.sponsor_until?kv("Спонсор","до "+day(m.sponsor_until),"mp-sponsor"):null,kv("Профиль",m.is_public?"виден всем":"скрыт"),m.warnings?kv("Удалений модерацией",num(m.warnings),"mp-late"):null);
     const reasonHost=el("div");
     const ask=(what,field,key)=>{
-      const pick=el("select"),own=el("input"),box=el("div","ad-reason",el("h3","","Удалить "+what+"?"),note("Игрок получит причину в чате поддержки. Вернуть удалённое нельзя."),pick,own);
+      const pick=el("select"),own=el("input"),box=el("div","mp-reason",el("h3","","Удалить "+what+"?"),note("Игрок получит причину в чате поддержки. Вернуть удалённое нельзя."),pick,own);
       ["Непристойное изображение или текст","Оскорбление","Реклама","Чужая работа","Другая причина"].forEach(r=>pick.append(el("option","",r)));own.placeholder="Опишите причину";own.maxLength=300;own.hidden=true;own.setAttribute("aria-label","Причина");pick.setAttribute("aria-label","Причина удаления");pick.onchange=()=>{own.hidden=pick.value!=="Другая причина";if(!own.hidden)own.focus()};
       const cancel=btn("Отмена","",()=>box.remove());
-      box.append(el("div","ad-row",btn("Удалить","danger",async()=>{
+      box.append(el("div","mp-row",btn("Удалить","danger",async()=>{
         await rpc("msb_moderate_profile",{p_user:m.id,p_field:field,p_key:key||null,p_reason:own.hidden?pick.value:own.value.trim()});
         let extra="";if(key)try{await worker("DELETE","/staff/photo/"+key.split("/").map(encodeURIComponent).join("/"))}catch(e){extra=" Сам файл остался в хранилище: обновите воркер.";console.warn(e)}
         toast("Удалено, игрок получил сообщение."+extra,extra?"error":"");await show(m.id);load();
       }),cancel));
       reasonHost.replaceChildren(box);box.scrollIntoView({behavior:"smooth",block:"nearest"});pick.focus();
     };
-    const photos=el("div","ad-photos"),photo=(label,what,field,key,cls)=>{const i=el("img");i.alt=label;i.loading="lazy";i.src=window.MSBFiles.url(key);i.style.cursor="zoom-in";i.onclick=()=>zoom(i.src,label);photos.append(el("div","ad-photo "+(cls||""),i,el("span","",label),locked?null:btn("Удалить","danger",()=>ask(what,field,key))))};
+    const photos=el("div","mp-photos"),photo=(label,what,field,key,cls)=>{const i=el("img");i.alt=label;i.loading="lazy";i.src=window.MSBFiles.url(key);i.style.cursor="zoom-in";i.onclick=()=>zoom(i.src,label);photos.append(el("div","mp-photo "+(cls||""),i,el("span","",label),locked?null:btn("Удалить","danger",()=>ask(what,field,key))))};
     if(m.avatar_path)photo("Аватар","аватар","avatar",m.avatar_path);if(m.skin_path)photo("Скин","скин","skin",m.skin_path,"contain");
     (m.build_photos||[]).filter(Boolean).forEach((k,i)=>photo("Постройка гордости "+(i+1),"фото постройки","pride",k));(m.builder_work_photos||[]).filter(Boolean).forEach((k,i)=>photo("Работа билдера "+(i+1),"фото работы","work",k));
-    const content=el("div","ad-section",el("h3","","Фото и описание"),locked?note("Профиль администратора может менять только администратор."):null,photos.children.length?photos:note("Фото в профиле нет."),m.bio?el("div","ad-quote",m.bio):null,m.bio&&!locked?el("div","ad-row",btn("Удалить «О себе»","danger",()=>ask("текст «О себе»","bio"))):null,reasonHost);
-    card.replaceChildren(head,facts,admin?roleEditor(m):"",content);
+    const content=el("div","mp-section",el("h3","","Фото и описание"),locked?note("Профиль администратора может менять только администратор."):null,photos.children.length?photos:note("Фото в профиле нет."),m.bio?el("div","mp-quote",m.bio):null,m.bio&&!locked?el("div","mp-row",btn("Удалить «О себе»","danger",()=>ask("текст «О себе»","bio"))):null,reasonHost);
+    card.replaceChildren(head,facts,admin?roleEditor(m):"",admin?sponsorEditor(m):"",content);
+  }
+  function sponsorEditor(m){
+    const date=el("input"),iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),until=m.sponsor_until?new Date(m.sponsor_until):null;
+    date.type="date";date.min=iso(new Date());date.setAttribute("aria-label","Спонсор до");if(until)date.value=iso(until);
+    // Быстрые кнопки продлевают текущий срок, а если его нет, считают от сегодняшнего дня.
+    const add=(label,months)=>btn(label,"",()=>{const from=until||new Date(),d=new Date(from.getFullYear(),from.getMonth()+months,1);d.setDate(Math.min(from.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));date.value=iso(d)});
+    const save=async(value,text)=>{await rpc("msb_set_sponsor",{p_user:m.id,p_until:value});toast(text);await show(m.id);load()};
+    const label=el("label","mp-note","Спонсор до (включительно)",date);label.style.maxWidth="230px";
+    return el("div","mp-section",el("h3","","Спонсорство"),note(until?"Действует до "+day(until)+", осталось дней: "+num(Math.ceil((until-Date.now())/86400000)):"Сейчас не спонсор. Статус открывает стиль карточки «Гранж», до 30 работ билдера и первые места в каталоге."),
+      el("div","mp-row",add("+1 месяц",1),add("+3 месяца",3),add("+1 год",12)),label,
+      el("div","mp-row",btn(until?"Сохранить срок":"Выдать статус","primary",async()=>{const d=date.value?new Date(date.value+"T23:59:59"):null;if(!d||!(d>Date.now())){toast("Выберите дату, до которой действует спонсорство.","error");date.focus();return}await save(d.toISOString(),"Спонсорство действует до "+day(d))}),
+        until?btn("Снять статус","danger",async()=>{if(confirm("Снять спонсорство с игрока «"+m.display_name+"»?"))await save(null,"Спонсорство снято.")}):null));
   }
   function roleEditor(m){
-    const ROLES=[["support","Отвечает игрокам, удаляет недопустимые фото"],["manager","Ведёт чаты по заказам"],["architect","Рассматривает заявки, выдаёт роль билдера"],["builder","Берёт заказы, виден в каталоге"]],checks={},set=new Set(m.roles),grid=el("div","ad-checks");
-    ROLES.forEach(([k,hint])=>{const i=el("input");i.type="checkbox";i.checked=set.has(k);checks[k]=i;grid.append(el("label","ad-check",i,ROLE[k],el("small","",hint)))});
-    const budget=el("input");budget.type="number";budget.min="1";budget.step="100";budget.placeholder="Например, 5000";if(m.builder_budget)budget.value=m.builder_budget;const bl=el("label","ad-note","Цена услуг билдера от, ₽",budget);bl.style.maxWidth="260px";const sync=()=>{bl.hidden=!checks.builder.checked};checks.builder.onchange=sync;sync();
-    return el("div","ad-section",el("h3","","Роли"),set.has("admin")?note("Это администратор: ему доступно всё независимо от отметок."):null,grid,bl,el("div","ad-row",btn("Сохранить роли","primary",async()=>{
+    const ROLES=[["support","Отвечает игрокам, удаляет недопустимые фото"],["manager","Ведёт чаты по заказам"],["architect","Рассматривает заявки, выдаёт роль билдера"],["builder","Берёт заказы, виден в каталоге"]],checks={},set=new Set(m.roles),grid=el("div","mp-checks");
+    ROLES.forEach(([k,hint])=>{const i=el("input");i.type="checkbox";i.checked=set.has(k);checks[k]=i;grid.append(el("label","mp-check",i,ROLE[k],el("small","",hint)))});
+    const budget=el("input");budget.type="number";budget.min="1";budget.step="100";budget.placeholder="Например, 5000";if(m.builder_budget)budget.value=m.builder_budget;const bl=el("label","mp-note","Цена услуг билдера от, ₽",budget);bl.style.maxWidth="260px";const sync=()=>{bl.hidden=!checks.builder.checked};checks.builder.onchange=sync;sync();
+    return el("div","mp-section",el("h3","","Роли"),set.has("admin")?note("Это администратор: ему доступно всё независимо от отметок."):null,grid,bl,el("div","mp-row",btn("Сохранить роли","primary",async()=>{
       const sum=Number(budget.value),builder=checks.builder.checked;if(builder&&!(sum>0)){toast("Укажите цену услуг билдера больше 0 ₽.","error");budget.focus();return}
       for(const [k] of ROLES){if(checks[k].checked===set.has(k))continue;const {error}=checks[k].checked?await db.from("msb_staff_roles").insert({user_id:m.id,role:k,granted_by:uid}):await db.from("msb_staff_roles").delete().eq("user_id",m.id).eq("role",k);if(error)throw error;checks[k].checked?set.add(k):set.delete(k)}
       if(builder||m.builder_budget)await rpc("admin_set_builder_budget",{p_user_id:m.id,p_budget:builder?sum:null});
@@ -275,7 +329,7 @@ async function drawMembers(host,arg,alive){
   }
   search.oninput=()=>{mSearch=search.value.trim();clearTimeout(timer);timer=setTimeout(()=>load(),280)};
   drawChips();card.append(note("Выберите участника в списке, чтобы посмотреть профиль"+(admin?", выдать роль":"")+" или удалить недопустимое фото."));
-  host.replaceChildren(el("div","ad-members",el("section","ad-panel",el("div","ad-bar",search),chips,Object.assign(total,{style:"margin:12px 0"}),list),card));
+  host.replaceChildren(el("div","mp-members",el("section","mp-panel",el("div","mp-bar",search),chips,Object.assign(total,{style:"margin:12px 0"}),list),card));
   await Promise.all([load(),arg?show(arg):null]);
 }
 
@@ -289,13 +343,15 @@ async function drawLog(host,arg,alive){
     else if(l.action==="role_revoked")what=["отозвал роль «"+(ROLE[x.role]||x.role)+"»: ",t];
     else if(l.action==="photo_removed"||l.action==="bio_removed"){what=["удалил "+(FIELD[x.field]||"данные")+" у игрока ",t];more="Причина: "+x.reason+(x.text?". Удалённый текст: "+x.text:"")}
     else if(l.action==="chat_closed"||l.action==="chat_open"){const a=el("a","",(TOPIC[x.category]||"чат").toLowerCase());a.href="chat.html?chat="+x.conversation;a.style.color="var(--yellow)";what=[(l.action==="chat_open"?"снова открыл":"закрыл")+" чат (",a,") с игроком ",t]}
+    else if(l.action==="sponsor_set"){what=["назначил спонсором ",t];more="До "+day(x.until)}
+    else if(l.action==="sponsor_removed")what=["снял спонсорство с игрока ",t];
     else what=[l.action+" ",t];
     return el("div","",el("time","",stamp(l.created_at)),el("span","",person(l.actor_id,l.actor)," ",...what,more?el("small","",more):null))};
   const rows=el("tbody");d.team.forEach(p=>{const b=btn("Действия","",()=>{location.hash="log/"+p.id});b.style.minHeight="36px";rows.append(el("tr","",el("td","",p.display_name),el("td","",p.roles.filter(r=>r!=="builder").map(r=>ROLE[r]||r).join(", ")),el("td","n",num(p.replies)),el("td","n",num(p.actions)),el("td","",ago(p.last_active)),el("td","",b)))});
   const one=arg&&d.team.find(p=>p.id===arg);
   host.replaceChildren(
-    el("section","ad-panel",el("h2","","Работа команды за 30 дней"),el("div","ad-scroll",el("table","",el("thead","",el("tr","",el("th","","Сотрудник"),el("th","","Роль"),el("th","n","Ответов игрокам"),el("th","n","Действий"),el("th","","Был на сайте"),el("th",""))),rows))),
-    el("section","ad-panel",el("div","ad-bar",el("h2","",arg?"Действия: "+(one?.display_name||"участник"):"Последние действия"),arg?btn("Показать все","",()=>{location.hash="log"}):null),d.log.length?el("div","ad-log",...d.log.map(line)):note("Записей пока нет. Журнал ведётся с момента установки.")));
+    el("section","mp-panel",el("h2","","Работа команды за 30 дней"),el("div","mp-scroll",el("table","",el("thead","",el("tr","",el("th","","Сотрудник"),el("th","","Роль"),el("th","n","Ответов игрокам"),el("th","n","Действий"),el("th","","Был на сайте"),el("th",""))),rows))),
+    el("section","mp-panel",el("div","mp-bar",el("h2","",arg?"Действия: "+(one?.display_name||"участник"):"Последние действия"),arg?btn("Показать все","",()=>{location.hash="log"}):null),d.log.length?el("div","mp-log",...d.log.map(line)):note("Записей пока нет. Журнал ведётся с момента установки.")));
 }
 await route();
 })();
