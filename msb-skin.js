@@ -169,7 +169,7 @@ const SKIN_FRAG = `
   precision highp float;
 
   uniform sampler2D uTex;
-  uniform float uWine; /* 1 — бардовый свет («Гранж»), 0 — обычный */
+  uniform float uGrunge; /* 1 — красная контровая подсветка («Гранж»), 0 — обычный */
 
   varying vec2 vUV;
   varying vec3 vNrm;
@@ -275,12 +275,15 @@ const SKIN_FRAG = `
     float rimN = max(dot(N, RIM_DIR), 0.0);
     float hemiMix = N.y * 0.5 + 0.5;
 
+    /* у «Гранжа» контровой источник красный, остальной свет как у всех */
+    vec3 rimLightColor = mix(RIM_COLOR, vec3(1.0, 0.045, 0.075), uGrunge);
+
     vec3 irradiance =
       AMBIENT_COLOR * 0.24 +
       mix(HEMI_GROUND, HEMI_SKY, hemiMix) * 0.38 +
       KEY_COLOR * (1.85 * keyN) +
       FILL_COLOR * (0.30 * fillN) +
-      RIM_COLOR * (0.50 * rimN);
+      rimLightColor * (mix(0.50, 0.70, uGrunge) * rimN);
 
     vec3 diffuse = albedo * irradiance / 3.14159265;
 
@@ -294,19 +297,19 @@ const SKIN_FRAG = `
     vec3 spec =
       ggxSpec(N, V, KEY_DIR, KEY_COLOR, 1.85, F0, roughness) +
       ggxSpec(N, V, FILL_DIR, FILL_COLOR, 0.30, F0, roughness) +
-      ggxSpec(N, V, RIM_DIR, RIM_COLOR, 0.50, F0, roughness);
+      ggxSpec(N, V, RIM_DIR, rimLightColor, mix(0.50, 1.05, uGrunge), F0, roughness);
 
     vec3 R = reflect(-V, N);
     vec3 Fenv = F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(1.0 - NdotV, 5.0);
     spec += envColor(R) * envInt * Fenv * 0.75;
 
-    /* бардовый свет: цвета скина читаются, а белые и голубые отсветы уходят в вино */
+    /* «Гранж»: сам скин освещён как на обычных карточках, красным остаётся
+       только свечение по контуру — оно меняется при повороте персонажа. */
     float edge = pow(1.0 - NdotV, 2.0);
-    diffuse *= mix(vec3(1.0), vec3(0.96, 0.60, 0.66), uWine);
-    spec = mix(spec, dot(spec, vec3(0.3333)) * vec3(0.75, 0.03, 0.11), uWine);
-    vec3 wineRim = vec3(0.05, 0.001, 0.008) * (edge + rimN * 0.6) * uWine;
+    float rimMask = edge * (0.55 + 0.45 * rimN);
+    vec3 grungeRim = vec3(1.0, 0.030, 0.060) * rimMask * 1.15 * uGrunge;
 
-    vec3 color = neutralToneMap(diffuse + spec + wineRim);
+    vec3 color = neutralToneMap(diffuse + spec + grungeRim);
 
     gl_FragColor = vec4(linearToSrgb(color), 1.0);
   }
@@ -846,7 +849,7 @@ function createSkinViewer(nick) {
   const uPartRot = gl.getUniformLocation(program, "uPartRot");
   const uCamPos = gl.getUniformLocation(program, "uCamPos");
   const uTex = gl.getUniformLocation(program, "uTex");
-  const uWine = gl.getUniformLocation(program, "uWine");
+  const uGrunge = gl.getUniformLocation(program, "uGrunge");
 
   const shadowAPos = gl.getAttribLocation(shadowProgram, "aPos");
   const shadowAUV = gl.getAttribLocation(shadowProgram, "aUV");
@@ -1060,7 +1063,7 @@ function createSkinViewer(nick) {
     gl.bindTexture(gl.TEXTURE_2D, tex);
 
     gl.uniform1i(uTex, 0);
-    gl.uniform1f(uWine, canvas.closest('.idc[data-style="grunge"]') ? 1 : 0);
+    gl.uniform1f(uGrunge, canvas.closest('.idc[data-style="grunge"]') ? 1 : 0);
     gl.uniformMatrix4fv(uProjView, false, new Float32Array(projView));
 
     /* Камера в мировых координатах модели: цель + dist * направление взгляда.
