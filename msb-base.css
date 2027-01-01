@@ -5921,23 +5921,7 @@ a.idc-social:hover { transform: translateY(-2px); }
 }
 
 /* --- 4. «Гранж»: пиксельный хром, колючая проволока и красное пламя --- */
-/* Подложка: та же ступенчатая, что у всех карточек, но с хромовой кромкой.
-   Три тёмных прямоугольника повторяют «лесенку» углов изнутри. */
-.idc-wrap:has(> .idc[data-style="grunge"]) {
-  --chrome: linear-gradient(135deg, #fff2f3 0 12%, #8d7f85 12% 22%, #2e0610 22% 32%, #c9bec2 32% 44%, #e0193a 44% 54%, #fff2f3 54% 64%, #4a3c42 64% 76%, #ff5a6e 76% 88%, #fff2f3 88%);
-  --plate: linear-gradient(#20040b, #20040b);
-  filter: drop-shadow(7px 7px 0 #000);
-}
-
-.idc-wrap:has(> .idc[data-style="grunge"])::before {
-  --e: 4px;
-  box-shadow: none;
-  background:
-    var(--plate) center / calc(100% - 2 * var(--c2) - 2 * var(--e)) calc(100% - 2 * var(--e)) no-repeat,
-    var(--plate) center / calc(100% - 2 * var(--c) - 2 * var(--e)) calc(100% - 2 * var(--c) - 2 * var(--e)) no-repeat,
-    var(--plate) center / calc(100% - 2 * var(--e)) calc(100% - 2 * var(--c2) - 2 * var(--e)) no-repeat,
-    var(--chrome);
-}
+/* Подложка — обычная серая панель, как у всех карточек (см. .idc-wrap::before). */
 
 /* проволока поверх верхней кромки */
 .idc-wrap:has(> .idc[data-style="grunge"])::after {
@@ -6109,19 +6093,20 @@ a.idc-social:hover { transform: translateY(-2px); }
   .idc[data-style="grunge"] { padding-bottom: calc(var(--u) * 13.5 - 52px); }
 }
 
-/* Спокойные пиксельные анимации: пламя и искры, проволока, переливы металла и блик на звании.
+/* Спокойные пиксельные анимации (25 кадров в секунду, как у «Фэнтези»): пламя и искры,
+   проволока, переливы металла и плавный блик на звании.
    При «уменьшении движения» остаются неподвижные картинки. */
 @media (prefers-reduced-motion: no-preference) {
   .idc[data-style="grunge"] {
     background-image:
       linear-gradient(90deg, rgba(6, 2, 3, .1), rgba(6, 2, 3, .42) 40%, rgba(6, 2, 3, .15)),
-      url("Assets/grunge/bg-anim.webp?v=2");
+      url("Assets/grunge/bg-anim.webp?v=3");
   }
   .idc[data-style="grunge"]::before {
-    background-image: url("Assets/grunge/star-anim.webp?v=2"), url("Assets/grunge/liquid-anim.webp?v=2");
+    background-image: url("Assets/grunge/star-anim.webp?v=3"), url("Assets/grunge/liquid-anim.webp?v=3");
   }
-  .idc[data-style="grunge"]::after { background-image: url("Assets/grunge/liquid2-anim.webp"); }
-  .idc-wrap:has(> .idc[data-style="grunge"])::after { background-image: url("Assets/grunge/wire-anim.webp?v=2"); }
+  .idc[data-style="grunge"]::after { background-image: url("Assets/grunge/liquid2-anim.webp?v=3"); }
+  .idc-wrap:has(> .idc[data-style="grunge"])::after { background-image: url("Assets/grunge/wire-anim.webp?v=3"); }
 
   .idc[data-style="grunge"] .idc-status {
     background-image:
@@ -6129,7 +6114,7 @@ a.idc-social:hover { transform: translateY(-2px); }
       linear-gradient(#fff2f3 0 45%, #c9bec2 45% 70%, #8d7f85 70%);
     background-size: 35% 100%, 100% 100%;
     background-repeat: no-repeat;
-    animation: grunge-shine 9s steps(72) infinite;
+    animation: grunge-shine 9s cubic-bezier(.4, 0, .2, 1) infinite;
   }
 }
 
