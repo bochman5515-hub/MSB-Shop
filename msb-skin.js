@@ -303,18 +303,20 @@ const SKIN_FRAG = `
     vec3 Fenv = F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(1.0 - NdotV, 5.0);
     spec += envColor(R) * envInt * Fenv * 0.75;
 
-    /* «Гранж»: сам скин освещён как на обычных карточках; бордовым становится
-       только свет по бокам (левая/правая грани) и сверху, плюс тонкий контур.
-       При повороте персонажа эти грани меняются, поэтому свечение «живое». */
-    float edge = pow(1.0 - NdotV, 2.0);
+    /* «Гранж»: скин целиком уходит в бардовый/тёмно-красный тон, а свет
+       по контуру — боковые (левая/правая) и верхние грани — становится
+       тёмно-красным без белого остатка. При повороте персонажа эти грани
+       сменяют друг друга, поэтому свечение по контуру «живое». */
+    vec3 lit = diffuse + spec;
+    float gLum = clamp(dot(lit, vec3(0.3333)), 0.0, 1.5);
+    float gTone = gLum / (1.0 + gLum * 0.22);
+    vec3 burgundy = vec3(0.56, 0.060, 0.095) * gTone;
     vec3 localN = normalize(vLocalNrm);
     float sideLight = smoothstep(0.20, 0.80, abs(localN.x));
     float topLight = smoothstep(0.20, 0.80, localN.y);
-    float rim = clamp((sideLight * 0.88 + topLight * 0.80 + edge * 0.08) * uGrunge, 0.0, 1.0);
-    vec3 lit = diffuse + spec;
-    float rimLum = dot(lit, vec3(0.3333));
-    vec3 burgundy = vec3(1.0, 0.06, 0.10) * rimLum * 0.14 + vec3(0.065, 0.003, 0.009) * rim;
-    lit = mix(lit, burgundy, rim * 0.95);
+    float rim = clamp(sideLight * 0.92 + topLight * 0.88, 0.0, 1.0) * uGrunge;
+    vec3 deepRed = vec3(0.40, 0.020, 0.040) * (0.24 + gTone * 0.60);
+    lit = mix(lit, mix(burgundy, deepRed, rim), uGrunge);
 
     vec3 color = neutralToneMap(lit);
 
