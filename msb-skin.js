@@ -147,6 +147,7 @@ const SKIN_VERT = `
 
   varying vec2 vUV;
   varying vec3 vNrm;
+  varying vec3 vLocalNrm;
   varying vec3 vView;
 
   void main() {
@@ -159,6 +160,7 @@ const SKIN_VERT = `
 
     vUV = aUV;
     vNrm = normalize(uPartRot * aNrm);
+    vLocalNrm = aNrm;
     vView = normalize(uCamPos - wp.xyz);
   }
 `;
@@ -173,6 +175,7 @@ const SKIN_FRAG = `
 
   varying vec2 vUV;
   varying vec3 vNrm;
+  varying vec3 vLocalNrm;
   varying vec3 vView;
 
   const vec3 KEY_DIR = vec3(0.5499, 0.6198, 0.5599);
@@ -275,15 +278,12 @@ const SKIN_FRAG = `
     float rimN = max(dot(N, RIM_DIR), 0.0);
     float hemiMix = N.y * 0.5 + 0.5;
 
-    /* у «Гранжа» контровой источник красный, остальной свет как у всех */
-    vec3 rimLightColor = mix(RIM_COLOR, vec3(1.0, 0.045, 0.075), uGrunge);
-
     vec3 irradiance =
       AMBIENT_COLOR * 0.24 +
       mix(HEMI_GROUND, HEMI_SKY, hemiMix) * 0.38 +
       KEY_COLOR * (1.85 * keyN) +
       FILL_COLOR * (0.30 * fillN) +
-      rimLightColor * (mix(0.50, 0.70, uGrunge) * rimN);
+      RIM_COLOR * (0.50 * rimN);
 
     vec3 diffuse = albedo * irradiance / 3.14159265;
 
@@ -297,21 +297,24 @@ const SKIN_FRAG = `
     vec3 spec =
       ggxSpec(N, V, KEY_DIR, KEY_COLOR, 1.85, F0, roughness) +
       ggxSpec(N, V, FILL_DIR, FILL_COLOR, 0.30, F0, roughness) +
-      ggxSpec(N, V, RIM_DIR, rimLightColor, mix(0.50, 1.05, uGrunge), F0, roughness);
+      ggxSpec(N, V, RIM_DIR, RIM_COLOR, 0.50, F0, roughness);
 
     vec3 R = reflect(-V, N);
     vec3 Fenv = F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(1.0 - NdotV, 5.0);
     spec += envColor(R) * envInt * Fenv * 0.75;
 
-    /* «Гранж»: сам скин освещён как на обычных карточках, бордовым остаётся
-       только свечение по контуру — оно меняется при повороте персонажа. */
+    /* «Гранж»: сам скин освещён как на обычных карточках; бордовым становится
+       только свет по бокам (левая/правая грани) и сверху, плюс тонкий контур.
+       При повороте персонажа эти грани меняются, поэтому свечение «живое». */
     float edge = pow(1.0 - NdotV, 2.0);
-    float rimMask = edge * (0.55 + 0.45 * rimN);
-    float rim = clamp(rimMask * uGrunge, 0.0, 1.0);
+    vec3 localN = normalize(vLocalNrm);
+    float sideLight = smoothstep(0.20, 0.80, abs(localN.x));
+    float topLight = smoothstep(0.20, 0.80, localN.y);
+    float rim = clamp((sideLight * 0.88 + topLight * 0.80 + edge * 0.08) * uGrunge, 0.0, 1.0);
     vec3 lit = diffuse + spec;
     float rimLum = dot(lit, vec3(0.3333));
-    vec3 burgundy = vec3(1.0, 0.075, 0.13) * rimLum * 0.80 + vec3(0.10, 0.004, 0.012) * rim;
-    lit = mix(lit, burgundy, rim * 0.85);
+    vec3 burgundy = vec3(1.0, 0.06, 0.10) * rimLum * 0.14 + vec3(0.065, 0.003, 0.009) * rim;
+    lit = mix(lit, burgundy, rim * 0.95);
 
     vec3 color = neutralToneMap(lit);
 
