@@ -300,17 +300,16 @@ const SKIN_FRAG = `
     vec3 Fenv = F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(1.0 - NdotV, 5.0);
     spec += envColor(R) * envInt * Fenv * 0.75;
 
-    /* «Гранж»: приглушённый серый свет (чуть темнее белого) и бордовый тон
-       скина; по бокам при вращении — динамический тёмно-красный контровой
-       свет, зависящий от ракурса (а не от статичных граней в покое). */
+    /* «Гранж»: приглушённый белый свет (чуть темнее белого) на самом скине;
+       по бокам при вращении — динамический тёмно-красный контровой свет,
+       зависящий от ракурса (а не от статичных граней в покое). */
     vec3 baseLit = diffuse + spec;
     float gLum = clamp(dot(baseLit * 0.74, vec3(0.3333)), 0.0, 1.5);
     float gTone = gLum / (1.0 + gLum * 0.22);
-    vec3 burgundy = vec3(0.56, 0.060, 0.095) * gTone;
     float edge = pow(1.0 - NdotV, 2.0);
     float rim = clamp(edge * (0.55 + 0.45 * rimN) * 1.35, 0.0, 1.0) * uGrunge;
     vec3 darkRed = vec3(0.34, 0.012, 0.026) * (0.30 + gTone * 0.70);
-    vec3 lit = mix(baseLit, mix(burgundy, darkRed, rim), uGrunge);
+    vec3 lit = mix(baseLit * mix(1.0, 0.74, uGrunge), darkRed, rim);
 
     vec3 color = neutralToneMap(lit);
 
