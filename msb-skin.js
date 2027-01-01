@@ -303,13 +303,17 @@ const SKIN_FRAG = `
     vec3 Fenv = F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(1.0 - NdotV, 5.0);
     spec += envColor(R) * envInt * Fenv * 0.75;
 
-    /* «Гранж»: сам скин освещён как на обычных карточках, красным остаётся
+    /* «Гранж»: сам скин освещён как на обычных карточках, бордовым остаётся
        только свечение по контуру — оно меняется при повороте персонажа. */
     float edge = pow(1.0 - NdotV, 2.0);
     float rimMask = edge * (0.55 + 0.45 * rimN);
-    vec3 grungeRim = vec3(1.0, 0.030, 0.060) * rimMask * 1.15 * uGrunge;
+    float rim = clamp(rimMask * uGrunge, 0.0, 1.0);
+    vec3 lit = diffuse + spec;
+    float rimLum = dot(lit, vec3(0.3333));
+    vec3 burgundy = vec3(1.0, 0.075, 0.13) * rimLum * 0.80 + vec3(0.10, 0.004, 0.012) * rim;
+    lit = mix(lit, burgundy, rim * 0.85);
 
-    vec3 color = neutralToneMap(diffuse + spec + grungeRim);
+    vec3 color = neutralToneMap(lit);
 
     gl_FragColor = vec4(linearToSrgb(color), 1.0);
   }
