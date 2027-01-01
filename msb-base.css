@@ -6093,20 +6093,20 @@ a.idc-social:hover { transform: translateY(-2px); }
   .idc[data-style="grunge"] { padding-bottom: calc(var(--u) * 13.5 - 52px); }
 }
 
-/* Спокойные пиксельные анимации (25 кадров в секунду, как у «Фэнтези»): пламя и искры,
-   проволока, переливы металла и плавный блик на звании.
+/* Спокойные пиксельные анимации (60 кадров в секунду, без потерь качества):
+   пламя и искры, проволока, переливы металла и плавный блик на звании.
    При «уменьшении движения» остаются неподвижные картинки. */
 @media (prefers-reduced-motion: no-preference) {
   .idc[data-style="grunge"] {
     background-image:
       linear-gradient(90deg, rgba(6, 2, 3, .1), rgba(6, 2, 3, .42) 40%, rgba(6, 2, 3, .15)),
-      url("Assets/grunge/bg-anim.webp?v=3");
+      url("Assets/grunge/bg-anim.webp?v=4");
   }
   .idc[data-style="grunge"]::before {
-    background-image: url("Assets/grunge/star-anim.webp?v=3"), url("Assets/grunge/liquid-anim.webp?v=3");
+    background-image: url("Assets/grunge/star-anim.webp?v=4"), url("Assets/grunge/liquid-anim.webp?v=4");
   }
-  .idc[data-style="grunge"]::after { background-image: url("Assets/grunge/liquid2-anim.webp?v=3"); }
-  .idc-wrap:has(> .idc[data-style="grunge"])::after { background-image: url("Assets/grunge/wire-anim.webp?v=3"); }
+  .idc[data-style="grunge"]::after { background-image: url("Assets/grunge/liquid2-anim.webp?v=4"); }
+  .idc-wrap:has(> .idc[data-style="grunge"])::after { background-image: url("Assets/grunge/wire-anim.webp?v=4"); }
 
   .idc[data-style="grunge"] .idc-status {
     background-image:
